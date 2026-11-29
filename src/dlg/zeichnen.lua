@@ -12,10 +12,28 @@ local SCHRIFT   -- vorhandene Schriften mit gemessener Höhe, klein nach gross
 -- mark = Haupttext/Markierung, die im dunklen Design weiss ist, abdunkeln = Abdunkeln hinter Rückfragen.
 -- Z.C bleibt dieselbe Tabelle (Werte werden ersetzt), damit gemerkte Verweise gültig bleiben.
 Z.hell = nil
-function Z.farben(hell)
+
+-- Farben aus der Studio-Datei (und Phasenfarben als Schrift) im hellen Design, gemeinsame Regel aller Luas:
+-- fast weiss/grau -> Textfarbe der hellen Tabelle, andere helle Farben (L >= 0,6) im gleichen Farbton auf L = 0,45
+-- abgedunkelt, dunkle bleiben. Eingabe und Ergebnis { r, g, b }; gerechnet nur im wakeup, nie im paint.
+function Z.hellFarbe(c)
+  local r, g, b = c[1] or 0, c[2] or 0, c[3] or 0
+  local L = (0.299 * r + 0.587 * g + 0.114 * b) / 255
+  if L >= 0.85 and max(r, g, b) - min(r, g, b) <= 24 then return { 24, 29, 36 } end
+  if L >= 0.6 then
+    local f = 0.45 / L
+    return { floor(r * f + 0.5), floor(g * f + 0.5), floor(b * f + 0.5) }
+  end
+  return c
+end
+
+-- Farben der Flugphasen (Auswahl im Menü, Reihenfolge wie FARBEN in felder.lua): als Fläche (Band) immer so,
+-- als Schrift (Studio-Status) im hellen Design nach der Regel oben
+local PHASE_RGB = { { 156, 163, 175 }, { 34, 197, 94 }, { 96, 165, 250 }, { 253, 224, 71 }, { 196, 181, 253 },
+  { 45, 212, 191 }, { 249, 168, 212 }, { 255, 255, 255 } }
+
+local function fuelle(C, hell)
   local R = lcd.RGB
-  local C = Z.C or {}
-  Z.C, Z.hell = C, hell == true
   if hell then
     C.bg, C.panel, C.rand, C.text, C.dim = R(236, 240, 244), R(255, 255, 255), R(203, 210, 218), R(24, 29, 36), R(84, 94, 108)
     C.grau, C.blau, C.gruen, C.orange, C.rot = R(150, 160, 172), R(29, 98, 216), R(22, 150, 70), R(214, 118, 0), R(212, 36, 36)
@@ -27,9 +45,25 @@ function Z.farben(hell)
     C.dunkel, C.hblau, C.weiss, C.leer, C.mark = R(11, 13, 16), R(96, 165, 250), R(255, 255, 255), R(11, 13, 16), R(255, 255, 255)
     C.linie, C.abdunkeln = R(48, 54, 61), R(0, 0, 0, 0.6)
   end
-  -- Farben der Flugphasen (Auswahl im Menü, Reihenfolge wie FARBEN in felder.lua)
-  Z.PHASE = { R(156, 163, 175), R(34, 197, 94), R(96, 165, 250), R(253, 224, 71), R(196, 181, 253), R(45, 212, 191),
-    R(249, 168, 212), R(255, 255, 255) }
+  return C
+end
+
+-- Z.dunkle(): die dunkle Tabelle für Plätze aus der Studio-Datei mit eigenem dunklem Hintergrund im hellen Design,
+-- erst gebaut, wenn ein solcher Platz vorbereitet wird
+function Z.dunkle()
+  if Z.CD == nil then Z.CD = fuelle({}, false) end
+  return Z.CD
+end
+
+function Z.farben(hell)
+  local R = lcd.RGB
+  Z.C, Z.hell = fuelle(Z.C or {}, hell), hell == true
+  Z.PHASE, Z.PHASET = {}, {}
+  for i, c in ipairs(PHASE_RGB) do
+    Z.PHASE[i] = R(c[1], c[2], c[3])
+    local t = hell and Z.hellFarbe(c) or c
+    Z.PHASET[i] = R(t[1], t[2], t[3])
+  end
 end
 
 local function schriften()

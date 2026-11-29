@@ -59,6 +59,59 @@ local function seitSichern(hi, lo)
 end
 K.seitSichern = seitSichern
 
+
+-- Eine Farbe in der Studio-Tabelle tauschen. Das Original steht in O[t][k] (eigene Tabelle, nicht in t: das paint
+-- kopiert Plätze mit pairs, zusätzliche Schlüssel kosten dort Befehle); false = keine Farbe gesetzt.
+local function tausche(O, t, k, hell)
+  local ot = O[t]
+  if ot == nil then ot = {} O[t] = ot end
+  local o = ot[k]
+  if o == nil then o = t[k] or false ot[k] = o end
+  if not o then return false end
+  local neu = hell and Z.hellFarbe(o) or o
+  if neu == t[k] then return false end
+  t[k] = neu
+  return true
+end
+
+-- Studio-Farben auf das Design umstellen: nur im wakeup, höchstens 2 Plätze je Aufruf (Befehlsgrenze); danach
+-- Schmuck. Nur wo sich eine Farbe ändert, werden gemerkte Farben (q.fest, q.kurzQ, e.fc) geleert und die Ansicht
+-- im wakeup neu vorbereitet (a.bereit = nil), damit das paint nichts davon rechnen muss.
+local function studioFarben(S, hell)
+  local J = S.farbJob
+  if J == nil or J.hell ~= hell then
+    J = { hell = hell, liste = {}, i = 0 }
+    S.farbOrig = S.farbOrig or {}
+    for _, a in pairs(S.ansichten or {}) do J.liste[#J.liste + 1] = a end
+    J.a, J.p = 1, 0
+    S.farbJob = J
+  end
+  local n = 0
+  while J.a <= #J.liste do
+    local a = J.liste[J.a]
+    local P = a.plaetze or {}
+    while J.p < #P do
+      if n >= 2 then return end
+      J.p = J.p + 1
+      local q = P[J.p]
+      local O, x = S.farbOrig, true
+      -- eigener Hintergrund: Schriftfarben bleiben, wie sie sind (gemerkte Farben trotzdem neu, der Platz kann
+      -- mit der dunklen Tabelle gezeichnet werden); sonst nach der Regel auf der Kachel des Designs
+      if not q.hintergrund then
+        x = tausche(O, q, "farbe", hell)
+        x = tausche(O, q, "farbeAlarm", hell) or x
+        x = tausche(O, q, "farbeWarn", hell) or x
+        for _, e in ipairs(type(q.stufen) == "table" and q.stufen or {}) do x = tausche(O, e, "farbe", hell) or x end
+      end
+      if x then q.fest, q.kurzQ, a.bereit = nil, nil, nil end
+      n = n + 1
+    end
+    for _, e in ipairs(a.deko or {}) do if tausche(S.farbOrig, e, "farbe", hell) then e.fc = nil end end
+    J.a, J.p = J.a + 1, 0
+  end
+  S.farbJob, S.farbHell = nil, hell
+end
+
 local PHASEN = {
   { "phase_start", { "start", "launch" } }, { "phase_zoom", { "zoom" } }, { "phase_speed", { "speed", "schnell" } },
   { "phase_thermik", { "therm" } }, { "phase_strecke", { "strecke", "cruise", "reise" } },
@@ -793,7 +846,7 @@ local function studioWecke(w, now)
     local a = w.studio.ansichten[w.L.W .. "x" .. w.L.H]
     if a and a.bereit ~= w.sp and Z then             -- Festes der Plätze vorbereiten, nicht im ersten Bild
       if ANSICHT == nil then ANSICHT = lade("ansicht.lua") end
-      if ANSICHT.vorbereiten(w, w.L, Z, a, STUDIO, 6) then a.bereit = w.sp end
+      if ANSICHT.vorbereiten(w, w.L, Z, a, STUDIO, 5) then a.bereit = w.sp end
       return
     end
   end
@@ -921,7 +974,7 @@ function K.wecke(w)
   if lcd.isVisible and not lcd.isVisible() then return end
   if now - w.tB >= DT_BILD then
     w.tB = now
-    if Z == nil then Z = lade("zeichnen.lua") end
+    if Z == nil then Z = lade("zeichnen.lua") return end   -- Laden in einem eigenen Aufruf (Befehlsgrenze)
     -- Design: «Wie Funke» liest lcd.darkMode() höchstens einmal pro Sekunde; Hell/Dunkel gilt fest
     local d = w.cfg.design or 0
     if d ~= 0 then w.hell = d == 1
@@ -930,14 +983,9 @@ function K.wecke(w)
       local ok, dm = pcall(lcd.darkMode)
       w.hell = ok and dm == false
     end
-    if Z.hell ~= w.hell then                      -- Design gewechselt: Farben tauschen, gemerkte Studio-Farben leeren
-      Z.farben(w.hell)
-      for _, a in pairs(w.studio and w.studio.ansichten or {}) do
-        for _, q in ipairs(a.plaetze or {}) do q.fest, q.kurzQ = nil, nil end
-        for _, e in ipairs(a.deko or {}) do e.fc = nil end
-      end
-      lcd.invalidate()
-    end
+    if Z.hell ~= w.hell then Z.farben(w.hell) lcd.invalidate() end   -- Design gewechselt: Farbtabelle tauschen
+    -- Studio-Farben umstellen: eigener Aufruf ohne weitere Arbeit (Befehlsgrenze)
+    if w.studio and w.studio.farbHell ~= w.hell then studioFarben(w.studio, w.hell == true) return end
     if SEITE[w.seite] == nil then
       for i = 1, SEITEN do SEITE[i] = nil end
       collectgarbage()

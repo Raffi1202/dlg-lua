@@ -3,6 +3,20 @@
 Die Versionsnummer steht in `src/dlg/main.lua` (`local VERSION`). Sie ist dieselbe in der Anleitung, im
 Paket für die Suite und hier. Der oberste Abschnitt erscheint in der FrSky Suite als Versionshinweis.
 
+## 0.4.1 (29.11.2026)
+
+- Helles Design: Farben aus der Lua-Studio-Datei werden lesbar gemacht (gemeinsame Regel aller Luas). Weiss und
+  helles Grau werden zur Textfarbe, andere helle Farben werden im gleichen Farbton dunkler. Plätze mit eigener
+  Hintergrundfarbe behalten ihre Farben; auf dunklem eigenem Hintergrund kommen Titel und Nebentext aus der dunklen
+  Tabelle. Das dunkle Design bleibt unverändert.
+- Der Name der Flugphase in der Studio-Ansicht ist im hellen Design lesbar (Phasenfarbe als Schrift abgedunkelt).
+- Gerechnet wird nur beim Laden und beim Designwechsel, nicht beim Zeichnen.
+
+*EN: Light theme: colours from the Lua-Studio file are made readable (common rule of all Luas). White and light grey
+become the text colour, other light colours get darker in the same hue. Places with their own background colour keep
+their colours; on a dark own background, title and secondary text use the dark table. The flight mode name in the
+studio view is readable in the light theme. The dark theme is unchanged.*
+
 ## 0.4.0 (29.11.2026)
 
 - Neue Einstellung «Design» (Menü › Anzeige): «Wie Funke» (ab Werk) folgt dem Design der Funke und wechselt

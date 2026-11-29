@@ -5,3 +5,7 @@ Mit [Lua-Studio](https://github.com/Raffi1202/lua-studio) stellst du die Seite F
 ## Ein Layout für alle Modelle
 
 In Lua-Studio beim Übertragen «Für alle Modelle (Standard)» wählen. Die Datei heisst dann `Standard.dlg.lua` und gilt für jedes Modell ohne eigene Datei. Reihenfolge: 1. Wahl im Menü «Studio-Layout», 2. Datei des Modells (Modellname.dlg.lua, z. B. `Segler_A.dlg.lua`), 3. `Standard.dlg.lua`, 4. eingebaute Seite. Im Menü erscheint der Eintrag «Standard (alle Modelle)»; «automatisch» zeigt in Klammern, was gerade gilt. Änderungen im Menü am Sender gelten nur für das aktuelle Modell. Heisst ein Modell selbst «Standard», gilt die Datei als seine Modelldatei.
+
+## Farben im hellen Design
+
+Farben aus einer Lua-Studio-Datei werden im hellen Design lesbar gemacht: Weiss und helles Grau werden dunkel, andere helle Farben im gleichen Farbton dunkler. Plätze mit eigener Hintergrundfarbe behalten ihre Farben; auf dunklem eigenem Hintergrund werden Titel und Nebentext wie im dunklen Design gezeichnet.

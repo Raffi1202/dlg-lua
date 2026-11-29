@@ -62,7 +62,7 @@ local function phaseTF(w, Z)
   local v, C = w.v, Z.C
   local nr = v.phase
   local t = v.phaseName or (nr and string.format(w.T.phaseNr, tostring(nr))) or nil
-  local f = nr and Z.PHASE[w.cfg["fp" .. nr] or 1] or C.grau
+  local f = nr and Z.PHASET[w.cfg["fp" .. nr] or 1] or C.grau   -- Phasenfarbe als Schrift
   return t, f
 end
 
@@ -92,6 +92,9 @@ end
 -- Wird aus wakeup vorbereitet (A.vorbereiten), sonst beim ersten Zeichnen.
 local function fest(w, L, Z, q, ST, eh, name)
   local C, h = Z.C, q.h
+  -- eigener dunkler Hintergrund im hellen Design: der ganze Platz mit der dunklen Tabelle (Titel, Nebentext, Balken)
+  local hg = q.hintergrund
+  if hg and Z.hell and (0.299 * (hg[1] or 0) + 0.587 * (hg[2] or 0) + 0.114 * (hg[3] or 0)) / 255 < 0.5 then C = Z.dunkle() end
   local def = q.art == "lua" and ST.WERTE[q.s]
   local k = { sp = w.sp, eh0 = eh, s = L.s, def = def, zeit = def and def.zeit, u = def and def.u, titel = q.titel or name }
   k.th = min(18, max(9, h * 0.2))                   -- Titelhöhe in Pixeln
@@ -102,6 +105,7 @@ local function fest(w, L, Z, q, ST, eh, name)
   if k.hi <= k.lo then k.hi = k.lo + 1 end
   k.uA, k.uW = k.u and (k.u .. "Alarm"), k.u and (k.u .. "Warn")
   k.fehltArt = q.art == "sensor" or q.art == "kanal"
+  k.C = C
   k.hg, k.fA, k.fW, k.fG = rgb(q.hintergrund, C.panel), rgb(q.farbeAlarm, C.rot), rgb(q.farbeWarn, C.orange), rgb(q.farbe, C.hblau)
   k.rand = max(2, floor(3 * L.s))
   if q.stufen then
@@ -113,17 +117,16 @@ local function fest(w, L, Z, q, ST, eh, name)
 end
 
 local function zeichnePlatz(w, L, Z, q, ST, i, unten)
-  local C = Z.C
   q = gekuerzt(q, unten)
   if q == nil then return end
   local x0, y0, b, h = q.x, q.y, q.b, q.h
-  if q.art == "leer" then lcd.color(rgb(q.hintergrund, C.panel)) lcd.drawFilledRectangle(x0, y0, b, h) return end
+  if q.art == "leer" then lcd.color(rgb(q.hintergrund, Z.C.panel)) lcd.drawFilledRectangle(x0, y0, b, h) return end
   local x, eh, dez, name = ST.wert(w, q.w, q.art, q.s, w.sp)
   local k = q.fest
   if k == nil or k.sp ~= w.sp or k.eh0 ~= eh or k.s ~= L.s then
     -- je Bild höchstens 3 Plätze neu vorbereiten (sonst macht es wakeup); der Rest steht ein Bild lang leer
     if (w.festBudget or 0) <= 0 then
-      lcd.color(C.panel)
+      lcd.color(Z.C.panel)
       lcd.drawFilledRectangle(x0, y0, b, h)
       w.festOffen = true
       return
@@ -131,6 +134,7 @@ local function zeichnePlatz(w, L, Z, q, ST, i, unten)
     w.festBudget = w.festBudget - 1
     k = fest(w, L, Z, q, ST, eh, name)
   end
+  local C = k.C                                    -- Farbtabelle des Platzes (eigener dunkler Hintergrund: dunkle)
   local zeit = k.zeit
   local st = w.studio.st[q.w]
   if k.u then st = w.v[k.uA] and 2 or (w.v[k.uW] and 1 or 0) end   -- überwacht: wie Seite FLUG
