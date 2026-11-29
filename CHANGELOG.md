@@ -3,6 +3,17 @@
 Die Versionsnummer steht in `src/dlg/main.lua` (`local VERSION`). Sie ist dieselbe in der Anleitung, im
 Paket für die Suite und hier. Der oberste Abschnitt erscheint in der FrSky Suite als Versionshinweis.
 
+## 0.4.0 (29.11.2026)
+
+- Neue Einstellung «Design» (Menü › Anzeige): «Wie Funke» (ab Werk) folgt dem Design der Funke und wechselt
+  innerhalb von etwa einer Sekunde mit; «Hell» und «Dunkel» gelten fest. Helle Farben nach der gemeinsamen Tabelle
+  aller Luas, das dunkle Design bleibt unverändert.
+- Update ohne Verlust: Sensoren, Schalter und Einstellungen bleiben, «Design» steht danach auf «Wie Funke».
+
+*EN: New setting «Theme» (menu › Display): «Like radio» (default) follows the radio theme and switches within about
+one second; «Light» and «Dark» apply regardless of the radio. The dark theme is unchanged. Update without loss:
+sensors, switches and settings stay, «Theme» is then «Like radio».*
+
 ## 0.3.3 (22.11.2026)
 
 - F3K-Runde fortsetzen am Sender: Ethos schrieb die Uhrzeit als «2e+09», dadurch wurde die Auszeit nie abgezogen.

@@ -857,7 +857,7 @@ function K.wecke(w)
     if TEST and TEST.zustand then
       local f, k = w.flug, w.f3k
       local _, sum = wertung(aufgabe(w), k.fl, k.zl)
-      w.testExtra = { ansage = w.letzteAnsage or "", flug = f and { t = f.t, wurf = f.wurf, hmax = f.hmax, imWurf = f.w ~= nil } or false,
+      w.testExtra = { hell = w.hell == true, ansage = w.letzteAnsage or "", flug = f and { t = f.t, wurf = f.wurf, hmax = f.hmax, imWurf = f.w ~= nil } or false,
         nListe = #w.liste, letzter = w.liste[#w.liste] or false, phase = w.v.phase or false,
         phaseName = w.v.phaseName or false, f3k = { an = k.an or false, rest = k.rest or false, n = #k.fl,
         starts = k.starts or 0, summe = sum or false, aufgabe = w.cfg.aufgabe, treffer = k.treffer or 0,
@@ -922,6 +922,22 @@ function K.wecke(w)
   if now - w.tB >= DT_BILD then
     w.tB = now
     if Z == nil then Z = lade("zeichnen.lua") end
+    -- Design: «Wie Funke» liest lcd.darkMode() höchstens einmal pro Sekunde; Hell/Dunkel gilt fest
+    local d = w.cfg.design or 0
+    if d ~= 0 then w.hell = d == 1
+    elseif now - (w.tDesign or -10) >= 1 then
+      w.tDesign = now
+      local ok, dm = pcall(lcd.darkMode)
+      w.hell = ok and dm == false
+    end
+    if Z.hell ~= w.hell then                      -- Design gewechselt: Farben tauschen, gemerkte Studio-Farben leeren
+      Z.farben(w.hell)
+      for _, a in pairs(w.studio and w.studio.ansichten or {}) do
+        for _, q in ipairs(a.plaetze or {}) do q.fest, q.kurzQ = nil, nil end
+        for _, e in ipairs(a.deko or {}) do e.fc = nil end
+      end
+      lcd.invalidate()
+    end
     if SEITE[w.seite] == nil then
       for i = 1, SEITEN do SEITE[i] = nil end
       collectgarbage()

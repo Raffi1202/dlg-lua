@@ -1,0 +1,248 @@
+{
+ "skripte": [
+  [
+   "src/dlg",
+   "dlg"
+  ]
+ ],
+ "widget": "dlg",
+ "abbild": false,
+ "ersetze": [
+  [
+   "scripts/dlg/kern.lua",
+   "local TEST = nil",
+   "local TEST = { zustand = true }"
+  ],
+  [
+   "scripts/dlg/kern.lua",
+   "  w.modell = (ok and type(n) == \"string\" and n ~= \"\") and n or nil",
+   "  w.modell = \"Testmodell\""
+  ]
+ ],
+ "schritte": [
+  {
+   "taste": "SYS"
+  },
+  {
+   "tipp": [
+    651,
+    170
+   ]
+  },
+  {
+   "wisch": [
+    400,
+    400,
+    400,
+    120
+   ]
+  },
+  {
+   "tipp": [
+    585,
+    241
+   ]
+  },
+  {
+   "tipp": [
+    400,
+    237
+   ]
+  },
+  {
+   "taste": "RTN"
+  },
+  {
+   "taste": "RTN"
+  },
+  {
+   "taste": "RTN"
+  },
+  {
+   "warte": 1500
+  },
+  {
+   "zustand": {
+    "seite": 1
+   }
+  },
+  {
+   "taste": "DISP"
+  },
+  {
+   "tipp": [
+    400,
+    290
+   ]
+  },
+  {
+   "warte": 800
+  },
+  {
+   "wisch": [
+    400,
+    420,
+    400,
+    100
+   ]
+  },
+  {
+   "warte": 300
+  },
+  {
+   "wisch": [
+    400,
+    420,
+    400,
+    100
+   ]
+  },
+  {
+   "warte": 300
+  },
+  {
+   "wisch": [
+    400,
+    420,
+    400,
+    100
+   ]
+  },
+  {
+   "warte": 300
+  },
+  {
+   "wisch": [
+    400,
+    420,
+    400,
+    100
+   ]
+  },
+  {
+   "warte": 300
+  },
+  {
+   "wisch": [
+    400,
+    420,
+    400,
+    100
+   ]
+  },
+  {
+   "warte": 300
+  },
+  {
+   "wisch": [
+    400,
+    420,
+    400,
+    100
+   ]
+  },
+  {
+   "warte": 300
+  },
+  {
+   "wisch": [
+    400,
+    420,
+    400,
+    100
+   ]
+  },
+  {
+   "warte": 300
+  },
+  {
+   "wisch": [
+    400,
+    420,
+    400,
+    100
+   ]
+  },
+  {
+   "warte": 300
+  },
+  {
+   "wisch": [
+    400,
+    420,
+    400,
+    100
+   ]
+  },
+  {
+   "warte": 300
+  },
+  {
+   "wisch": [
+    400,
+    420,
+    400,
+    100
+   ]
+  },
+  {
+   "warte": 300
+  },
+  {
+   "tipp": [
+    400,
+    435
+   ]
+  },
+  {
+   "warte": 800
+  },
+  {
+   "wisch": [
+    400,
+    420,
+    400,
+    100
+   ]
+  },
+  {
+   "warte": 300
+  },
+  {
+   "wisch": [
+    400,
+    420,
+    400,
+    100
+   ]
+  },
+  {
+   "warte": 300
+  },
+  {
+   "wisch": [
+    400,
+    420,
+    400,
+    100
+   ]
+  },
+  {
+   "warte": 300
+  },
+  {
+   "wisch": [
+    400,
+    420,
+    400,
+    100
+   ]
+  },
+  {
+   "warte": 300
+  },
+  {
+   "bild": "docs/bilder-simulator/DLG - Sim hell 800x480 03 Menue Anzeige Design.png"
+  }
+ ]
+}

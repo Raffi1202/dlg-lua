@@ -7,13 +7,26 @@ Z.C = nil       -- Farben
 local SCHRIFT   -- vorhandene Schriften mit gemessener Höhe, klein nach gross
 
 -- Feste Farben: grün = gut, orange = Warnung, rot = Alarm, blau = Hinweis, grau = kein Wert.
-local function farben()
+-- Zwei Tabellen mit denselben Schlüsseln (dunkel = wie bis 0.3.3, hell = gemeinsame helle Tabelle aller Luas).
+-- Rollen: dunkel = Schrift auf farbiger Fläche, weiss = Schrift auf farbiger Fläche, leer = leere Balkenfläche,
+-- mark = Haupttext/Markierung, die im dunklen Design weiss ist, abdunkeln = Abdunkeln hinter Rückfragen.
+-- Z.C bleibt dieselbe Tabelle (Werte werden ersetzt), damit gemerkte Verweise gültig bleiben.
+Z.hell = nil
+function Z.farben(hell)
   local R = lcd.RGB
-  Z.C = {
-    bg = R(14, 17, 22), panel = R(22, 27, 34), rand = R(48, 54, 61), text = R(230, 237, 243), dim = R(139, 148, 158),
-    grau = R(75, 85, 99), blau = R(59, 130, 246), gruen = R(34, 197, 94), orange = R(245, 158, 11), rot = R(239, 68, 68),
-    dunkel = R(11, 13, 16), hblau = R(96, 165, 250), weiss = R(255, 255, 255),
-  }
+  local C = Z.C or {}
+  Z.C, Z.hell = C, hell == true
+  if hell then
+    C.bg, C.panel, C.rand, C.text, C.dim = R(236, 240, 244), R(255, 255, 255), R(203, 210, 218), R(24, 29, 36), R(84, 94, 108)
+    C.grau, C.blau, C.gruen, C.orange, C.rot = R(150, 160, 172), R(29, 98, 216), R(22, 150, 70), R(214, 118, 0), R(212, 36, 36)
+    C.dunkel, C.hblau, C.weiss, C.leer, C.mark = R(11, 13, 16), R(29, 98, 216), R(255, 255, 255), R(228, 233, 239), R(24, 29, 36)
+    C.linie, C.abdunkeln = R(218, 224, 231), R(24, 29, 36, 0.35)
+  else
+    C.bg, C.panel, C.rand, C.text, C.dim = R(14, 17, 22), R(22, 27, 34), R(48, 54, 61), R(230, 237, 243), R(139, 148, 158)
+    C.grau, C.blau, C.gruen, C.orange, C.rot = R(75, 85, 99), R(59, 130, 246), R(34, 197, 94), R(245, 158, 11), R(239, 68, 68)
+    C.dunkel, C.hblau, C.weiss, C.leer, C.mark = R(11, 13, 16), R(96, 165, 250), R(255, 255, 255), R(11, 13, 16), R(255, 255, 255)
+    C.linie, C.abdunkeln = R(48, 54, 61), R(0, 0, 0, 0.6)
+  end
   -- Farben der Flugphasen (Auswahl im Menü, Reihenfolge wie FARBEN in felder.lua)
   Z.PHASE = { R(156, 163, 175), R(34, 197, 94), R(96, 165, 250), R(253, 224, 71), R(196, 181, 253), R(45, 212, 191),
     R(249, 168, 212), R(255, 255, 255) }
@@ -35,7 +48,7 @@ end
 
 -- Aufteilung für eine Fenstergrösse (wird im Kern je Grösse einmal gerechnet und gemerkt).
 function Z.layout(W, H)
-  if not Z.C then farben() end
+  if not Z.C then Z.farben(false) end
   if not SCHRIFT then schriften() end
   local s = min(W / 800, H / 480)
   -- Displayklasse nach der gemessenen Breite, nie nach dem Namen des Senders (bauplan.md, Abschnitt Sender):
@@ -290,7 +303,7 @@ function Z.dialog(w, L)
   local d = DIALOG[w.dialog]
   if d == nil then return end
   local C, s, W, H, T = Z.C, L.s, L.W, L.H, w.T
-  lcd.color(lcd.RGB(0, 0, 0, 0.6))                   -- Seite abdunkeln
+  lcd.color(Z.C.abdunkeln)                            -- Seite abdunkeln
   lcd.drawFilledRectangle(0, 0, W, H)
   local b, h = min(W - 16, max(460 * s, 400)), max(200 * s, 130)   -- auf kleinen Displays nicht schmaler als 400 Pixel
   local x, y = (W - b) / 2, (H - h) / 2

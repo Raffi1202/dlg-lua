@@ -48,7 +48,7 @@ function S.zeichne(w, L, Z)
   -- Vario: nur Anzeige, Balken rechts (±5 m/s voll)
   local x, yy = feld(2, 0, L.klein and T.varioK or T.vario, vz(v.vs, Z.zahl(v.vs, w.dz.vs or 1)), 0, nil, nil, b - 20 * s)
   local bx, bh, by = x + b - 16 * s, h - 56 * s, yy + 34 * s
-  Z.rund(bx, by, 6 * s, bh, 3 * s, C.dunkel)
+  Z.rund(bx, by, 6 * s, bh, 3 * s, C.leer)
   if v.vs then
     local m = by + bh / 2
     local l = math.min(1, math.abs(v.vs) / 5) * bh / 2

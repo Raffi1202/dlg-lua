@@ -13,7 +13,7 @@
 | Grenzwerte (0 = aus) | Warnung und Alarm für Höhe, RX-Akku, Empfang. |
 | Ansagen | Wurfhöhe, Phasenwechsel, Flugzeit nach Landung. |
 | Flugphasen | Farbe und Ansage je Phase 1–8 (Ansage: automatisch nach Name, festes Wort oder aus). |
-| Anzeige | Sprache: wie der Sender / Deutsch / English. |
+| Anzeige | Sprache: wie der Sender / Deutsch / English. Design: Wie Funke / Hell / Dunkel. |
 
 ![Menü](../../docs/bilder-simulator/DLG%20-%20Sim%20800x480%2003%20Menue.png)
 

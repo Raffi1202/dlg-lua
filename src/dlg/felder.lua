@@ -96,6 +96,8 @@ M.gruppen = {
   { { "Anzeige", "Display" }, {
     { "sprache", "w", "Sprache / Language", 0,
       { { { "wie der Sender", "as the radio" }, 0 }, { "Deutsch", 1 }, { "English", 2 } } },
+    { "design", "w", { "Design", "Theme" }, 0,
+      { { { "Wie Funke", "Like radio" }, 0 }, { { "Hell", "Light" }, 1 }, { { "Dunkel", "Dark" }, 2 } } },
   } },
 }
 
@@ -114,9 +116,11 @@ M.folge = {
   "ansage", "warnAnsage", "zahl", "vibration", "pause",
   "fp1", "fp2", "fp3", "fp4", "fp5", "fp6", "fp7", "fp8", "sprache",
   "pa1", "pa2", "pa3", "pa4", "pa5", "pa6", "pa7", "pa8", "pokerZiel", "cStarts",
+  "design",
 }
 
 -- Kennung des Speicherformats: erhöhen, wenn sich die Reihenfolge der Quellen in M.folge doch einmal ändert.
+-- «design» (0.4.0) ist eine Zahl und steht in der Datei, nicht im Widget-Speicher: darum kein neues FORMAT.
 M.FORMAT = 1
 
 -- Feld zu einem Namen (Verzeichnis einmal aufbauen: Ethos begrenzt die Befehle je Aufruf).

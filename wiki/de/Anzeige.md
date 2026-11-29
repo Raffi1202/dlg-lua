@@ -16,4 +16,10 @@ Die letzten 50 Starts (neuester oben) mit Wurfhöhe und Flugzeit, der Bestwert g
 
 ![STARTS](../../docs/bilder-simulator/DLG%20-%20Sim%20800x480%2012%20Seite%20STARTS.png)
 
+## Design: hell oder dunkel
+
+Menü › Anzeige › **Design**: **Wie Funke** (ab Werk) folgt der Funke (System › Allgemein › Design) und wechselt innerhalb von etwa einer Sekunde mit. **Hell** oder **Dunkel** gelten fest. Die Farben behalten ihre Bedeutung.
+
+![Hell](../../docs/bilder-simulator/DLG%20-%20Sim%20hell%20800x480%2004%20Normal.png)
+
 Siehe auch: [F3K](F3K.md) · [Alarme](Alarme.md)

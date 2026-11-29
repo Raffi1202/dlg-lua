@@ -13,7 +13,7 @@
 | Limits (0 = off) | Warning and alarm for altitude, RX battery, link. |
 | Announcements | Launch height, flight mode change, flight time on landing. |
 | Flight modes | Colour and voice per flight mode 1–8 (voice: automatic by name, fixed word or off). |
-| Display | Language: as the radio / Deutsch / English. |
+| Display | Language: as the radio / Deutsch / English. Theme: Like radio / Light / Dark. |
 
 ![Menu](../../docs/bilder-simulator/DLG%20-%20Sim%20800x480%2003%20Menue.png)
 

@@ -16,4 +16,10 @@ The last 50 launches (newest on top) with launch height and flight time, the bes
 
 ![LAUNCHES](../../docs/bilder-simulator/DLG%20-%20Sim%20800x480%2012%20Seite%20STARTS.png)
 
+## Theme: light or dark
+
+Menu › Display › **Theme**: **Like radio** (default) follows the radio (System › General › Theme) and switches within about one second. **Light** or **Dark** apply regardless of the radio. The colours keep their meaning.
+
+![Light](../../docs/bilder-simulator/DLG%20-%20Sim%20hell%20800x480%2004%20Normal.png)
+
 See also: [F3K](F3K.md) · [Alarms](Alarms.md)
