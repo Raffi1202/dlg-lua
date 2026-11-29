@@ -3,6 +3,16 @@
 Die Versionsnummer steht in `src/dlg/main.lua` (`local VERSION`). Sie ist dieselbe in der Anleitung, im
 Paket für die Suite und hier. Der oberste Abschnitt erscheint in der FrSky Suite als Versionshinweis.
 
+## 0.4.2 (29.11.2026)
+
+- Helles Design: Schrift auf farbiger Fläche nach gemeinsamer Regel, auf Rot und Blau weiss, auf Orange, Gelb und
+  Grün dunkel. Betrifft die Alarmzeile, die rote Statuspille und gefüllte Knöpfe. Der bleibende Studio-Hinweis auf
+  Grau hat im hellen Design dunkle Schrift (vorher Weiss auf Hellgrau). Das dunkle Design bleibt unverändert.
+
+*EN: Light theme: text on coloured fills follows the common rule, white on red and blue, dark on orange, yellow and
+green (alarm line, red status pill, filled buttons). The lasting studio note on grey uses dark text in the light
+theme. The dark theme is unchanged.*
+
 ## 0.4.1 (29.11.2026)
 
 - Helles Design: Farben aus der Lua-Studio-Datei werden lesbar gemacht (gemeinsame Regel aller Luas). Weiss und

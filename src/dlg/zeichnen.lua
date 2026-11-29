@@ -58,6 +58,12 @@ end
 function Z.farben(hell)
   local R = lcd.RGB
   Z.C, Z.hell = fuelle(Z.C or {}, hell), hell == true
+  -- Schrift auf farbiger Fläche (Pillen, Knöpfe, Meldezeile), gemeinsame Regel: im hellen Design auf Rot und Blau
+  -- weiss, auf Orange, Gelb und Grün dunkel; im dunklen Design wie bisher (dunkel, auf Grau weiss)
+  local C = Z.C
+  local auf = hell and C.weiss or C.dunkel
+  Z.AUF = { [C.rot] = auf, [C.blau] = auf, [C.hblau] = auf }
+  C.aufRot, C.aufGrau = auf, hell and C.dunkel or C.weiss
   Z.PHASE, Z.PHASET = {}, {}
   for i, c in ipairs(PHASE_RGB) do
     Z.PHASE[i] = R(c[1], c[2], c[3])
@@ -183,7 +189,7 @@ function Z.pille(L, x, y, b, h, t, farbe, voll, gr)
   else
     Z.feld(x, y, b, h, h / 2, farbe, C.panel, max(1, floor(2 * L.s)))
   end
-  Z.text(L, x + b / 2, y + h / 2, t, gr, voll and C.dunkel or farbe, CENTERED, b - h * 0.3)
+  Z.text(L, x + b / 2, y + h / 2, t, gr, voll and (Z.AUF[farbe] or C.dunkel) or farbe, CENTERED, b - h * 0.3)
 end
 
 -- Kreisbogen; Winkel in Grad, 0 = oben, im Uhrzeigersinn. Geht auch über 360 hinaus.
@@ -292,9 +298,9 @@ function Z.kopf(w, L)
   if w.hinweis then
     mt, mf, tf = w.hinweis, C.blau, C.weiss
   elseif w.nAktiv > 0 then
-    mt, mf, tf = w.meldText, w.stufe == 2 and C.rot or C.orange, C.dunkel
+    mt, mf, tf = w.meldText, w.stufe == 2 and C.rot or C.orange, w.stufe == 2 and C.aufRot or C.dunkel
   elseif w.sHinweis or w.sDauer then              -- Hinweis der Studio-Datei (bleibend: grau)
-    mt, mf, tf = w.sHinweis or w.sDauer, w.sHinweis and C.blau or C.grau, C.weiss
+    mt, mf, tf = w.sHinweis or w.sDauer, w.sHinweis and C.blau or C.grau, w.sHinweis and C.weiss or C.aufGrau
   end
   if mt then
     Z.rund(L.gp, L.top, W - 2 * L.gp, L.mh, 8 * s, mf)
@@ -319,7 +325,7 @@ function Z.knopf(w, L, id, x, y, b, h, t, farbe, voll, gr)
   else
     Z.feld(x, y, b, h, 8 * L.s, farbe, C.panel, max(1, floor(2 * L.s)))
   end
-  Z.text(L, x + b / 2, y + h / 2, t, gr, voll and C.dunkel or farbe, CENTERED, b - 12 * L.s)
+  Z.text(L, x + b / 2, y + h / 2, t, gr, voll and (Z.AUF[farbe] or C.dunkel) or farbe, CENTERED, b - 12 * L.s)
   Z.ziel(w, id, x, y, b, h)
 end
 
