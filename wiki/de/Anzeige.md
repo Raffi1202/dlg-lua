@@ -8,11 +8,11 @@ Drei Seiten: **FLUG**, **F3K**, **STARTS**. Wechseln mit den Knöpfen unten oder
 - **Flugphase** oben als Band: Name aus Ethos, Farbe je Phase. Beim Wechsel wird der Name angesagt (Start, Zoom, Speed, Thermik, Strecke, Landung, Normal; sonst «Flugphase» und die Nummer).
 - **Flugzeit** des laufenden Flugs (sonst des letzten) und die Nummer des Starts.
 - **Wurfhöhe**: während des Wurfs live, danach der Wert dieses Starts; unten der Bestwert der Liste.
-- **Vario**: Zahl und Balken (Steigen grün, Sinken blau). Nur Anzeige – kein Vario-Ton, kein Thermik-Hinweis.
-- **Höhe** mit der höchsten Höhe des Flugs, **RX-Akku** und **Empfang** mit ihren Tiefstwerten.
+- **Vario**: Zahl und Balken (Steigen grün, Sinken in Akzentfarbe: im dunklen Design Gelborange, im hellen Orange). Nur Anzeige – kein Vario-Ton, kein Thermik-Hinweis.
+- **Höhe** mit Max (höchste Höhe des Flugs), **RX-Akku** und **Empfang** mit ihren Min-Werten. Diese Nebenwerte stehen grau.
 
 ## STARTS
-Die letzten 50 Starts (neuester oben) mit Wurfhöhe und Flugzeit, der Bestwert grün. **X** löscht einen Start (Rückfrage; die Nummern danach rücken nach), **ALLE LÖSCHEN** löscht Liste und Tiefstwerte. Ohne Berührung: Menü «Start löschen Nr.» bzw. «Alle Starts löschen».
+Die letzten 50 Starts (neuester oben) mit Wurfhöhe und Flugzeit, der Bestwert grün. **X** löscht einen Start (Rückfrage; die Nummern danach rücken nach), **ALLE LÖSCHEN** löscht Liste und Min-Werte. Ohne Berührung: Menü «Start löschen Nr.» bzw. «Alle Starts löschen».
 
 ![STARTS](../../docs/bilder-simulator/DLG%20-%20Sim%20800x480%2012%20Seite%20STARTS.png)
 

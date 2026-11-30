@@ -7,9 +7,9 @@ local function L(c) return (0.299 * c[1] + 0.587 * c[2] + 0.114 * c[3]) / 255 en
 local function pruef(was, ok) print((ok and "ok    " or "FEHLER ") .. was) if not ok then fehler = fehler + 1 end end
 local function f(c) return Z.hellFarbe(c) end
 local w = f({ 255, 255, 255 })
-pruef("Weiss -> Textfarbe 24,29,36", w[1] == 24 and w[2] == 29 and w[3] == 36)
+pruef("Weiss -> Haupttext 90,85,90", w[1] == 90 and w[2] == 85 and w[3] == 90)
 local hg = f({ 230, 237, 243 })
-pruef("Hellgrau (L >= 0,85, Spanne <= 24) -> Textfarbe", hg[1] == 24 and hg[3] == 36)
+pruef("Hellgrau (L >= 0,85, Spanne <= 24) -> Haupttext", hg[1] == 90 and hg[3] == 90)
 for _, c in ipairs({ { 253, 224, 71 }, { 96, 165, 250 }, { 134, 239, 172 }, { 200, 200, 200 } }) do
   local h = f(c)
   pruef(string.format("(%d,%d,%d) -> (%d,%d,%d), L %.2f = 0,45", c[1], c[2], c[3], h[1], h[2], h[3], L(h)), math.abs(L(h) - 0.45) < 0.01)

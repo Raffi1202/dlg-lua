@@ -4,22 +4,28 @@ local Z = {}
 local floor, max, min = math.floor, math.max, math.min
 
 Z.C = nil       -- Farben
+local SF = {}   -- Flächenfarbe -> Schriftfarbe des gewählten Designs (Z.text)
 local SCHRIFT   -- vorhandene Schriften mit gemessener Höhe, klein nach gross
 
--- Feste Farben: grün = gut, orange = Warnung, rot = Alarm, blau = Hinweis, grau = kein Wert.
--- Zwei Tabellen mit denselben Schlüsseln (dunkel = wie bis 0.3.3, hell = gemeinsame helle Tabelle aller Luas).
--- Rollen: dunkel = Schrift auf farbiger Fläche, weiss = Schrift auf farbiger Fläche, leer = leere Balkenfläche,
--- mark = Haupttext/Markierung, die im dunklen Design weiss ist, abdunkeln = Abdunkeln hinter Rückfragen.
+-- Feste Farben nach Ethos 26.2 (gemessen 30.11.2026, «Ethos 26.2 Themefarben»), gleich in allen Luas.
+-- Zwei Tabellen mit denselben Schlüsseln (dunkel, hell), nach Rolle:
+-- blau/hblau = Akzent (Fläche, Rand, Balken; Ethos hat kein Info-Blau), dim = Nebentext, grau = inaktiv/kein Wert,
+-- dunkel = Schrift auf Grün/Orange/Akzent/Grau (schwarz), aufRot = Schrift auf Rot (dunkel schwarz, hell weiss, je 4,6:1),
+-- leer = leere Balkenfläche, mark = Haupttext, linie = Linie, abdunkeln = Abdunkeln hinter Rückfragen.
+-- sGruen/sOrange/sRot = farbige SCHRIFT: im Hellen dunklere Töne (auf der Kachel 213: 4,9 / 5,0 / 5,7 zu 1),
+-- im Dunkeln die Flächenfarben. Z.text setzt sie selbst ein (SF), Aufrufer geben weiter die Flächenfarbe.
+-- Akzent und Orange sind im Hellen gleich (238,93,0): Schrift auf beiden schwarz (6,2:1); Akzent als Schrift
+-- steht an den Aufrufstellen als Nebentext bzw. Haupttext.
 -- Z.C bleibt dieselbe Tabelle (Werte werden ersetzt), damit gemerkte Verweise gültig bleiben.
 Z.hell = nil
 
 -- Farben aus der Studio-Datei (und Phasenfarben als Schrift) im hellen Design, gemeinsame Regel aller Luas:
--- fast weiss/grau -> Textfarbe der hellen Tabelle, andere helle Farben (L >= 0,6) im gleichen Farbton auf L = 0,45
+-- fast weiss/grau -> Haupttext der hellen Tabelle, andere helle Farben (L >= 0,6) im gleichen Farbton auf L = 0,45
 -- abgedunkelt, dunkle bleiben. Eingabe und Ergebnis { r, g, b }; gerechnet nur im wakeup, nie im paint.
 function Z.hellFarbe(c)
   local r, g, b = c[1] or 0, c[2] or 0, c[3] or 0
   local L = (0.299 * r + 0.587 * g + 0.114 * b) / 255
-  if L >= 0.85 and max(r, g, b) - min(r, g, b) <= 24 then return { 24, 29, 36 } end
+  if L >= 0.85 and max(r, g, b) - min(r, g, b) <= 24 then return { 90, 85, 90 } end
   if L >= 0.6 then
     local f = 0.45 / L
     return { floor(r * f + 0.5), floor(g * f + 0.5), floor(b * f + 0.5) }
@@ -27,43 +33,50 @@ function Z.hellFarbe(c)
   return c
 end
 
--- Farben der Flugphasen (Auswahl im Menü, Reihenfolge wie FARBEN in felder.lua): als Fläche (Band) immer so,
--- als Schrift (Studio-Status) im hellen Design nach der Regel oben
+-- Farben der Flugphasen (Auswahl im Menü, Reihenfolge wie FARBEN in felder.lua): eigene Farben ohne Ethos-Rolle,
+-- frei wählbar und nur als breites Band mit schwarzer Schrift; bleiben, damit gespeicherte Auswahl gleich aussieht.
+-- Als Schrift (Studio-Status) im hellen Design nach der Regel oben.
 local PHASE_RGB = { { 156, 163, 175 }, { 34, 197, 94 }, { 96, 165, 250 }, { 253, 224, 71 }, { 196, 181, 253 },
   { 45, 212, 191 }, { 249, 168, 212 }, { 255, 255, 255 } }
 
 local function fuelle(C, hell)
   local R = lcd.RGB
+  C.gruen, C.orange, C.rot = R(139, 194, 24), R(238, 93, 0), R(230, 32, 24)
+  C.grau, C.dunkel, C.weiss = R(148, 145, 148), R(0, 0, 0), R(255, 255, 255)
   if hell then
-    C.bg, C.panel, C.rand, C.text, C.dim = R(236, 240, 244), R(255, 255, 255), R(203, 210, 218), R(24, 29, 36), R(84, 94, 108)
-    C.grau, C.blau, C.gruen, C.orange, C.rot = R(150, 160, 172), R(29, 98, 216), R(22, 150, 70), R(214, 118, 0), R(212, 36, 36)
-    C.dunkel, C.hblau, C.weiss, C.leer, C.mark = R(11, 13, 16), R(29, 98, 216), R(255, 255, 255), R(228, 233, 239), R(24, 29, 36)
-    C.linie, C.abdunkeln = R(218, 224, 231), R(24, 29, 36, 0.35)
+    C.bg, C.panel, C.rand, C.text, C.dim = R(238, 238, 246), R(213, 214, 213), R(164, 161, 164), R(90, 85, 90), R(115, 117, 115)
+    C.blau = R(238, 93, 0)
+    C.leer, C.linie, C.abdunkeln, C.aufRot = R(205, 202, 205), R(164, 161, 164), R(90, 85, 90, 0.35), C.weiss
+    C.sGruen, C.sOrange, C.sRot = R(22, 101, 52), R(154, 52, 18), R(153, 27, 27)
   else
-    C.bg, C.panel, C.rand, C.text, C.dim = R(14, 17, 22), R(22, 27, 34), R(48, 54, 61), R(230, 237, 243), R(139, 148, 158)
-    C.grau, C.blau, C.gruen, C.orange, C.rot = R(75, 85, 99), R(59, 130, 246), R(34, 197, 94), R(245, 158, 11), R(239, 68, 68)
-    C.dunkel, C.hblau, C.weiss, C.leer, C.mark = R(11, 13, 16), R(96, 165, 250), R(255, 255, 255), R(11, 13, 16), R(255, 255, 255)
-    C.linie, C.abdunkeln = R(48, 54, 61), R(0, 0, 0, 0.6)
+    C.bg, C.panel, C.rand, C.text, C.dim = R(16, 16, 16), R(24, 32, 41), R(65, 76, 82), R(255, 255, 255), R(180, 178, 180)
+    C.blau = R(255, 178, 57)
+    C.leer, C.linie, C.abdunkeln, C.aufRot = R(41, 48, 57), R(65, 76, 82), R(0, 0, 0, 0.6), C.dunkel
+    C.sGruen, C.sOrange, C.sRot = C.gruen, C.orange, C.rot
   end
+  C.hblau, C.mark, C.aufGrau = C.blau, C.text, C.dunkel
   return C
 end
 
 -- Z.dunkle(): die dunkle Tabelle für Plätze aus der Studio-Datei mit eigenem dunklem Hintergrund im hellen Design,
--- erst gebaut, wenn ein solcher Platz vorbereitet wird
+-- erst gebaut, wenn ein solcher Platz vorbereitet wird. Grün/Orange/Rot um eine Stufe im Blauanteil verschoben
+-- (von Auge gleich), damit Z.text sie nicht auf die dunklen Schriftfarben des hellen Designs umstellt.
 function Z.dunkle()
-  if Z.CD == nil then Z.CD = fuelle({}, false) end
+  if Z.CD == nil then
+    local R = lcd.RGB
+    Z.CD = fuelle({}, false)
+    Z.CD.gruen, Z.CD.orange, Z.CD.rot = R(139, 194, 25), R(238, 93, 1), R(230, 32, 25)
+  end
   return Z.CD
 end
 
 function Z.farben(hell)
   local R = lcd.RGB
   Z.C, Z.hell = fuelle(Z.C or {}, hell), hell == true
-  -- Schrift auf farbiger Fläche (Pillen, Knöpfe, Meldezeile), gemeinsame Regel: im hellen Design auf Rot und Blau
-  -- weiss, auf Orange, Gelb und Grün dunkel; im dunklen Design wie bisher (dunkel, auf Grau weiss)
   local C = Z.C
-  local auf = hell and C.weiss or C.dunkel
-  Z.AUF = { [C.rot] = auf, [C.blau] = auf, [C.hblau] = auf }
-  C.aufRot, C.aufGrau = auf, hell and C.dunkel or C.weiss
+  SF = { [C.gruen] = C.sGruen, [C.orange] = C.sOrange, [C.rot] = C.sRot }
+  -- Schrift auf farbiger Fläche (Pillen, Knöpfe, Meldezeile): auf Rot aufRot, sonst schwarz
+  Z.AUF = { [C.rot] = C.aufRot }
   Z.PHASE, Z.PHASET = {}, {}
   for i, c in ipairs(PHASE_RGB) do
     Z.PHASE[i] = R(c[1], c[2], c[3])
@@ -131,7 +144,7 @@ function Z.text(L, x, ym, t, gr, farbe, ausr, maxB)
       b = lcd.getTextSize(t)
     end
   end
-  lcd.color(farbe)
+  lcd.color(SF[farbe] or farbe)
   lcd.drawText(floor(x), floor(ym - SCHRIFT[i][2] / 2), t, ausr or LEFT)
   return b
 end
@@ -182,14 +195,14 @@ function Z.kasten(L, x, y, b, h, titel, farbe, rand)
 end
 
 -- Pille mit Text; voll = gefüllt, sonst nur Rand.
-function Z.pille(L, x, y, b, h, t, farbe, voll, gr)
+function Z.pille(L, x, y, b, h, t, farbe, voll, gr, tf)
   local C = Z.C
   if voll then
     Z.rund(x, y, b, h, h / 2, farbe)
   else
     Z.feld(x, y, b, h, h / 2, farbe, C.panel, max(1, floor(2 * L.s)))
   end
-  Z.text(L, x + b / 2, y + h / 2, t, gr, voll and (Z.AUF[farbe] or C.dunkel) or farbe, CENTERED, b - h * 0.3)
+  Z.text(L, x + b / 2, y + h / 2, t, gr, voll and (Z.AUF[farbe] or C.dunkel) or tf or farbe, CENTERED, b - h * 0.3)
 end
 
 -- Kreisbogen; Winkel in Grad, 0 = oben, im Uhrzeigersinn. Geht auch über 360 hinaus.
@@ -218,13 +231,13 @@ function Z.zahl(x, dez)
   return t
 end
 
--- Ganze Zahl mit Tausender-Trennung: 6850 -> 6'850 (deutsch) oder 6,850 (englisch).
+-- Ganze Zahl mit Tausender-Trennung ab 10 000: 12850 -> 12'850 (deutsch), englisch ohne Trennung.
 function Z.tausend(x)
   if x == nil then return nil end
   local n = floor(x + 0.5)
   local v = n < 0 and "-" or ""
   if n < 0 then n = -n end
-  if n < 1000 then return v .. string.format("%.0f", n) end
+  if n < 10000 or Z.punkt then return v .. string.format("%.0f", n) end
   return v .. string.format("%.0f", floor(n / 1000)) .. (Z.punkt and "," or "'") .. string.format("%03.0f", n % 1000)
 end
 
@@ -296,11 +309,11 @@ function Z.kopf(w, L)
 
   local mt, mf, tf
   if w.hinweis then
-    mt, mf, tf = w.hinweis, C.blau, C.weiss
+    mt, mf, tf = w.hinweis, C.blau, C.dunkel
   elseif w.nAktiv > 0 then
     mt, mf, tf = w.meldText, w.stufe == 2 and C.rot or C.orange, w.stufe == 2 and C.aufRot or C.dunkel
   elseif w.sHinweis or w.sDauer then              -- Hinweis der Studio-Datei (bleibend: grau)
-    mt, mf, tf = w.sHinweis or w.sDauer, w.sHinweis and C.blau or C.grau, w.sHinweis and C.weiss or C.aufGrau
+    mt, mf, tf = w.sHinweis or w.sDauer, w.sHinweis and C.blau or C.grau, C.dunkel
   end
   if mt then
     Z.rund(L.gp, L.top, W - 2 * L.gp, L.mh, 8 * s, mf)
@@ -317,15 +330,15 @@ function Z.ziel(w, id, x, y, b, h)
   w.ziele[n] = z
 end
 
--- Knopf mit Rand oder gefüllt; meldet seine Fläche als Ziel.
-function Z.knopf(w, L, id, x, y, b, h, t, farbe, voll, gr)
+-- Knopf mit Rand oder gefüllt; meldet seine Fläche als Ziel. tf: Schriftfarbe bei Rand (Akzent-Rand: Haupttext).
+function Z.knopf(w, L, id, x, y, b, h, t, farbe, voll, gr, tf)
   local C = Z.C
   if voll then
     Z.rund(x, y, b, h, 8 * L.s, farbe)
   else
     Z.feld(x, y, b, h, 8 * L.s, farbe, C.panel, max(1, floor(2 * L.s)))
   end
-  Z.text(L, x + b / 2, y + h / 2, t, gr, voll and (Z.AUF[farbe] or C.dunkel) or farbe, CENTERED, b - 12 * L.s)
+  Z.text(L, x + b / 2, y + h / 2, t, gr, voll and (Z.AUF[farbe] or C.dunkel) or tf or farbe, CENTERED, b - 12 * L.s)
   Z.ziel(w, id, x, y, b, h)
 end
 
@@ -370,7 +383,7 @@ function Z.tasten(w, L)
   local namen = { T.flug, T.f3k, T.starts }
   for i = 1, 3 do
     local f = i == w.seite and C.hblau or C.text
-    Z.knopf(w, L, "s" .. i, gp + (i - 1) * (kb + gp), H - gp - kh, kb, kh, namen[i], f, false, 14)
+    Z.knopf(w, L, "s" .. i, gp + (i - 1) * (kb + gp), H - gp - kh, kb, kh, namen[i], f, false, 14, C.text)
   end
   return H - gp - kh
 end

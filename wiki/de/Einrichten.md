@@ -10,9 +10,9 @@
 | Start und Landung | Start erkennen: automatisch (Steigen über «Wurf ab Steigen», ab Werk 4,0 m/s) oder Schalter. Landung: automatisch (unter «Landung unter Höhe», ab Werk 2 m, 5 s ruhig) oder Schalter. |
 | Wurfhöhe | «Wurf endet bei»: automatisch (erstes Sinken, höchstens 6 s), Schalter aus (z. B. Snapflap) oder Flugphase verlassen (Nr. 1–8). |
 | F3K | Aufgabe, Schalter Arbeitszeit, Poker Zielzeit, Arbeitszeit ansagen. |
+| Flugphasen | Farbe und Ansage je Phase 1–8 (Ansage: automatisch nach Name, festes Wort oder aus). |
 | Grenzwerte (0 = aus) | Warnung und Alarm für Höhe, RX-Akku, Empfang. |
 | Ansagen | Wurfhöhe, Phasenwechsel, Flugzeit nach Landung. |
-| Flugphasen | Farbe und Ansage je Phase 1–8 (Ansage: automatisch nach Name, festes Wort oder aus). |
 | Anzeige | Sprache: wie der Sender / Deutsch / English. Design: Wie Funke / Hell / Dunkel. |
 
 ![Menü](../../docs/bilder-simulator/DLG%20-%20Sim%20800x480%2003%20Menue.png)

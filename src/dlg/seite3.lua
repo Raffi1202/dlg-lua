@@ -38,8 +38,8 @@ function S.zeichne(w, L, Z)
     local yy = y0 + (k - 1) * zh
     local ym = yy + zh / 2
     Z.text(L, gp + 18 * s, ym, tostring(i), 18, C.dim, LEFT)
-    Z.wert(L, W * 0.42, ym, e.wurf and (Z.zahl(e.wurf, 0) .. " m"), 22, i == bi and C.gruen or C.text, RIGHT, W * 0.25)
-    Z.text(L, W * 0.68, ym, Z.zeit(e.t), 20, C.hblau, RIGHT)
+    Z.wert(L, W * 0.42, ym, e.wurf and (Z.zahl(e.wurf, 0) .. "  m"), 22, i == bi and C.gruen or C.text, RIGHT, W * 0.25)
+    Z.text(L, W * 0.68, ym, Z.zeit(e.t), 20, C.dim, RIGHT)
     local xb = math.max(44 * s, L.tipp)
     Z.knopf(w, L, "x" .. i, W - gp - 12 * s - xb, yy + 2, xb, zh - 4, "X", C.rot, false, 14)
   end

@@ -3,6 +3,23 @@
 Die Versionsnummer steht in `src/dlg/main.lua` (`local VERSION`). Sie ist dieselbe in der Anleitung, im
 Paket für die Suite und hier. Der oberste Abschnitt erscheint in der FrSky Suite als Versionshinweis.
 
+## 0.5.0 (30.11.2026)
+
+- Einheitliches Erscheinungsbild wie Ethos 26.2: Farben nach der Ethos-Tabelle (Seite, Kachel, Rand, Haupt- und
+  Nebentext, Grün/Orange/Rot), kein Blau mehr. Akzentfarbe statt Blau (dunkel Gelborange, hell Orange) für Rahmen,
+  Hinweisbalken (schwarze Schrift) und Sinken im Vario-Balken. Nebenwerte (Best, Max, Min, Zeiten) in Nebentext-Farbe.
+- Farbige Schrift im hellen Design in dunkleren Tönen (Grün, Orange, Rot), damit sie auf der Kachel lesbar ist.
+  Schrift auf Grün, Orange, Akzent und Grau schwarz, auf Rot dunkel schwarz und hell weiss.
+- Titel ohne Einheit (WURFHÖHE, VARIO, HÖHE, RX-AKKU), die Einheit steht beim Wert, bei grossen Werten mit doppeltem
+  Abstand. «Tiefst» heisst jetzt «Min». Tausendertrennung erst ab 10'000, englisch ohne.
+- Widget-Menü in der gemeinsamen Folge: Sensoren, DLG-eigene Gruppen, Flugphasen, Grenzwerte, Warnungen, Ansagen,
+  Anzeige. Gespeicherte Einstellungen bleiben (Speicherfolge unverändert).
+
+*EN: Common look like Ethos 26.2: Ethos colour table, no blue; accent colour (amber in dark, orange in light) for
+borders, note bar and sink in the vario bar; secondary values in secondary text colour. Darker coloured text in the
+light theme. Titles without unit, unit next to the value. «Lowest» is now «Min». Widget menu in the common order;
+saved settings are kept.*
+
 ## 0.4.2 (29.11.2026)
 
 - Helles Design: Schrift auf farbiger Fläche nach gemeinsamer Regel, auf Rot und Blau weiss, auf Orange, Gelb und

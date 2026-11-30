@@ -169,7 +169,7 @@ local function zeichnePlatz(w, L, Z, q, ST, i, unten)
     local zahl = fehlt and "---" or (x ~= nil and (zeit and Z.zeit(x) or (vz .. Z.zahl(x, dez))) or nil)
     Z.wert(L, cx, cy - r * 0.08, zahl, gr(L, r * 0.62), st and st > 0 and fg or C.mark, CENTERED, 2 * ri - 4)
     if eh ~= "" then Z.text(L, cx, cy + r * 0.38, eh, gr(L, max(8, r * 0.2)), C.dim, CENTERED, 2 * ri - 4) end
-    if zt then Z.text(L, cx, y0 + h - pad - th / 2, zt, gr(L, th), C.hblau, CENTERED, b - 2 * pad) end
+    if zt then Z.text(L, cx, y0 + h - pad - th / 2, zt, gr(L, th), C.dim, CENTERED, b - 2 * pad) end
 
   elseif d == "balken_w" then
     Z.text(L, x0 + tx, y0 + pad + th / 2, titel, gr(L, th), C.dim, LEFT, max(8, b * 0.5 - (tx - pad)))
@@ -179,7 +179,7 @@ local function zeichnePlatz(w, L, Z, q, ST, i, unten)
     Z.wert(L, x0 + b - pad, y0 + pad + th / 2 + max(0, vh - th) / 2, wert, gr(L, max(th, min(vh + th, 44))), fg, RIGHT, b * 0.55)
     Z.rechteck(x0 + pad, by, b - 2 * pad, bh, C.leer)
     if anteil and anteil > 0 then Z.rechteck(x0 + pad, by, max(2, (b - 2 * pad) * anteil), bh, fg) end
-    if zt then Z.text(L, x0 + b - pad, y0 + h - pad - th / 2, zt, gr(L, th), C.hblau, RIGHT, b - 2 * pad) end
+    if zt then Z.text(L, x0 + b - pad, y0 + h - pad - th / 2, zt, gr(L, th), C.dim, RIGHT, b - 2 * pad) end
 
   elseif d == "balken_s" then
     Z.text(L, tcx, y0 + pad + th / 2, titel, gr(L, th), C.dim, CENTERED, tb)
@@ -194,7 +194,7 @@ local function zeichnePlatz(w, L, Z, q, ST, i, unten)
       if anteil and anteil > 0 then local f = max(2, bhoch * anteil) Z.rechteck(bx, bt + bhoch - f, bb, f, fg) end
     end
     Z.wert(L, x0 + b / 2, y0 + h - pad - zh - vh / 2, wert, gr(L, vh), fg, CENTERED, b - 2 * pad)
-    if zt then Z.text(L, x0 + b / 2, y0 + h - pad - th / 2, zt, gr(L, th), C.hblau, CENTERED, b - 2 * pad) end
+    if zt then Z.text(L, x0 + b / 2, y0 + h - pad - th / 2, zt, gr(L, th), C.dim, CENTERED, b - 2 * pad) end
 
   elseif d == "kurve" then
     Z.text(L, x0 + tx, y0 + pad + th / 2, titel, gr(L, th), C.dim, LEFT, max(8, b * 0.5 - (tx - pad)))
@@ -224,13 +224,13 @@ local function zeichnePlatz(w, L, Z, q, ST, i, unten)
         end
       end
     end
-    if zt then Z.text(L, x0 + b - pad, y0 + h - pad - th / 2, zt, gr(L, th), C.hblau, RIGHT, b - 2 * pad) end
+    if zt then Z.text(L, x0 + b - pad, y0 + h - pad - th / 2, zt, gr(L, th), C.dim, RIGHT, b - 2 * pad) end
 
   else                                                   -- "zahl"
     Z.text(L, x0 + tx, y0 + pad + th / 2, titel, gr(L, th), st == 2 and fg or C.dim, LEFT, tb)
     local vy = y0 + pad + th + (h - 2 * pad - th - (zt and th or 0)) / 2
     Z.wert(L, x0 + b - pad, vy, wert, gr(L, min(h * 0.42, 52)), fg, RIGHT, b - 2 * pad)
-    if zt then Z.text(L, x0 + b - pad, y0 + h - pad - th / 2, zt, gr(L, th), C.hblau, RIGHT, b - 2 * pad) end
+    if zt then Z.text(L, x0 + b - pad, y0 + h - pad - th / 2, zt, gr(L, th), C.dim, RIGHT, b - 2 * pad) end
   end
 
   -- antippbar: Starts öffnet die Seite STARTS, die Arbeitszeit die Seite F3K

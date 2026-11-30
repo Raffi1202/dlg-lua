@@ -31,11 +31,13 @@ function S.zeichne(w, L, Z)
     Z.kasten(L, x, yy, b, h, titel, nil, st == 2 and C.rot or nil)
     Z.wert(L, x + b / 2, yy + h * 0.5, wert, 44, st == 2 and C.rot or (st == 1 and C.orange or C.text), CENTERED, (wb or b) - 24 * s)
     if ut then Z.text(L, x + 12 * s, yy + h - 16 * s, ut, 13, C.dim, LEFT) end
-    if ut and uw ~= false then Z.wert(L, x + b - 12 * s, yy + h - 16 * s, uw, 16, C.hblau, RIGHT, b * 0.5) end
+    if ut and uw ~= false then Z.wert(L, x + b - 12 * s, yy + h - 16 * s, uw, 16, C.dim, RIGHT, b * 0.5) end
     return x, yy
   end
   local function st(a, wn) return a and 2 or (wn and 1 or 0) end
   local function z0(x) return x and Z.zahl(x, 0) end
+  local function m2(x) return x and (Z.zahl(x, 0) .. "  m") end       -- grosser Wert: zwei Leerzeichen vor der Einheit
+  local function m1(x) return x and (Z.zahl(x, 0) .. " m") end
 
   -- Flugzeit
   local t = f and f.t or (letzter and letzter.t) or 0
@@ -44,9 +46,9 @@ function S.zeichne(w, L, Z)
   local wurf = f and ((f.w and f.w.peak) or f.wurf) or (letzter and letzter.wurf)
   local best = f and f.wurf
   for _, e in ipairs(liste) do if e.wurf and (best == nil or e.wurf > best) then best = e.wurf end end
-  feld(1, 0, T.wurfhoehe, z0(wurf), 0, T.best, z0(best))
+  feld(1, 0, T.wurfhoehe, m2(wurf), 0, T.best, m1(best))
   -- Vario: nur Anzeige, Balken rechts (±5 m/s voll)
-  local x, yy = feld(2, 0, L.klein and T.varioK or T.vario, vz(v.vs, Z.zahl(v.vs, w.dz.vs or 1)), 0, nil, nil, b - 20 * s)
+  local x, yy = feld(2, 0, L.klein and T.varioK or T.vario, vz(v.vs, v.vs and (Z.zahl(v.vs, w.dz.vs or 1) .. "  m/s")), 0, nil, nil, b - 20 * s)
   local bx, bh, by = x + b - 16 * s, h - 56 * s, yy + 34 * s
   Z.rund(bx, by, 6 * s, bh, 3 * s, C.leer)
   if v.vs then
@@ -55,12 +57,12 @@ function S.zeichne(w, L, Z)
     if v.vs >= 0 then Z.rechteck(bx, m - l, 6 * s, l, C.gruen) else Z.rechteck(bx, m, 6 * s, l, C.hblau) end
   end
   -- Höhe, Empfänger-Akku, Empfang
-  feld(0, 1, T.hoehe, z0(v.h), st(v.hAlarm, v.hWarn), T.max, z0(f and f.hmax or (letzter and letzter.hmax)))
+  feld(0, 1, T.hoehe, m2(v.h), st(v.hAlarm, v.hWarn), T.max, m1(f and f.hmax or (letzter and letzter.hmax)))
   local rxe = " " .. ((w.eh.rx or "") ~= "" and w.eh.rx or "V")
-  feld(1, 1, T.rx, v.rx and (Z.zahl(v.rx, w.dz.rx or 1) .. rxe), st(v.rxAlarm, v.rxWarn), T.tiefst,
+  feld(1, 1, T.rx, v.rx and (Z.zahl(v.rx, w.dz.rx or 1) .. " " .. rxe), st(v.rxAlarm, v.rxWarn), T.tiefst,
     d.rxMin and (Z.zahl(d.rxMin, w.dz.rx or 1) .. rxe))
   local lqe = " " .. ((w.eh.lq or "") ~= "" and w.eh.lq or "%")
-  feld(2, 1, T.empfang, v.lq and (Z.zahl(v.lq, 0) .. lqe), st(v.lqAlarm, v.lqWarn), T.tiefst,
+  feld(2, 1, T.empfang, v.lq and (Z.zahl(v.lq, 0) .. " " .. lqe), st(v.lqAlarm, v.lqWarn), T.tiefst,
     d.lqMin and (Z.zahl(d.lqMin, 0) .. lqe))
 end
 

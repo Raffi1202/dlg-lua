@@ -55,26 +55,8 @@ M.gruppen = {
     { "cStarts", "z", { "C Anzahl Starts", "C number of launches" }, 5, 3, 5, 0 },
     { "ansAz", "b", { "Arbeitszeit ansagen", "Announce working time" }, true },
   } },
-  { { "Grenzwerte (0 = aus)", "Limits (0 = off)" }, {
-    { "hWarn", "z", { "Höhe Warnung über", "Altitude warning above" }, 0, 0, 2000, 0, " m", 5 },
-    { "hAlarm", "z", { "Höhe Alarm über", "Altitude alarm above" }, 0, 0, 2000, 0, " m", 5 },
-    { "rxWarn", "z", { "RX-Akku Warnung unter", "RX batt. warning below" }, 0, 0, 200, 1, " V" },
-    { "rxAlarm", "z", { "RX-Akku Alarm unter", "RX batt. alarm below" }, 0, 0, 200, 1, " V" },
-    { "lqWarn", "z", { "Empfang Warnung unter", "Link warning below" }, 0, 0, 100, 0, " %" },
-    { "lqAlarm", "z", { "Empfang Alarm unter", "Link alarm below" }, 0, 0, 100, 0, " %" },
-  } },
-  { { "Ansagen", "Announcements" }, {
-    { "ansWurf", "b", { "Wurfhöhe ansagen", "Announce launch height" }, true },
-    { "ansPhase", "b", { "Phasenwechsel ansagen", "Announce flight mode" }, true },
-    { "ansFlug", "b", { "Flugzeit nach Landung", "Flight time on landing" }, true },
-  } },
-  { { "Warnungen", "Warnings" }, {
-    { "ansage", "b", { "Ton und Ansage bei Alarm", "Sound and voice on alarm" }, true },
-    { "warnAnsage", "b", { "Warnung auch ansagen", "Announce warnings too" }, false },
-    { "zahl", "b", { "Wert mit ansagen", "Announce value" }, true },
-    { "vibration", "b", { "Vibration bei Alarm", "Vibration on alarm" }, true },
-    { "pause", "z", { "Wiederholung alle", "Repeat every" }, 30, 5, 600, 0, " s", 5 },
-  } },
+  -- Menüfolge wie alle Luas (0.5.0): Sensoren › DLG-eigene › Grenzwerte › Warnungen › Ansagen › Anzeige.
+  -- Nur die Menüfolge, die Speicherfolge steht in M.folge.
   { { "Flugphasen", "Flight modes" }, {
     { "fp1", "w", { "Phase 1", "Mode 1" }, 2, FARBEN },
     { "fp2", "w", { "Phase 2", "Mode 2" }, 4, FARBEN },
@@ -92,6 +74,26 @@ M.gruppen = {
     { "pa6", "w", { "Ansage Phase 6", "Voice mode 6" }, 0, PANS },
     { "pa7", "w", { "Ansage Phase 7", "Voice mode 7" }, 0, PANS },
     { "pa8", "w", { "Ansage Phase 8", "Voice mode 8" }, 0, PANS },
+  } },
+  { { "Grenzwerte (0 = aus)", "Limits (0 = off)" }, {
+    { "hWarn", "z", { "Höhe Warnung über", "Altitude warning above" }, 0, 0, 2000, 0, " m", 5 },
+    { "hAlarm", "z", { "Höhe Alarm über", "Altitude alarm above" }, 0, 0, 2000, 0, " m", 5 },
+    { "rxWarn", "z", { "RX-Akku Warnung unter", "RX batt. warning below" }, 0, 0, 200, 1, " V" },
+    { "rxAlarm", "z", { "RX-Akku Alarm unter", "RX batt. alarm below" }, 0, 0, 200, 1, " V" },
+    { "lqWarn", "z", { "Empfang Warnung unter", "Link warning below" }, 0, 0, 100, 0, " %" },
+    { "lqAlarm", "z", { "Empfang Alarm unter", "Link alarm below" }, 0, 0, 100, 0, " %" },
+  } },
+  { { "Warnungen", "Warnings" }, {
+    { "ansage", "b", { "Ton und Ansage bei Alarm", "Sound and voice on alarm" }, true },
+    { "warnAnsage", "b", { "Warnung auch ansagen", "Announce warnings too" }, false },
+    { "zahl", "b", { "Wert mit ansagen", "Announce value" }, true },
+    { "vibration", "b", { "Vibration bei Alarm", "Vibration on alarm" }, true },
+    { "pause", "z", { "Wiederholung alle", "Repeat every" }, 30, 5, 600, 0, " s", 5 },
+  } },
+  { { "Ansagen", "Announcements" }, {
+    { "ansWurf", "b", { "Wurfhöhe ansagen", "Announce launch height" }, true },
+    { "ansPhase", "b", { "Phasenwechsel ansagen", "Announce flight mode" }, true },
+    { "ansFlug", "b", { "Flugzeit nach Landung", "Flight time on landing" }, true },
   } },
   { { "Anzeige", "Display" }, {
     { "sprache", "w", "Sprache / Language", 0,

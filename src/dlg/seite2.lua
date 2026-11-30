@@ -18,8 +18,8 @@ function S.zeichne(w, L, Z)
   local titel = a[1] .. " " .. T["a" .. nr] .. (a[2] and ("  " .. math.floor(a[2] / 60) .. "'") or "")
   Z.text(L, gp + lb / 2, y + 22 * s, titel, 17, C.text, CENTERED, lb - 2 * kb - 16 * s)
   if not k.an then
-    Z.knopf(w, L, "aufg_m", gp + 6 * s, y + 4 * s, kb, kb * 0.8, "<", C.hblau, false, 18)
-    Z.knopf(w, L, "aufg_p", gp + lb - kb - 6 * s, y + 4 * s, kb, kb * 0.8, ">", C.hblau, false, 18)
+    Z.knopf(w, L, "aufg_m", gp + 6 * s, y + 4 * s, kb, kb * 0.8, "<", C.hblau, false, 18, C.text)
+    Z.knopf(w, L, "aufg_p", gp + lb - kb - 6 * s, y + 4 * s, kb, kb * 0.8, ">", C.hblau, false, 18, C.text)
   end
   Z.text(L, gp + lb / 2, y + 62 * s, T.arbeitszeit, 13, C.dim, CENTERED)
   local zeit
@@ -35,13 +35,13 @@ function S.zeichne(w, L, Z)
     else zt = k.zielW and T.zielW or Z.zeit(w.cfg.pokerZiel or 60) end
     Z.text(L, gp + lb / 2, zy + zh2 / 2, T.ziel .. " " .. zt, 20, k.zielFest and C.orange or C.text, CENTERED, lb - 3 * kb - 30 * s)
     if not k.zielFest then
-      Z.knopf(w, L, "z_m", gp + 8 * s, zy, kb, zh2, "-", C.hblau, false, 18)
-      Z.knopf(w, L, "z_p", gp + lb - 2 * kb - 14 * s, zy, kb, zh2, "+", C.hblau, false, 18)
-      if not k.wFertig then Z.knopf(w, L, "z_w", gp + lb - kb - 8 * s, zy, kb, zh2, T.zielW, k.zielW and C.gruen or C.hblau, false, 16) end
+      Z.knopf(w, L, "z_m", gp + 8 * s, zy, kb, zh2, "-", C.hblau, false, 18, C.text)
+      Z.knopf(w, L, "z_p", gp + lb - 2 * kb - 14 * s, zy, kb, zh2, "+", C.hblau, false, 18, C.text)
+      if not k.wFertig then Z.knopf(w, L, "z_w", gp + lb - kb - 8 * s, zy, kb, zh2, T.zielW, k.zielW and C.gruen or C.hblau, false, 16, not k.zielW and C.text or nil) end
     end
   end
   if f and f.f3k then
-    Z.text(L, gp + lb / 2, y + fh - 46 * s, T.flugKurz .. " " .. Z.zeit(f.t), 22, C.hblau, CENTERED, lb - 20 * s)
+    Z.text(L, gp + lb / 2, y + fh - 46 * s, T.flugKurz .. " " .. Z.zeit(f.t), 22, C.dim, CENTERED, lb - 20 * s)
   end
   if L.klasse ~= "M" then Z.text(L, gp + lb / 2, y + fh - 16 * s, T.tippStart, 11, C.dim, CENTERED, lb - 20 * s) end
 
@@ -61,7 +61,7 @@ function S.zeichne(w, L, Z)
     Z.text(L, x2 + 14 * s, yy, tostring(i), 17, C.dim, LEFT)
     if i <= #k.fl then
       Z.text(L, x2 + rb * 0.5, yy, Z.zeit(k.fl[i]), 20, C.text, RIGHT)
-      if sc[i] then Z.text(L, x2 + rb - 12 * s, yy, Z.zeit(sc[i]), 17, C.hblau, RIGHT) end
+      if sc[i] then Z.text(L, x2 + rb - 12 * s, yy, Z.zeit(sc[i]), 17, C.dim, RIGHT) end
     else
       Z.text(L, x2 + rb * 0.5, yy, Z.zeit(f.t), 20, C.text, RIGHT)
       Z.text(L, x2 + rb - 12 * s, yy, T.laeuft, 15, C.gruen, RIGHT)
