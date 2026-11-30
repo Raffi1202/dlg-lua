@@ -55,4 +55,44 @@ if A.feld("design") == nil then
   pruef("design nach Update = 0 (Wie Funke), ist " .. tostring(w2.cfg.design), w2.cfg.design == 0)
 end
 pruef("Startliste erhalten", w2.liste and #w2.liste == 1)
+-- Neue Einstellungen (z. B. Kopfleiste 0.6.0) stehen nach dem Update auf Werk
+local werk, alt, neuAbw, nNeu = N.standard(), {}, {}, 0
+for _, k in ipairs(A.folge) do alt[k] = true end
+for _, k in ipairs(N.folge) do
+  if not alt[k] then
+    nNeu = nNeu + 1
+    if w2.cfg[k] ~= werk[k] then neuAbw[#neuAbw + 1] = k .. "=" .. tostring(w2.cfg[k]) end
+  end
+end
+pruef(nNeu .. " neue Einstellungen auf Werk" .. (#neuAbw > 0 and (" (" .. table.concat(neuAbw, ", ") .. ")") or ""), #neuAbw == 0)
+-- Rundlauf: neue Einstellungen mit Nicht-Werkwerten schreiben und wieder lesen
+for _, k in ipairs(N.folge) do
+  local f = N.feld(k)
+  if not alt[k] and f[2] == "w" and type(f[5]) == "table" then w2.cfg[k] = f[5][#f[5]][2] end
+end
+local soll = {}
+for k, v in pairs(w2.cfg) do soll[k] = v end
+N.schreibe(w2)
+assert(N.schreibeText(N.textEinst(w2) .. N.textListe(w2)), "Datei der neuen Version nicht geschrieben")
+local w3 = { name = "DLG" }
+N.lies(w3)
+if N.startHappen then while not N.startHappen(w3, 10) do end end
+local rAbw = {}
+for k, v in pairs(soll) do
+  local x = w3.cfg[k]
+  if not ((isQ(v) and isQ(x) and x.n == v.n) or x == v) then rAbw[#rAbw + 1] = k end
+end
+pruef("Rundlauf neue Version: alle Einstellungen gleich" .. (#rAbw > 0 and (" (" .. table.concat(rAbw, ", ") .. ")") or ""), #rAbw == 0)
+-- Rückweg: die Vorversion liest die Datei der neuen Version und verliert nichts (Sensoren, Einstellungen, Starts)
+local w4 = { name = "DLG" }
+local g4 = A.lies(w4)
+if A.startHappen then while not A.startHappen(w4, 10) do end end
+local zAbw = {}
+for k, v in pairs(vorher) do
+  local x = w4.cfg[k]
+  if not ((isQ(v) and isQ(x) and x.n == v.n) or x == v) then zAbw[#zAbw + 1] = k end
+end
+pruef("Rückweg: Vorversion liest Speicher (FORMAT gleich)", g4 == true)
+pruef("Rückweg: alle Einstellungen der Vorversion gleich" .. (#zAbw > 0 and (" (" .. table.concat(zAbw, ", ") .. ")") or ""), #zAbw == 0)
+pruef("Rückweg: Startliste erhalten", w4.liste and #w4.liste == 1)
 print(fehler == 0 and "ERGEBNIS: kein Fehler" or ("ERGEBNIS: " .. fehler .. " Fehler"))

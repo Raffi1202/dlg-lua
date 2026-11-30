@@ -3,6 +3,22 @@
 Die Versionsnummer steht in `src/dlg/main.lua` (`local VERSION`). Sie ist dieselbe in der Anleitung, im
 Paket für die Suite und hier. Der oberste Abschnitt erscheint in der FrSky Suite als Versionshinweis.
 
+## 0.6.0 (30.11.2026)
+
+- Kopfleiste wählbar (gemeinsam mit den anderen Luas): links bis 3 Pillen (Zustand, Flugphase), rechts bis 3 Felder
+  (VFR, RSSI, LQ, Empfängerakku, Senderakku, Empfangsbalken, Flugzeit, Uhrzeit, Modellname, Flugnummer), ganz rechts
+  die Seite. Menü › Anzeige › Kopfleiste Pille 1–3 / Feld 1–3. Werkseinstellung: Zustand · Flugphase | VFR ·
+  Flugnummer. Der Modellname oben rechts ist jetzt ein wählbares Feld.
+- VFR: die Quelle wird je Modell selbst gesucht (VFR, sonst RX VFR) und nicht gespeichert.
+- Update: alle Einstellungen bleiben, die Kopfleiste startet mit der Werkseinstellung; eine Vorversion liest die
+  Einstellungen weiter (Speicherformat unverändert).
+- Rechenlast mit Kopfleiste: Bestwert und Zeilentexte der Startliste, Kurvenpunkte und Schriftwahl der
+  Studio-Ansicht werden im wakeup vorbereitet; alle Aufrufe inkl. configure im schlimmsten Fall unter 10'000.
+
+*EN: Selectable header bar (shared with the other widgets): up to 3 pills on the left, up to 3 fields on the right,
+page number at the far right. Menu › Display › Header pill 1–3 / field 1–3. Default: state · flight mode | VFR ·
+flight number. VFR source is found per model, not stored. Settings survive the update; storage format unchanged.*
+
 ## 0.5.1 (30.11.2026)
 
 - Rechenlast: Die Startliste wird beim Laden nur als Text gemerkt und danach in kleinen Schritten zerlegt (read

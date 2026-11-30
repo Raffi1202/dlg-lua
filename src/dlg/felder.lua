@@ -21,6 +21,14 @@ local PANS = { { { "automatisch", "automatic" }, 0 }, { { "Start", "Launch" }, 1
 
 -- F3K-Aufgaben nach FAI Sporting Code Volume F3, Ausgabe 2025 (F3K.11); Nummern wie in kern.lua (AUFGABEN)
 local AUFG = {}
+-- Kopfleiste (0.6.0): Codes wie in kopf.lua, in allen Luas gleich und nie umnummeriert. DLG hat keinen Motor und keinen
+-- Turbinen-/Governor-Status (Codes 3, 4) und keine eigenen Pillen.
+local KOPF_P = { { { "aus", "off" }, 0 }, { { "Zustand", "State" }, 1 }, { { "Flugphase", "Flight mode" }, 2 } }
+local KOPF_F = { { { "aus", "off" }, 0 }, { "VFR", 1 }, { "RSSI", 2 }, { "LQ", 3 },
+  { { "Empfängerakku", "Receiver battery" }, 4 }, { { "Senderakku", "Radio battery" }, 5 },
+  { { "Empfangsbalken", "Signal bars" }, 6 }, { { "Flugzeit", "Flight time" }, 7 }, { { "Uhrzeit", "Clock" }, 8 },
+  { { "Modellname", "Model name" }, 9 }, { { "Flugnummer", "Flight number" }, 10 } }
+
 for i, t in ipairs({ "A 7 min", "A 10 min", "B 10 min", "B 7 min", "C", "D", "E 10 min", "E 15 min", "F", "G", "H", "I",
   "J", "K", "L", "M", "N" }) do AUFG[i] = { t, i } end
 
@@ -101,6 +109,13 @@ M.gruppen = {
       { { { "wie der Sender", "as the radio" }, 0 }, { "Deutsch", 1 }, { "English", 2 } } },
     { "design", "w", { "Design", "Theme" }, 0,
       { { { "Wie Funke", "Like radio" }, 0 }, { { "Hell", "Light" }, 1 }, { { "Dunkel", "Dark" }, 2 } } },
+    -- Kopfleiste (0.6.0): links bis 3 Pillen, rechts bis 3 Felder, Seitenzähler immer (kopf.lua)
+    { "kp1", "w", { "Kopfleiste Pille 1", "Header pill 1" }, 1, KOPF_P },
+    { "kp2", "w", { "Kopfleiste Pille 2", "Header pill 2" }, 2, KOPF_P },
+    { "kp3", "w", { "Kopfleiste Pille 3", "Header pill 3" }, 0, KOPF_P },
+    { "kf1", "w", { "Kopfleiste Feld 1", "Header field 1" }, 1, KOPF_F },
+    { "kf2", "w", { "Kopfleiste Feld 2", "Header field 2" }, 10, KOPF_F },
+    { "kf3", "w", { "Kopfleiste Feld 3", "Header field 3" }, 0, KOPF_F },
   } },
 }
 
@@ -120,10 +135,12 @@ M.folge = {
   "fp1", "fp2", "fp3", "fp4", "fp5", "fp6", "fp7", "fp8", "sprache",
   "pa1", "pa2", "pa3", "pa4", "pa5", "pa6", "pa7", "pa8", "pokerZiel", "cStarts",
   "design",
+  "kp1", "kp2", "kp3", "kf1", "kf2", "kf3",                                         -- 0.6.0 Kopfleiste (nur Datei)
 }
 
 -- Kennung des Speicherformats: erhöhen, wenn sich die Reihenfolge der Quellen in M.folge doch einmal ändert.
--- «design» (0.4.0) ist eine Zahl und steht in der Datei, nicht im Widget-Speicher: darum kein neues FORMAT.
+-- «design» (0.4.0) und die Kopfleiste kp1..kf3 (0.6.0) sind Zahlen und stehen in der Datei, nicht im Widget-Speicher:
+-- darum kein neues FORMAT.
 M.FORMAT = 1
 
 -- Feld zu einem Namen (Verzeichnis einmal aufbauen: Ethos begrenzt die Befehle je Aufruf).

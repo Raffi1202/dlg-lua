@@ -108,6 +108,10 @@ local function fest(w, L, Z, q, ST, eh, name)
   k.C = C
   k.hg, k.fA, k.fW, k.fG = rgb(q.hintergrund, C.panel), rgb(q.farbeAlarm, C.rot), rgb(q.farbeWarn, C.orange), rgb(q.farbe, C.hblau)
   k.rand = max(2, floor(3 * L.s))
+  -- Titel: Schriftstufe einmal wählen (paint zeichnet ohne Messen, Befehlsgrenze mit Kopfleiste, 0.6.0)
+  local d, b = q.darst, q.b
+  local tb = (d == "balken_w" or d == "kurve") and max(8, b * 0.5) or max(8, b - 2 * k.pad)
+  k.tI = type(k.titel) == "string" and Z.stufeText(L, k.titel, gr(L, k.th), tb) or 1
   if q.stufen then
     k.stufen = {}
     for j, e in ipairs(q.stufen) do k.stufen[j] = { e.ab, rgb(e.farbe) } end
@@ -153,13 +157,13 @@ local function zeichnePlatz(w, L, Z, q, ST, i, unten)
   local anteil = x and max(0, min(1, (x - lo) / (hi - lo))) or nil
 
   if d == "status" then
-    Z.text(L, x0 + tx, y0 + pad + th / 2, titel, gr(L, th), C.dim, LEFT, tb)
+    Z.textS(x0 + tx, y0 + pad + th / 2, titel, k.tI, C.dim, LEFT)
     local t, f = nil, C.grau
     if q.s == "flight_phase" then t, f = phaseTF(w, Z) end
     Z.wert(L, x0 + b / 2, y0 + (h + th) / 2 + pad / 2, t, gr(L, min(h * 0.4, 34)), f, CENTERED, b - 2 * pad)
 
   elseif d == "ring" then
-    Z.text(L, tcx, y0 + pad + th / 2, titel, gr(L, th), st == 2 and fg or C.dim, CENTERED, tb)
+    Z.textS(tcx, y0 + pad + th / 2, titel, k.tI, st == 2 and fg or C.dim, CENTERED)
     local zh = zt and th or 0
     local r = min(b * 0.42, (h - th - zh - 3 * pad) * 0.5)
     local cx, cy = x0 + b / 2, y0 + pad + th + pad + r
@@ -172,7 +176,7 @@ local function zeichnePlatz(w, L, Z, q, ST, i, unten)
     if zt then Z.text(L, cx, y0 + h - pad - th / 2, zt, gr(L, th), C.dim, CENTERED, b - 2 * pad) end
 
   elseif d == "balken_w" then
-    Z.text(L, x0 + tx, y0 + pad + th / 2, titel, gr(L, th), C.dim, LEFT, max(8, b * 0.5 - (tx - pad)))
+    Z.textS(x0 + tx, y0 + pad + th / 2, titel, k.tI, C.dim, LEFT)
     local bh = max(6, floor(h * 0.22))
     local by = y0 + h - pad - bh - (zt and th or 0)
     local vh = by - (y0 + pad + th) - pad
@@ -182,7 +186,7 @@ local function zeichnePlatz(w, L, Z, q, ST, i, unten)
     if zt then Z.text(L, x0 + b - pad, y0 + h - pad - th / 2, zt, gr(L, th), C.dim, RIGHT, b - 2 * pad) end
 
   elseif d == "balken_s" then
-    Z.text(L, tcx, y0 + pad + th / 2, titel, gr(L, th), C.dim, CENTERED, tb)
+    Z.textS(tcx, y0 + pad + th / 2, titel, k.tI, C.dim, CENTERED)
     local vh = min(30, max(12, h * 0.16))
     local zh = zt and th or 0
     local bt = y0 + 2 * pad + th
@@ -197,29 +201,30 @@ local function zeichnePlatz(w, L, Z, q, ST, i, unten)
     if zt then Z.text(L, x0 + b / 2, y0 + h - pad - th / 2, zt, gr(L, th), C.dim, CENTERED, b - 2 * pad) end
 
   elseif d == "kurve" then
-    Z.text(L, x0 + tx, y0 + pad + th / 2, titel, gr(L, th), C.dim, LEFT, max(8, b * 0.5 - (tx - pad)))
+    Z.textS(x0 + tx, y0 + pad + th / 2, titel, k.tI, C.dim, LEFT)
     Z.wert(L, x0 + b - pad, y0 + pad + th / 2, wert, gr(L, th * 1.3), fg, RIGHT, b * 0.48)
     local px, py, pb, ph = x0 + pad, y0 + 2 * pad + th, b - 2 * pad, h - 3 * pad - th - (zt and th or 0)
     if ph > 4 then
       Z.rechteck(px, py + ph, pb, 1, C.rand)
       local K = w.studio.kurven[i]
-      if K and K.n > 0 then
-        local n = K.voll and 120 or K.n
-        -- Befehle in paint: höchstens 40 Linien je Kurve (jeder 2. bzw. 3. Punkt, der neueste immer)
-        local sp = n > 80 and 3 or (n > 40 and 2 or 1)
-        local dx, rng, p, basis = pb / 119, hi - lo, K.p, K.voll and K.n or 0
-        lcd.color(fg)
-        local lx, ly = nil, nil
-        for j = (n - 1) % sp + 1, n, sp do
-          local v = p[(basis + j - 1) % 120 + 1]                  -- älteste zuerst
-          if v then
-            local a = (v - lo) / rng
-            if a < 0 then a = 0 elseif a > 1 then a = 1 end
-            local sx, sy = floor(px + (120 - n + j - 1) * dx), floor(py + ph - a * ph)
-            if lx then lcd.drawLine(lx, ly, sx, sy) end
-            lx, ly = sx, sy
-          else
-            lx = nil
+      if K then
+        -- Punkte rechnet das wakeup (studio.lua M.kurvePunkte) für diese Lage; hier nur die Linien (Befehlsgrenze, 0.6.0)
+        local g = K.g
+        if g == nil or g[1] ~= px or g[2] ~= py or g[3] ~= pb or g[4] ~= ph or g[5] ~= lo or g[6] ~= hi then
+          K.g = { px, py, pb, ph, lo, hi }
+          if lcd.invalidate then lcd.invalidate() end
+        elseif K.xs and K.pg == g then
+          local xs, ys = K.xs, K.ys
+          lcd.color(fg)
+          local lx, ly = nil, nil
+          for j = 1, #xs do
+            local sx = xs[j]
+            if sx then
+              if lx then lcd.drawLine(lx, ly, sx, ys[j]) end
+              lx, ly = sx, ys[j]
+            else
+              lx = nil
+            end
           end
         end
       end
@@ -227,7 +232,7 @@ local function zeichnePlatz(w, L, Z, q, ST, i, unten)
     if zt then Z.text(L, x0 + b - pad, y0 + h - pad - th / 2, zt, gr(L, th), C.dim, RIGHT, b - 2 * pad) end
 
   else                                                   -- "zahl"
-    Z.text(L, x0 + tx, y0 + pad + th / 2, titel, gr(L, th), st == 2 and fg or C.dim, LEFT, tb)
+    Z.textS(x0 + tx, y0 + pad + th / 2, titel, k.tI, st == 2 and fg or C.dim, LEFT)
     local vy = y0 + pad + th + (h - 2 * pad - th - (zt and th or 0)) / 2
     Z.wert(L, x0 + b - pad, vy, wert, gr(L, min(h * 0.42, 52)), fg, RIGHT, b - 2 * pad)
     if zt then Z.text(L, x0 + b - pad, y0 + h - pad - th / 2, zt, gr(L, th), C.dim, RIGHT, b - 2 * pad) end

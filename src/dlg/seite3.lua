@@ -2,6 +2,17 @@
 -- lässt sich einzeln löschen (X, Rückfrage), alle zusammen über «ALLE LÖSCHEN» (Rückfrage).
 local S = {}
 
+-- Bestwert über die ganze Liste im wakeup rechnen, nicht im paint (Befehlsgrenze mit Kopfleiste, 0.6.0)
+-- Zeilentexte (Wurfhöhe, Flugzeit) je Eintrag ebenfalls hier bilden, nur wenn sie fehlen oder die Sprache wechselte.
+function S.summe(w, Z)
+  local best, bi, p = nil, nil, Z.punkt
+  for i, e in ipairs(w.liste) do
+    if e.wurf and (best == nil or e.wurf > best) then best, bi = e.wurf, i end
+    if e.tk ~= p then e.tk, e.tw, e.tz = p, e.wurf and (Z.zahl(e.wurf, 0) .. "  m"), Z.zeit(e.t) end
+  end
+  w.best, w.bestI = best, bi
+end
+
 function S.zeichne(w, L, Z)
   local C, W, s, gp, T = Z.C, L.W, L.s, L.gp, w.T
   local liste = w.liste
@@ -11,8 +22,7 @@ function S.zeichne(w, L, Z)
 
   -- Kopf: Bestwert, Blättern, alle löschen
   local kh = math.max(36 * s, L.tipp)
-  local best, bi = nil, nil
-  for i, e in ipairs(liste) do if e.wurf and (best == nil or e.wurf > best) then best, bi = e.wurf, i end end
+  local best, bi = w.best, w.bestI
   local bt = best and string.format(T.bestwert, Z.zahl(best, 0), tostring(bi)) or T.bestLeer
   local ab = math.max(120 * s, 110)
   local pb = math.max(40 * s, L.tipp)
@@ -37,9 +47,12 @@ function S.zeichne(w, L, Z)
     local e = liste[i]
     local yy = y0 + (k - 1) * zh
     local ym = yy + zh / 2
+    if e.tk ~= Z.punkt then                        -- Rückfall, falls das wakeup die Texte noch nicht gebildet hat
+      e.tk, e.tw, e.tz = Z.punkt, e.wurf and (Z.zahl(e.wurf, 0) .. "  m"), Z.zeit(e.t)
+    end
     Z.text(L, gp + 18 * s, ym, tostring(i), 18, C.dim, LEFT)
-    Z.wert(L, W * 0.42, ym, e.wurf and (Z.zahl(e.wurf, 0) .. "  m"), 22, i == bi and C.gruen or C.text, RIGHT, W * 0.25)
-    Z.text(L, W * 0.68, ym, Z.zeit(e.t), 20, C.dim, RIGHT)
+    Z.wert(L, W * 0.42, ym, e.tw, 22, i == bi and C.gruen or C.text, RIGHT, W * 0.25)
+    Z.text(L, W * 0.68, ym, e.tz, 20, C.dim, RIGHT)
     local xb = math.max(44 * s, L.tipp)
     Z.knopf(w, L, "x" .. i, W - gp - 12 * s - xb, yy + 2, xb, zh - 4, "X", C.rot, false, 14)
   end

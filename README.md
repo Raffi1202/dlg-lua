@@ -18,6 +18,7 @@ This project is open source and free. If you like it, you can support it with a 
 - **Launch height**: highest point until the end of the launch; end selectable: automatic, switch off (e.g. snapflap) or leaving a flight mode. Announced.
 - **F3K**: all tasks A–N according to FAI Sporting Code Vol. F3 (2025), working time with announcements, score, poker with target times, round survives power off.
 - **Launch list**: last 50 launches with launch height and flight time, best value, every entry deletable.
+- **Header bar** selectable (menu › Display › Header): up to 3 pills (state, flight mode) and 3 fields (VFR, RSSI, LQ, receiver battery, radio battery, signal bars, flight time, clock, model name, flight number).
 - **Vario** as display only (no vario tone, no thermal hint), altitude, receiver battery and link with warning and alarm.
 
 ## Quick start

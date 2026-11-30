@@ -61,6 +61,14 @@ w.cfg.design = DESIGN
 w.cfg.lqWarn, w.cfg.lqAlarm, w.cfg.rxWarn, w.cfg.rxAlarm, w.cfg.aufgabe = 50, 35, 72, 65, 10
 local Q = function(v) return { value = function() return v end, stringValue = function() return "" end } end
 w.cfg.hoehe, w.cfg.vario, w.cfg.rx, w.cfg.lq = Q(40), Q(5), Q(6.0), Q(20)
+-- Kopfleiste (0.6.0): vier Einstellungen (Werk, Zeichen, Texte, Empfang), jede über alle Grössen und Seiten; Flugphase, VFR und
+-- Senderakku haben Werte, damit jede Pille und jedes Feld gezeichnet wird
+w.qPhase, w.qVfr, w.qSender = Q(4), Q(87), Q(7.6)
+local KOPFV = { { 1, 2, 0, 1, 10, 0 }, { 1, 2, 1, 5, 6, 4 }, { 2, 1, 2, 7, 8, 9 }, { 1, 2, 0, 2, 3, 1 } }
+local function kopfWahl(k)
+  local e = KOPFV[(k - 1) % #KOPFV + 1]
+  w.cfg.kp1, w.cfg.kp2, w.cfg.kp3, w.cfg.kf1, w.cfg.kf2, w.cfg.kf3 = e[1], e[2], e[3], e[4], e[5], e[6]
+end
 for i = 1, 50 do w.liste[i] = { wurf = 40 + i % 15, t = 60 + i, hmax = 50 + i % 20 } end
 w.f3k = { an = true, rest = 300, t0 = 0, fl = {}, starts = 0 }
 for i = 1, 30 do w.f3k.fl[i] = 20 + i end
@@ -74,17 +82,20 @@ local function zaehle(name, ...)
   if n > max[name] then max[name], ort[name] = n, string.format("%dx%d Seite %s%s", W, H, tostring(w.seite), w.studio and " Studio" or "") end
   return n
 end
+for kv = 1, #KOPFV do                               -- jede Kopf-Einstellung über alle Grössen und Seiten
 for _, g in ipairs({ { 800, 480 }, { 640, 360 }, { 480, 320 }, { 480, 272 } }) do
   W, H = g[1], g[2]
   for seite = 1, 3 do
     w.seite = seite
     for k = 1, 30 do
       uhr = uhr + 0.21
+      kopfWahl(kv)
       zaehle("wecke", w)
       local n = zaehle("zeichne", w)
-      if k == 30 then print(string.format("%dx%d Seite %d: paint %d", W, H, seite, n)) end
+      if k == 30 then print(string.format("Kopf %d %dx%d Seite %d: paint %d", kv, W, H, seite, n)) end
     end
   end
+end
 end
 print(string.format("Ohne Studio-Datei: wakeup %d, paint %d", max.wecke, max.zeichne))
 
@@ -107,6 +118,19 @@ CATEGORY_TELEMETRY_SENSOR, CATEGORY_NONE = 1, 0
 system.getSource = function() return { value = function() return 15 end, category = function() return 1 end,
   decimals = function() return 1 end, unit = function() return 1 end, stringValue = function() return "" end } end
 system.getUnitName = function() return "V" end
+-- VFR-Suche (vfr.lua) mit 60 Sensoren, VFR ganz hinten: jeder Schritt zählt als wakeup
+do
+  local liste = {}
+  for i = 1, 60 do
+    local id = i == 60 and 0xF010 or (0x0100 + i)
+    liste[i] = { appId = function() return id end, value = function() return 90 end }
+  end
+  system.getSources = function() return liste end
+  w.qVfr, w.vfrJob = nil, nil
+  for _ = 1, 20 do uhr = uhr + 0.21 zaehle("wecke", w) if w.qVfr then break end end
+  assert(w.qVfr == liste[60], "VFR-Quelle nicht gefunden")
+  print("VFR-Suche: Quelle gefunden, wakeup bisher höchstens " .. max.wecke)
+end
 -- read/write/configure ohne Studio-Datei (volle Liste, laufende F3K-Runde)
 for _ = 1, 3 do uhr = uhr + 2.5 zaehle("wecke", w) end
 zaehle("schreibe", w)
@@ -132,17 +156,20 @@ w.cfg.design = DESIGN                              -- die Studio-Datei setzt des
 print(string.format("Studio-Datei: Zustand %s, %s Fehler, nach %d Aufrufen", tostring(w.studioZustand), tostring(w.studioFehler), schritte))
 assert(w.studio, "Studio-Datei nicht geladen")
 for _ = 1, 700 do uhr = uhr + 0.21 K.wecke(w) end    -- Kurven füllen (120 Punkte je Kurve), ohne zu zählen
+for kv = 1, #KOPFV do                               -- jede Kopf-Einstellung über alle Grössen und Seiten
 for _, g in ipairs({ { 800, 480 }, { 640, 360 }, { 480, 320 }, { 480, 272 } }) do
   W, H = g[1], g[2]
   for seite = 1, 3 do
     w.seite = seite
     for k = 1, 30 do
       uhr = uhr + 0.21
+      kopfWahl(kv)
       zaehle("wecke", w)
       local n = zaehle("zeichne", w)
-      if k == 30 then print(string.format("Studio %dx%d Seite %d: paint %d", W, H, seite, n)) end
+      if k == 30 then print(string.format("Studio Kopf %d %dx%d Seite %d: paint %d", kv, W, H, seite, n)) end
     end
   end
+end
 end
 w.funkeOffen = true                                -- Änderung im Menü: .funke.lua schreiben
 for _ = 1, 10 do uhr = uhr + 0.5 zaehle("wecke", w) end
@@ -178,16 +205,15 @@ local p = io.popen("ls daten 2>/dev/null")
 local dateien = p:read("a") p:close()
 local rund = not dateien:find("%.neu")
 print((rund and "ok     " or "FEHLER ") .. " Rundlauf: Startliste 50 zurückgelesen, keine .neu-Datei")
--- Ziel für alle Aufrufe 10 000 im schlimmsten Fall (Entscheid User 30.11.2026); configure nur gemeldet
+-- Ziel für alle Aufrufe 10 000 im schlimmsten Fall (Entscheid User 30.11.2026), seit 0.6.0 auch configure
 local ZIEL = { { "wecke", "wakeup", 10000 }, { "ereignis", "event", 10000 }, { "lies", "read", 10000 },
-  { "schreibe", "write", 10000 }, { "zeichne", "paint", 10000 } }
+  { "schreibe", "write", 10000 }, { "zeichne", "paint", 10000 }, { "menue", "configure", 10000 } }
 local fehler = rund and 0 or 1
 for _, z in ipairs(ZIEL) do
   local ok = max[z[1]] < z[3]
   if not ok then fehler = fehler + 1 end
   print(string.format("%s %s  %d Befehle (Ziel < %d)", ok and "ok    " or "FEHLER", z[2], max[z[1]], z[3]))
 end
-print(string.format("info   configure  %d Befehle (Ziel < 10000, nur gemeldet)", max.menue))
 print(string.format("Design %d, Ort der Höchstwerte: paint %s, wakeup %s", DESIGN, tostring(ort.zeichne), tostring(ort.wecke)))
 print(fehler == 0 and "ERGEBNIS: alle Aufrufe unter dem Ziel" or ("ERGEBNIS: " .. fehler .. " Aufruf(e) über dem Ziel"))
 if fehler > 0 then os.exit(1) end

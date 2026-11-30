@@ -18,6 +18,7 @@ Dieses Projekt ist Open Source und kostenlos. Wenn es dir gefällt, kannst du es
 - **Wurfhöhe**: höchster Punkt bis zum Wurf-Ende; Ende wählbar: automatisch, Schalter aus (z. B. Snapflap) oder Flugphase verlassen. Wird angesagt.
 - **F3K**: alle Aufgaben A–N nach FAI Sporting Code Vol. F3 (2025), Arbeitszeit mit Ansagen, Wertung, Poker mit Zielzeiten, Runde übersteht das Ausschalten.
 - **Startliste**: letzte 50 Starts mit Wurfhöhe und Flugzeit, Bestwert, jeder Eintrag einzeln löschbar.
+- **Kopfleiste** wählbar (Menü › Anzeige › Kopfleiste): bis 3 Pillen (Zustand, Flugphase) und 3 Felder (VFR, RSSI, LQ, Empfängerakku, Senderakku, Empfangsbalken, Flugzeit, Uhrzeit, Modellname, Flugnummer).
 - **Vario** nur als Anzeige (kein Vario-Ton, kein Thermik-Hinweis), Höhe, Empfänger-Akku und Empfang mit Warnung und Alarm.
 
 ## Schnellstart

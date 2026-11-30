@@ -2,6 +2,9 @@
 -- Zeichnet nur, rechnet nichts aus. Alle Masse gehen vom Entwurf 800 x 480 aus und werden mit L.s verkleinert.
 local Z = {}
 local floor, max, min = math.floor, math.max, math.min
+-- häufige lcd-Funktionen einmal holen (spart je Aufruf die Tabellensuche; Befehlsgrenze im paint, 0.6.0)
+local lcdColor, lcdRect, lcdCircle = lcd.color, lcd.drawFilledRectangle, lcd.drawFilledCircle
+local lcdText, lcdFont, lcdSize = lcd.drawText, lcd.font, lcd.getTextSize
 
 Z.C = nil       -- Farben
 local SF = {}   -- Flächenfarbe -> Schriftfarbe des gewählten Designs (Z.text)
@@ -91,10 +94,10 @@ local function schriften()
   for i = 1, 7 do
     local f = kand[i]
     if f ~= nil then
-      lcd.font(f)
-      local _, h = lcd.getTextSize("0")
+      lcdFont(f)
+      local _, h = lcdSize("0")
       local n = #SCHRIFT
-      if n == 0 or h > SCHRIFT[n][2] then SCHRIFT[n + 1] = { f, h } end
+      if n == 0 or h > SCHRIFT[n][2] then SCHRIFT[n + 1] = { f, h, h / 2 } end   -- [3] halbe Höhe
     end
   end
 end
@@ -115,6 +118,14 @@ function Z.layout(W, H)
   L.gp = floor(6 * s)              -- Abstand zwischen Feldern
   L.y0 = L.top + L.mh + L.gp       -- Oberkante der Felder einer Seite
   L.fi = {}                        -- Schriftwahl je Entwurfsgrösse
+  -- Schriftstufe je Pixelhöhe 0 … grösste Schrift (Nachschlagen statt Suchen, Befehlsgrenze im ersten Bild, 0.6.0)
+  L.k = 1.25 * s
+  local px, i, n = {}, 1, #SCHRIFT
+  for h = 0, SCHRIFT[n][2] do
+    while i < n and SCHRIFT[i + 1][2] <= h do i = i + 1 end
+    px[h] = i
+  end
+  L.px = px
   return L
 end
 
@@ -122,11 +133,8 @@ end
 local function stufe(L, gr)
   local i = L.fi[gr]
   if i then return i end
-  local ziel = gr * 1.25 * L.s + 0.5
-  i = 1
-  for k = 2, #SCHRIFT do
-    if SCHRIFT[k][2] <= ziel then i = k end
-  end
+  local h = floor(gr * L.k + 0.5)                  -- grösste Schrift, die nicht höher ist als die Zielhöhe
+  i = L.px[h] or (h < 0 and 1) or #SCHRIFT
   L.fi[gr] = i
   return i
 end
@@ -134,68 +142,71 @@ end
 -- Text mit senkrechter Mitte ym. ausr: LEFT / RIGHT / CENTERED. maxB: passt der Text nicht, wird die Schrift kleiner.
 -- Rückgabe: Textbreite.
 function Z.text(L, x, ym, t, gr, farbe, ausr, maxB)
-  local i = stufe(L, gr)
-  lcd.font(SCHRIFT[i][1])
-  local b = lcd.getTextSize(t)
-  if maxB then
+  local i = L.fi[gr] or stufe(L, gr)               -- gemerkte Stufe ohne Aufruf (Befehlsgrenze, 0.6.0)
+  local f = SCHRIFT[i]
+  lcdFont(f[1])
+  local b = lcdSize(t)
+  if maxB and b > maxB then
     while b > maxB and i > 1 do
       i = i - 1
-      lcd.font(SCHRIFT[i][1])
-      b = lcd.getTextSize(t)
+      f = SCHRIFT[i]
+      lcdFont(f[1])
+      b = lcdSize(t)
     end
   end
-  lcd.color(SF[farbe] or farbe)
-  lcd.drawText(floor(x), floor(ym - SCHRIFT[i][2] / 2), t, ausr or LEFT)
+  lcdColor(SF[farbe] or farbe)
+  lcdText(floor(x), floor(ym - f[3]), t, ausr or LEFT)
   return b
 end
 
 -- Schriftstufe, in der t in maxB passt (einmal im wakeup rechnen, dann Z.textS im paint).
 function Z.stufeText(L, t, gr, maxB)
   local i = stufe(L, gr)
-  lcd.font(SCHRIFT[i][1])
-  while i > 1 and lcd.getTextSize(t) > maxB do
+  lcdFont(SCHRIFT[i][1])
+  while i > 1 and lcdSize(t) > maxB do
     i = i - 1
-    lcd.font(SCHRIFT[i][1])
+    lcdFont(SCHRIFT[i][1])
   end
   return i
 end
 
 -- Text in einer schon gewählten Schriftstufe i (ohne Messen).
 function Z.textS(x, ym, t, i, farbe, ausr)
-  lcd.font(SCHRIFT[i][1])
-  lcd.color(SF[farbe] or farbe)
-  lcd.drawText(floor(x), floor(ym - SCHRIFT[i][2] / 2), t, ausr or LEFT)
+  local f = SCHRIFT[i]
+  lcdFont(f[1])
+  lcdColor(SF[farbe] or farbe)
+  lcdText(floor(x), floor(ym - f[3]), t, ausr or LEFT)
 end
 
 -- Textbreite in der Schrift einer Entwurfsgrösse.
 function Z.breite(L, t, gr)
-  lcd.font(SCHRIFT[stufe(L, gr)][1])
-  return (lcd.getTextSize(t))
+  lcdFont(SCHRIFT[stufe(L, gr)][1])
+  return (lcdSize(t))
 end
 
 function Z.rechteck(x, y, b, h, farbe)
   if b < 1 or h < 1 then return end
-  lcd.color(farbe)
-  lcd.drawFilledRectangle(floor(x), floor(y), floor(b + 0.5), floor(h + 0.5))
+  lcdColor(farbe)
+  lcdRect(floor(x), floor(y), floor(b + 0.5), floor(h + 0.5))
 end
 
 -- Rechteck mit runden Ecken (Ethos kennt keines: zwei Rechtecke und vier Kreise).
 function Z.rund(x, y, b, h, r, farbe)
   x, y, b, h, r = floor(x), floor(y), floor(b), floor(h), floor(r)
   if b < 1 or h < 1 then return end
-  lcd.color(farbe)
+  lcdColor(farbe)
   if r * 2 + 1 > h then r = floor((h - 1) / 2) end
   if r * 2 + 1 > b then r = floor((b - 1) / 2) end
   if r < 2 then
-    lcd.drawFilledRectangle(x, y, b, h)
+    lcdRect(x, y, b, h)
     return
   end
-  lcd.drawFilledRectangle(x + r, y, b - 2 * r, h)
-  lcd.drawFilledRectangle(x, y + r, b, h - 2 * r)
-  lcd.drawFilledCircle(x + r, y + r, r)
-  lcd.drawFilledCircle(x + b - r - 1, y + r, r)
-  lcd.drawFilledCircle(x + r, y + h - r - 1, r)
-  lcd.drawFilledCircle(x + b - r - 1, y + h - r - 1, r)
+  lcdRect(x + r, y, b - 2 * r, h)
+  lcdRect(x, y + r, b, h - 2 * r)
+  lcdCircle(x + r, y + r, r)
+  lcdCircle(x + b - r - 1, y + r, r)
+  lcdCircle(x + r, y + h - r - 1, r)
+  lcdCircle(x + b - r - 1, y + h - r - 1, r)
 end
 
 -- Gefülltes Feld mit Rand. d = Randstärke.
@@ -226,7 +237,7 @@ end
 -- Kreisbogen; Winkel in Grad, 0 = oben, im Uhrzeigersinn. Geht auch über 360 hinaus.
 function Z.bogen(cx, cy, r1, r2, a0, a1, farbe)
   if a1 <= a0 then return end
-  lcd.color(farbe)
+  lcdColor(farbe)
   cx, cy, r1, r2 = floor(cx), floor(cy), floor(r1), floor(r2)
   if a0 >= 360 then a0, a1 = a0 - 360, a1 - 360 end
   if a1 > 360 then
@@ -269,8 +280,8 @@ function Z.zeit(sek)
 end
 
 function Z.grund(L)
-  lcd.color(Z.C.bg)
-  lcd.drawFilledRectangle(0, 0, L.W, L.H)
+  lcdColor(Z.C.bg)
+  lcdRect(0, 0, L.W, L.H)
 end
 
 -- Hinweis, wenn das Feld für die Anzeige zu klein ist.
@@ -295,48 +306,15 @@ function Z.wert(L, x, ym, t, gr, farbe, ausr, maxB)
   return Z.text(L, x, ym, t, gr, farbe, ausr, maxB)
 end
 
-local ZUSTAND_FARBE = { ok = "gruen", warnung = "orange", alarm = "rot" }
+-- Kopfleiste und Meldezeile: kopf.lua (gemeinsam für alle Luas, 0.6.0)
 
--- Statusleiste und Meldezeile (auf allen Seiten gleich): links der Zustand als Pille, rechts Name und Seite,
--- darunter die aktiven Warnungen aller Seiten oder ein kurzer Hinweis.
-function Z.kopf(w, L)
-  local C, s, W = Z.C, L.s, L.W
-  local sb = L.sb
-  Z.rechteck(0, 0, W, sb, C.panel)
-  -- Pille: Schrift so gross, wie die Pille hoch ist (sonst gehen die Umlaut-Punkte von Ä/Ü in der kleinen Schrift unter)
-  local ph = max(22, floor(28 * s))
-  local py = floor((sb - ph) / 2)
-  local gr = ph * 0.92 / (1.25 * s)
-  local zf = C[ZUSTAND_FARBE[w.zustand] or "grau"]
-  local voll = not (w.stufe == 2 and w.blink)        -- Alarm blinkt: gefüllt / nur Rand
-  local zt = w.T[w.zustand] or ""
-  local zb = max(112 * s, Z.breite(L, zt, gr) + 24 * s)
-  Z.pille(L, 8 * s, py, zb, ph, zt, zf, voll, gr)
-
-  local rechts = tostring(w.modell or w.name)
-  if (w.seiten or 1) > 1 then rechts = rechts .. "  " .. w.seite .. "/" .. w.seiten end
-  local xr = W - 10 * s
-  if w.sAusruf and not w.sHinweis then             -- Studio-Datei mit Hinweis: «!» oben rechts (Text im Log)
-    local r = max(8, floor(11 * s))
-    lcd.color(C.orange)
-    lcd.drawFilledCircle(floor(W - 8 * s - r), floor(sb / 2), r)
-    Z.text(L, W - 8 * s - r, sb / 2, "!", 16, C.dunkel, CENTERED)
-    xr = W - 16 * s - 2 * r
-  end
-  Z.text(L, xr, sb / 2, rechts, 16, C.text, RIGHT, xr - zb - 30 * s)
-
-  local mt, mf, tf
-  if w.hinweis then
-    mt, mf, tf = w.hinweis, C.blau, C.dunkel
-  elseif w.nAktiv > 0 then
-    mt, mf, tf = w.meldText, w.stufe == 2 and C.rot or C.orange, w.stufe == 2 and C.aufRot or C.dunkel
-  elseif w.sHinweis or w.sDauer then              -- Hinweis der Studio-Datei (bleibend: grau)
-    mt, mf, tf = w.sHinweis or w.sDauer, w.sHinweis and C.blau or C.grau, C.dunkel
-  end
-  if mt then
-    Z.rund(L.gp, L.top, W - 2 * L.gp, L.mh, 8 * s, mf)
-    Z.text(L, W / 2, L.top + L.mh / 2, mt, 16, tf, CENTERED, W - 2 * L.gp - 16 * s)
-  end
+-- Text auf n Bytes kürzen (nie mitten in einem Umlaut), mit Punkt am Ende (Flugphase in der Kopfleiste).
+function Z.kurz(t, n)
+  if type(t) ~= "string" or #t <= n then return t end
+  local i = n
+  while i > 0 and t:byte(i + 1) and t:byte(i + 1) >= 128 and t:byte(i + 1) < 192 do i = i - 1 end
+  local k = t:sub(1, i):gsub("[%s%-]+$", "")          -- nicht auf Bindestrich oder Leerzeichen enden
+  return k .. "."
 end
 
 -- Antippbare Fläche merken (beim Zeichnen); der Kern prüft damit die Berührungen.
@@ -374,8 +352,8 @@ function Z.dialog(w, L)
   local d = DIALOG[w.dialog]
   if d == nil then return end
   local C, s, W, H, T = Z.C, L.s, L.W, L.H, w.T
-  lcd.color(Z.C.abdunkeln)                            -- Seite abdunkeln
-  lcd.drawFilledRectangle(0, 0, W, H)
+  lcdColor(Z.C.abdunkeln)                            -- Seite abdunkeln
+  lcdRect(0, 0, W, H)
   local b, h = min(W - 16, max(460 * s, 400)), max(200 * s, 130)   -- auf kleinen Displays nicht schmaler als 400 Pixel
   local x, y = (W - b) / 2, (H - h) / 2
   Z.feld(x, y, b, h, 14 * s, C.hblau, C.bg, max(2, floor(2 * s)))
@@ -408,7 +386,7 @@ end
 
 -- Dreieck (Pfeil) nach oben oder unten, in x, y, b, h.
 function Z.pfeil(x, y, b, h, hoch, farbe)
-  lcd.color(farbe)
+  lcdColor(farbe)
   if hoch then pcall(lcd.drawFilledTriangle, x, y + h, x + b, y + h, x + b / 2, y)
   else pcall(lcd.drawFilledTriangle, x, y, x + b, y, x + b / 2, y + h) end
 end

@@ -1042,6 +1042,30 @@ function M.wert(w, key, art, s, sp)
   return x, eh or "", dez or 0, name or ""
 end
 
+-- Bildpunkte einer Kurve für die Lage K.g = { px, py, pb, ph, lo, hi } (vom paint gemerkt) vorbereiten: höchstens
+-- 40 Linien (jeder 2. bzw. 3. Punkt, der neueste immer), älteste zuerst; false = Lücke. Das paint zieht nur noch Linien.
+function M.kurvePunkte(K)
+  local g = K.g
+  local px, py, pb, ph, lo, hi = g[1], g[2], g[3], g[4], g[5], g[6]
+  local xs, ys, m = {}, {}, 0
+  local n = K.voll and 120 or K.n
+  local sp = n > 80 and 3 or (n > 40 and 2 or 1)
+  local dx, rng, p, basis = pb / 119, hi - lo, K.p, K.voll and K.n or 0
+  local floor = math.floor
+  for j = (n - 1) % sp + 1, n, sp do
+    local v = p[(basis + j - 1) % 120 + 1]
+    m = m + 1
+    if v then
+      local a = (v - lo) / rng
+      if a < 0 then a = 0 elseif a > 1 then a = 1 end
+      xs[m], ys[m] = floor(px + (120 - n + j - 1) * dx), floor(py + ph - a * ph)
+    else
+      xs[m], ys[m] = false, false
+    end
+  end
+  K.xs, K.ys, K.pg, K.pn = xs, ys, g, K.n
+end
+
 -- Laufend (je wakeup nach dem Lesen): Quellen suchen, Min/Max/Mittel, Kurvenpunkte der sichtbaren Ansicht
 function M.wecke(w, now)
   local S = w.studio
@@ -1068,6 +1092,7 @@ function M.wecke(w, now)
           K.p[K.n] = x or false
           K.voll = K.voll or K.n == 120
         end
+        if K.g and (K.pg ~= K.g or K.pn ~= K.n) then M.kurvePunkte(K) end
       end
     end
   end

@@ -16,6 +16,8 @@ local STUDIO_HINWEIS_S = 8   -- s: so lange steht ein Studio-Hinweis in der Meld
 local WIDGETS = setmetatable({}, { __mode = "k" })   -- alle Instanzen des Widgets (schwach: entfernte fallen weg)
 
 local DT_LESEN = 0.2   -- s: Werte lesen und rechnen
+local KOPF = nil       -- kopf.lua (gemeinsame Kopfleiste aller Luas, 0.6.0)
+local VFR = nil        -- vfr.lua (VFR-Quelle je Modell suchen, ohne Speicher, 0.6.0)
 local DT_BILD = 0.2    -- s: Bild höchstens so oft auffrischen
 local AN_S = 1.0       -- s: so lange muss eine Bedingung gelten, bis die Warnung kommt
 local AUS_S = 3.0      -- s: so lange muss sie weg sein, bis die Warnung geht
@@ -275,6 +277,10 @@ function K.neu()
     local ok, q = pcall(system.getSource, { category = CATEGORY_SYSTEM_EVENT, member = SYSTEM_EVENT_TELEMETRY_ACTIVE })
     if ok then w.qTele = q end
   end
+  if CATEGORY_SYSTEM and MAIN_VOLTAGE then         -- Senderakku für die Kopfleiste (Feld «Senderakku»)
+    local ok, q = pcall(system.getSource, { category = CATEGORY_SYSTEM, member = MAIN_VOLTAGE })
+    if ok then w.qSender = q end
+  end
   if CATEGORY_FLIGHT then                          -- aktive Flugphase des Modells
     local m = FLIGHT_CURRENT_MODE or CURRENT_FLIGHT_MODE
     if m ~= nil then
@@ -347,6 +353,17 @@ local function lesen(w, now)
   end
   v.h, v.vs, v.rx, v.lq = imBereich("h", v.h), imBereich("vs", v.vs), imBereich("rx", v.rx), imBereich("lq", v.lq)
   if v.tele then w.teleWar = true end
+  -- Kopfleiste (Datenvertrag in kopf.lua): DLG hat einen Empfangssensor (RSSI oder LQ), er gilt für beide Felder;
+  -- VFR ohne eigenen Speicherplatz, Quelle sucht vfr.lua im wakeup
+  v.rssi = v.lq
+  v.vfr = v.tele and w.qVfr and zahl(w.qVfr) or nil
+  v.sender = w.qSender and zahl(w.qSender) or nil
+  local letzter = w.liste[#w.liste]                -- Flugzeit wie die Kachel FLUGZEIT: laufender, sonst letzter Flug
+  w.kopfZeit = (w.flug and w.flug.t) or (letzter and letzter.t) or 0
+  w.kopfNr = #w.liste + #(w.listeRoh or {}) + (w.flug and 1 or 0)
+  if w.kopfNr == 0 then w.kopfNr = nil end
+  local nr = v.phase
+  w.phaseAnz = v.phaseName or (nr and string.format(w.T.phaseNr, tostring(nr))) or nil
   if v.tele then
     local neu = tiefer(d, "rxMin", (v.rx and v.rx > 0.5) and v.rx or nil)
     neu = tiefer(d, "lqMin", (v.lq and v.lq > 0) and v.lq or nil) or neu
@@ -985,6 +1002,17 @@ function K.wecke(w)
   if now - w.tB >= DT_BILD then
     w.tB = now
     if Z == nil then Z = lade("zeichnen.lua") return end   -- Laden in einem eigenen Aufruf (Befehlsgrenze)
+    if KOPF == nil then KOPF = lade("kopf.lua") return end  -- Kopfleiste (0.6.0), ebenfalls eigener Aufruf
+    do                                             -- Aufteilung für eine neue Fenstergrösse hier rechnen, nicht im paint
+      local W, H = lcd.getWindowSize()
+      local L = w.L
+      if W and H and (L == nil or L.W ~= W or L.H ~= H) then w.L = Z.layout(W, H) lcd.invalidate() return end
+    end
+    if VFR == nil then VFR = lade("vfr.lua") return end
+    if VFR(w, now) then                            -- VFR-Suche in Schritten: in diesem Aufruf nichts Schweres mehr,
+      lcd.invalidate()                             -- aber weiter zeichnen (sonst stehen Bild und Tippziele still)
+      return
+    end
     -- Design: «Wie Funke» liest lcd.darkMode() höchstens einmal pro Sekunde; Hell/Dunkel gilt fest
     local d = w.cfg.design or 0
     if d ~= 0 then w.hell = d == 1
@@ -1001,14 +1029,35 @@ function K.wecke(w)
       collectgarbage()
       SEITE[w.seite] = lade("seite" .. w.seite .. ".lua")
     end
+    -- Seite Starts: Bestwert hier rechnen, nicht im paint (Befehlsgrenze mit Kopfleiste, 0.6.0)
+    Z.punkt = w.sp == 2
+    if w.seite == 3 and SEITE[3] and SEITE[3].summe then SEITE[3].summe(w, Z) end
     w.blink = floor(now * 2) % 2 == 0
     w.seiten = SEITEN
     lcd.invalidate()
   end
 end
 
+-- Studio-Hinweise in der Meldezeile, wenn keine Warnung und kein Hinweis darin steht (DLG-eigen, kopf.lua kennt sie
+-- nicht); «!» rechts in der Meldezeile: Studio-Datei mit Hinweis (Text im Log)
+local function studioMeldung(w, L)
+  if (w.nAktiv or 0) > 0 or w.hinweis then return end
+  local C, s, W = Z.C, L.s, L.W
+  local mt = w.sHinweis or w.sDauer
+  if mt then
+    Z.rund(L.gp, L.top, W - 2 * L.gp, L.mh, 8 * s, w.sHinweis and C.blau or C.grau)
+    Z.text(L, W / 2, L.top + L.mh / 2, mt, 16, C.dunkel, CENTERED, W - 2 * L.gp - 16 * s)
+  elseif w.sAusruf then
+    local r = math.max(8, floor(11 * s))
+    local x, y = floor(W - L.gp - 2 * s - r), floor(L.top + L.mh / 2)
+    lcd.color(C.orange)
+    lcd.drawFilledCircle(x, y, r)
+    Z.text(L, x, y, "!", 16, C.dunkel, CENTERED)
+  end
+end
+
 function K.zeichne(w)
-  if Z == nil then return end
+  if Z == nil or KOPF == nil then return end
   local W, H = lcd.getWindowSize()
   local L = w.L
   if L == nil or L.W ~= W or L.H ~= H then
@@ -1035,7 +1084,9 @@ function K.zeichne(w)
   elseif S then
     S.zeichne(w, L, Z)
   end
-  Z.kopf(w, L)
+  KOPF.zeichne(w, L, Z)
+  KOPF.meldung(w, L, Z)
+  studioMeldung(w, L)
   if w.dialog then
     w.zielAb = w.nZiele + 1      -- bei offener Rückfrage zählen nur ihre eigenen Knöpfe
     Z.dialog(w, L)
@@ -1198,6 +1249,7 @@ end
 function K.lies(w)
   local F = lade("felder.lua")
   w.gelesen = F.lies(w)
+  w.qVfr, w.vfrJob = nil, nil                    -- VFR je Modell neu suchen (vfr.lua)
   w.rohF = w.listeRoh and F or nil                -- für die Häppchen im wakeup (nicht neu laden)
   local d = w.dauer                              -- gespeicherte Werte: nur glaubhafte übernehmen
   d.rxMin, d.lqMin = imBereich("rx", d.rxMin), imBereich("lq", d.lqMin)
