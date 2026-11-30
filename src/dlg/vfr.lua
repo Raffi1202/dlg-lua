@@ -8,6 +8,8 @@
 -- Ergebnis: w.qVfr (Quelle oder nil). Wert im Lesen: v.vfr = w.qVfr and zahl(w.qVfr) or nil.
 -- Zustand: w.vfrJob (nil = neu beginnen, Tabelle = läuft, false = fertig), w.tVfr (Zeit der letzten erfolglosen Suche).
 -- Rückgabe: true, wenn in diesem Aufruf gesucht wurde (dann nichts Schweres mehr dazu).
+-- Achtung: nach dem Suchschritt das wakeup NICHT mit «return» verlassen, sonst fehlt lcd.invalidate() (Bild und Tippziele
+-- stehen still). Jet ruft VFR in der Schrittkette auf und zeichnet danach wie sonst weiter.
 local VFR_ID, RXVFR_ID = 0xF010, 0xF011
 local JE_AUFRUF = 10
 

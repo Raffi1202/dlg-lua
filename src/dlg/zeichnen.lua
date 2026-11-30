@@ -308,15 +308,6 @@ end
 
 -- Kopfleiste und Meldezeile: kopf.lua (gemeinsam für alle Luas, 0.6.0)
 
--- Text auf n Bytes kürzen (nie mitten in einem Umlaut), mit Punkt am Ende (Flugphase in der Kopfleiste).
-function Z.kurz(t, n)
-  if type(t) ~= "string" or #t <= n then return t end
-  local i = n
-  while i > 0 and t:byte(i + 1) and t:byte(i + 1) >= 128 and t:byte(i + 1) < 192 do i = i - 1 end
-  local k = t:sub(1, i):gsub("[%s%-]+$", "")          -- nicht auf Bindestrich oder Leerzeichen enden
-  return k .. "."
-end
-
 -- Antippbare Fläche merken (beim Zeichnen); der Kern prüft damit die Berührungen.
 function Z.ziel(w, id, x, y, b, h)
   local n = (w.nZiele or 0) + 1

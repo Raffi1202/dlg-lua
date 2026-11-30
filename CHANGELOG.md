@@ -9,6 +9,8 @@ Paket für die Suite und hier. Der oberste Abschnitt erscheint in der FrSky Suit
   (VFR, RSSI, LQ, Empfängerakku, Senderakku, Empfangsbalken, Flugzeit, Uhrzeit, Modellname, Flugnummer), ganz rechts
   die Seite. Menü › Anzeige › Kopfleiste Pille 1–3 / Feld 1–3. Werkseinstellung: Zustand · Flugphase | VFR ·
   Flugnummer. Der Modellname oben rechts ist jetzt ein wählbares Feld.
+- Lange Pillentexte werden nie kleiner geschrieben, sondern gekürzt: erst auf das erste Wort («Standard» statt
+  «Standard-Flugphase»), sonst mit Punkt.
 - VFR: die Quelle wird je Modell selbst gesucht (VFR, sonst RX VFR) und nicht gespeichert.
 - Update: alle Einstellungen bleiben, die Kopfleiste startet mit der Werkseinstellung; eine Vorversion liest die
   Einstellungen weiter (Speicherformat unverändert).
@@ -17,7 +19,7 @@ Paket für die Suite und hier. Der oberste Abschnitt erscheint in der FrSky Suit
 
 *EN: Selectable header bar (shared with the other widgets): up to 3 pills on the left, up to 3 fields on the right,
 page number at the far right. Menu › Display › Header pill 1–3 / field 1–3. Default: state · flight mode | VFR ·
-flight number. VFR source is found per model, not stored. Settings survive the update; storage format unchanged.*
+flight number. Long pill texts are shortened (first word, else with a dot), never smaller. VFR source is found per model, not stored. Settings survive the update; storage format unchanged.*
 
 ## 0.5.1 (30.11.2026)
 

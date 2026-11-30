@@ -64,6 +64,7 @@ w.cfg.hoehe, w.cfg.vario, w.cfg.rx, w.cfg.lq = Q(40), Q(5), Q(6.0), Q(20)
 -- Kopfleiste (0.6.0): vier Einstellungen (Werk, Zeichen, Texte, Empfang), jede über alle Grössen und Seiten; Flugphase, VFR und
 -- Senderakku haben Werte, damit jede Pille und jedes Feld gezeichnet wird
 w.qPhase, w.qVfr, w.qSender = Q(4), Q(87), Q(7.6)
+w.qPhase.stringValue = function() return "Standard-Flugphase Thermik" end   -- langer Name: Pille wird gekürzt
 local KOPFV = { { 1, 2, 0, 1, 10, 0 }, { 1, 2, 1, 5, 6, 4 }, { 2, 1, 2, 7, 8, 9 }, { 1, 2, 0, 2, 3, 1 } }
 local function kopfWahl(k)
   local e = KOPFV[(k - 1) % #KOPFV + 1]
