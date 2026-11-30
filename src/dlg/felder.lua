@@ -55,7 +55,8 @@ M.gruppen = {
     { "cStarts", "z", { "C Anzahl Starts", "C number of launches" }, 5, 3, 5, 0 },
     { "ansAz", "b", { "Arbeitszeit ansagen", "Announce working time" }, true },
   } },
-  -- Menüfolge wie alle Luas (0.5.0): Sensoren › DLG-eigene › Grenzwerte › Warnungen › Ansagen › Anzeige.
+  -- Menüfolge wie alle Luas (0.5.0): Sensoren › DLG-eigene (Start und Landung, Wurfhöhe, F3K, Flugphasen) ›
+  -- Grenzwerte › Warnungen › Ansagen › Anzeige.
   -- Nur die Menüfolge, die Speicherfolge steht in M.folge.
   { { "Flugphasen", "Flight modes" }, {
     { "fp1", "w", { "Phase 1", "Mode 1" }, 2, FARBEN },
@@ -246,8 +247,33 @@ local function liesDatei(pfad)
   return table.concat(teile)
 end
 
+-- Start aus «Wurfhöhe,Flugzeit,Höchste Höhe»; nil, wenn ungültig
+local function startAus(v)
+  local a, b, h = v:match("^([%d%.%-]*),([%d%.]+),([%d%.%-]*)$")
+  local t = tonumber(b)
+  if t and t >= 0 and t < 36000 then return { wurf = M.zahlOder(a, -100, 3000), t = t, hmax = M.zahlOder(h, -100, 3000) } end
+  return nil
+end
+
+-- Startliste in Häppchen (Vorlage Glider 0.9.2): F.lies merkt die Startzeilen nur als Rohtext (w.listeRoh, älteste
+-- zuerst), wakeup zerlegt je Aufruf n davon und hängt sie an w.liste. Leer = nil.
+function M.startHappen(w, n)
+  local roh = w.listeRoh
+  if roh == nil then return true end
+  local L = w.liste
+  for _ = 1, n do
+    local v = table.remove(roh, 1)
+    if v == nil then break end
+    local e = startAus(v)
+    if e and #L < M.MAX_STARTS then L[#L + 1] = e end
+  end
+  if #roh == 0 then w.listeRoh = nil return true end
+  return false
+end
+
 -- Einstellungen lesen. Gibt true zurück, wenn schon etwas gespeichert war (sonst läuft die automatische Suche).
 function M.lies(w)
+  w.listeRoh = nil
   local c = M.standard()
   w.cfg = c
   w.studioWahl = ""
@@ -273,10 +299,13 @@ function M.lies(w)
   end
   -- Zahlen und dauerhafte Werte aus der Datei
   local text = liesDatei(M.datei())
+  if text == nil then text = liesDatei(M.datei() .. ".neu") end   -- Ausfall zwischen Löschen und Umbenennen
   if text == nil and M.DIR ~= "" then text = liesDatei(M.datei():sub(#M.DIR + 1)) end   -- Daten bis 0.3.0 (relativ)
   if text then
     gefunden = true
     w.dauer, w.liste, w.offen, w.f3kGesp = {}, {}, nil, nil        -- ein zweites Lesen darf nichts doppelt führen
+    local roh = {}
+    w.listeRoh = roh
     for zeile in text:gmatch("[^\r\n]+") do
       local k, v = zeile:match("^%s*([%w_]+)%s*=%s*(.-)%s*$")
       if k == "k" and v then                           -- F3K-Runde: Aufgabe, läuft, Rest, Lauf, Starts, Treffer, Ziel fest, Ziel, W fertig
@@ -297,13 +326,10 @@ function M.lies(w)
             w.f3kGesp.zl[#w.f3kGesp.fl] = M.zahlOder(b, 0, 900) or false
           end
         end
-      elseif (k == "s" or k == "o") and v then             -- Start: Wurfhöhe, Flugzeit, Höchste Höhe
-        local a, b, h = v:match("^([%d%.%-]*),([%d%.]+),([%d%.%-]*)$")
-        local t = tonumber(b)
-        if t and t >= 0 and t < 36000 then
-          local e = { wurf = M.zahlOder(a, -100, 3000), t = t, hmax = M.zahlOder(h, -100, 3000) }
-          if k == "o" then w.offen = e elseif #w.liste < M.MAX_STARTS then w.liste[#w.liste + 1] = e end
-        end
+      elseif k == "s" and v then                           -- Start: nur merken, zerlegt wird im wakeup
+        if #roh < M.MAX_STARTS then roh[#roh + 1] = v end
+      elseif k == "o" and v then                           -- offener Flug: Wurfhöhe, Flugzeit, Höchste Höhe
+        w.offen = startAus(v)
       elseif k == "studio" and v then                     -- im Menü gewählte Studio-Datei (leer = automatisch)
         w.studioWahl = #v <= 120 and v or ""
       elseif k and k:sub(1, 2) == "d_" then
@@ -319,6 +345,7 @@ function M.lies(w)
       end
     end
   end
+  if w.listeRoh and #w.listeRoh == 0 then w.listeRoh = nil end
   return gefunden
 end
 
@@ -363,6 +390,7 @@ function M.textListe(w)
   local z = {}
   local function zz(x) return x and string.format("%.1f", x) or "" end
   for _, e in ipairs(w.liste or {}) do z[#z + 1] = "s=" .. zz(e.wurf) .. "," .. string.format("%.1f", e.t or 0) .. "," .. zz(e.hmax) end
+  for _, v in ipairs(w.listeRoh or {}) do z[#z + 1] = "s=" .. v end      -- noch nicht zerlegte Starts unverändert
   local f0 = w.flug
   if f0 then z[#z + 1] = "o=" .. zz(f0.wurf) .. "," .. string.format("%.1f", f0.t or 0) .. "," .. zz(f0.hmax) end
   local k = w.f3k
@@ -388,13 +416,22 @@ function M.textListe(w)
   return table.concat(z, "\n") .. "\n"
 end
 
+-- Sicher speichern: erst <datei>.neu ganz schreiben, dann die alte Datei löschen und umbenennen (am X18RS
+-- überschreibt os.rename eine vorhandene Datei nicht). Bricht das Schreiben ab, bleibt die alte Datei ganz.
 function M.schreibeText(text)
   if os and os.mkdir then pcall(os.mkdir, (M.DIR or "") .. "daten") end
-  local ok, f = pcall(io.open, M.datei(), "w")
+  local ziel = M.datei()
+  local neu = ziel .. ".neu"
+  local ok, f = pcall(io.open, neu, "w")
   if not ok or not f then return false end
   local okw = pcall(f.write, f, text)
-  pcall(f.close, f)
-  return okw
+  local okc = pcall(f.close, f)
+  if not (okw and okc) then pcall(os.remove, neu) return false end
+  pcall(os.remove, ziel)
+  pcall(os.rename, neu, ziel)
+  local okZ, fz = pcall(io.open, ziel, "r")        -- Erfolg: Ziel lässt sich öffnen (Rückgabe von rename unsicher)
+  if okZ and fz then fz:close() return true end
+  return false
 end
 
 -- Alles auf einmal (Mac-Tests); auf dem Sender schreibt der Kern in zwei Aufrufen.

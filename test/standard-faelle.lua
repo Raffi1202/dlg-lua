@@ -2,6 +2,7 @@
 -- Aufruf aus dem Projektordner: lua test/standard-faelle.lua [Ausgabeordner für Info-Dateien]
 -- Die Laufwerke SCRIPTS:, SD:, RADIO: zeigen auf einen leeren Ordner unter /tmp (nur Testdateien).
 local AUS = arg[1]
+if AUS then assert(os.execute('mkdir -p "' .. AUS .. '"'), "Ausgabeordner nicht angelegt") end
 local WURZEL = os.tmpname() .. "_dlg"
 os.execute('mkdir -p "' .. WURZEL .. '/studio"')
 local function pfad(p)

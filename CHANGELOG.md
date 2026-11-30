@@ -3,6 +3,22 @@
 Die Versionsnummer steht in `src/dlg/main.lua` (`local VERSION`). Sie ist dieselbe in der Anleitung, im
 Paket für die Suite und hier. Der oberste Abschnitt erscheint in der FrSky Suite als Versionshinweis.
 
+## 0.5.1 (30.11.2026)
+
+- Rechenlast: Die Startliste wird beim Laden nur als Text gemerkt und danach in kleinen Schritten zerlegt (read
+  10'105 → 7'924 Befehle bei 50 Starts). Schmuck der Studio-Ansicht wird vorbereitet statt im ersten Bild gerechnet
+  (paint 10'010 → 9'355). Alle Aufrufe liegen im schlimmsten Fall unter 10'000.
+- Sicheres Speichern: erst in eine neue Datei schreiben, dann die alte ersetzen; bricht das Schreiben ab, bleibt die
+  alte Datei ganz. Die rote Zeile «Datei schreiben» verschwindet nach dem nächsten gelungenen Speichern, andere
+  Fehlerzeilen nach 10 s.
+- Tests: neuer Lasttest (test/last-test.lua, alle Aufrufe, beide Designs), alle Mac-Tests laufen direkt aus dem
+  Projektordner, Update-Test vom letzten Tag.
+
+*EN: Lower load: the launch list is parsed in small steps after loading, studio decorations are prepared ahead;
+every call stays below 10,000 instructions in the worst case. Safe saving (new file first, then replace), the
+"write file" error line clears after the next successful save. New load test; all Mac tests run from the project
+folder.*
+
 ## 0.5.0 (30.11.2026)
 
 - Einheitliches Erscheinungsbild wie Ethos 26.2: Farben nach der Ethos-Tabelle (Seite, Kachel, Rand, Haupt- und

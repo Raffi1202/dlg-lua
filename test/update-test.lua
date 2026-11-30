@@ -1,7 +1,18 @@
--- DLG: Update-Test 0.3.3 -> 0.4.0 am Mac. Widget-Speicher (Sensoren, Schalter) und Datendatei der Vorversion werden
--- mit der neuen felder.lua gelesen: alle Werte bleiben, «design» steht auf 0 (Wie Funke).
--- Aufruf: lua test/update-test.lua <felder.lua der Vorversion> <felder.lua neu> <Arbeitsordner>
+-- DLG: Update-Test am Mac (Vorversion -> aktuelle Version). Widget-Speicher (Sensoren, Schalter) und Datendatei der
+-- Vorversion werden mit der neuen felder.lua gelesen: alle Werte und die Startliste bleiben. Hat die Vorversion noch
+-- kein «design» (bis 0.3.3), steht es danach auf 0 (Wie Funke).
+-- Aufruf aus dem Projektordner: lua test/update-test.lua            (Vorversion = letzter Tag, vor jedem Release)
+--                          oder: lua test/update-test.lua <felder.lua alt> <felder.lua neu> <Arbeitsordner>
 local ALT, NEU, ORD = arg[1], arg[2], arg[3]
+if ALT == nil then
+  local p = io.popen("mktemp -d") ORD = p:read("l") p:close()
+  p = io.popen("git describe --tags --abbrev=0 2>/dev/null") local tag = p:read("l") p:close()
+  assert(tag and tag ~= "", "kein Tag gefunden: aus dem Projektordner starten oder Dateien angeben")
+  ALT, NEU = ORD .. "/felder-alt.lua", "src/dlg/felder.lua"
+  assert(os.execute("git show " .. tag .. ":src/dlg/felder.lua > '" .. ALT .. "'"), "felder.lua aus " .. tag .. " fehlt")
+  print("Vorversion: " .. tag)
+end
+os.execute("mkdir -p '" .. ORD .. "/daten'")
 local fehler = 0
 local function pruef(was, ok) print((ok and "ok    " or "FEHLER ") .. was) if not ok then fehler = fehler + 1 end end
 local speicher = {}
@@ -32,6 +43,7 @@ for k, v in pairs(w.cfg) do vorher[k] = v end
 local isQ = function(v) return type(v) == "table" and v.n ~= nil end
 local w2 = { name = "DLG" }
 local gefunden = N.lies(w2)
+if N.startHappen then while not N.startHappen(w2, 10) do end end   -- ab 0.5.1: Startliste in Häppchen
 pruef("Widget-Speicher gelesen (FORMAT gleich)", gefunden == true)
 local gleich, abw = 0, {}
 for k, v in pairs(vorher) do
@@ -39,6 +51,8 @@ for k, v in pairs(vorher) do
   if (isQ(v) and isQ(x) and x.n == v.n) or x == v then gleich = gleich + 1 else abw[#abw + 1] = k .. ": " .. tostring(v) .. " -> " .. tostring(x) end
 end
 pruef("alle " .. gleich .. " Einstellungen der Vorversion gleich" .. (#abw > 0 and (" (" .. table.concat(abw, ", ") .. ")") or ""), #abw == 0)
-pruef("design nach Update = 0 (Wie Funke), ist " .. tostring(w2.cfg.design), w2.cfg.design == 0)
+if A.feld("design") == nil then
+  pruef("design nach Update = 0 (Wie Funke), ist " .. tostring(w2.cfg.design), w2.cfg.design == 0)
+end
 pruef("Startliste erhalten", w2.liste and #w2.liste == 1)
 print(fehler == 0 and "ERGEBNIS: kein Fehler" or ("ERGEBNIS: " .. fehler .. " Fehler"))

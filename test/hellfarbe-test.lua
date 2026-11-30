@@ -1,5 +1,24 @@
--- DLG: Regel für Farben aus der Studio-Datei im hellen Design (Z.hellFarbe), Mac. Aufruf aus src/dlg:
---   lua ../../test/hellfarbe-test.lua
+-- Ohne Arbeitsordner gestartet (kein main.lua im aktuellen Ordner): Kopie von src/dlg mit Ordner daten/ in einem
+-- Temp-Ordner anlegen und den Test dort laufen lassen (Exit-Code wird weitergegeben).
+do
+  local h = io.open("main.lua", "r")
+  if h then h:close() else
+    local function q(s) return "'" .. tostring(s):gsub("'", "'\\''") .. "'" end
+    local skript = arg and arg[0] or ""
+    local p = io.popen("cd " .. q((skript:match("^(.*)/[^/]*$") or ".") .. "/..") .. " && pwd")
+    local projekt = p:read("l") p:close()
+    p = io.popen("mktemp -d") local tmp = p:read("l") p:close()
+    assert(os.execute("mkdir -p " .. q(tmp .. "/daten") .. " && cp -R " .. q(projekt .. "/src/dlg/.") .. " " .. q(tmp)),
+      "Arbeitsordner nicht angelegt")
+    local rest = ""
+    for i = 1, #arg do rest = rest .. " " .. q(arg[i]) end
+    if ARG_STANDARD then rest = ARG_STANDARD(projekt, rest) end
+    local ok = os.execute("cd " .. q(tmp) .. " && " .. q(arg[-1] or "lua") .. " " .. q(projekt .. "/test/" .. skript:match("[^/]*$")) .. rest)
+    os.exit(ok and 0 or 1)
+  end
+end
+-- DLG: Regel für Farben aus der Studio-Datei im hellen Design (Z.hellFarbe), Mac. Aufruf aus dem Projektordner:
+--   lua test/hellfarbe-test.lua
 lcd = setmetatable({}, { __index = function() return function() return 0 end end })
 local Z = assert(loadfile("zeichnen.lua"))()
 local fehler = 0

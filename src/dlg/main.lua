@@ -3,7 +3,7 @@
 -- Für ein neues Lua ändern sich hier nur die vier Zeilen NAME, KEY, VERSION und INFO.
 local NAME = "DLG"     -- Anzeigename in Ethos und Vorsatz aller Meldungen
 local KEY = "dlg"       -- Schlüssel des Widgets: kurz, klein, eindeutig; nach der ersten Abgabe nie mehr ändern
-local VERSION = "0.5.0"    -- die Versionsnummer steht nur hier (x.y.z); das Suite-Paket liest sie von hier
+local VERSION = "0.5.1"    -- die Versionsnummer steht nur hier (x.y.z); das Suite-Paket liest sie von hier
 local INFO = "DLG: flight mode, launch height per launch, F3K tasks with working time, vario, flight time and launch list for discus launch gliders."   -- ein Satz für die FrSky Suite
 local K = nil
 local gemeldet = {}
@@ -35,7 +35,7 @@ local function ruf(name, w, ...)
     gemeldet[name] = true
     print(NAME .. ": Fehler in " .. name .. ": " .. tostring(a))
   end
-  if type(w) == "table" then w.fehler = name .. ": " .. tostring(a) end
+  if type(w) == "table" then w.fehler, w.fehlerBis = name .. ": " .. tostring(a), os.clock() + 10 end
   return nil
 end
 
@@ -52,6 +52,10 @@ local function bereit(w) return type(w) == "table" and w.cfg ~= nil end
 local function paint(w)
   if type(w) ~= "table" then return end
   if bereit(w) then ruf("zeichne", w) end
+  if w.fehlerBis and os.clock() > w.fehlerBis then   -- Lua-Fehler nach 10 s ausblenden («Datei schreiben» bleibt)
+    if w.fehler ~= "Datei schreiben" then w.fehler = nil end
+    w.fehlerBis = nil
+  end
   if w.fehler then                             -- Fehler klein und sichtbar über dem Bild, unten links
     pcall(function()
       local t = NAME .. ": " .. tostring(w.fehler)

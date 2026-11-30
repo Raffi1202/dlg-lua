@@ -46,7 +46,14 @@ Mac tests with Lua 5.4:
 ```sh
 luac -p src/dlg/*.lua
 lua test/wertung-test.lua .          # F3K score (examples from the rules) and flight mode names
+lua test/last-test.lua                # instructions per call in the worst case, both themes (exit code 1 above the target)
+lua test/fortsetzen-faelle.lua       # resume an F3K round, callbacks with nil, older data
+lua test/standard-faelle.lua         # standard layout for all models
+lua test/update-test.lua             # update from the last tag: settings and launch list are kept
+lua test/hellfarbe-test.lua          # studio colours in the light theme
 ```
+
+All tests run from the project folder and create their own work folder.
 
 The flows `test/*.json` are meant for a simulator driver based on the Ethos WASM simulator; that driver, the random test and the package scripts belong to the author's build kit and are not part of this repo.
 

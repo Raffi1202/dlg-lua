@@ -1,3 +1,22 @@
+-- Ohne Arbeitsordner gestartet (kein main.lua im aktuellen Ordner): Kopie von src/dlg mit Ordner daten/ in einem
+-- Temp-Ordner anlegen und den Test dort laufen lassen (Exit-Code wird weitergegeben).
+do
+  local h = io.open("main.lua", "r")
+  if h then h:close() else
+    local function q(s) return "'" .. tostring(s):gsub("'", "'\\''") .. "'" end
+    local skript = arg and arg[0] or ""
+    local p = io.popen("cd " .. q((skript:match("^(.*)/[^/]*$") or ".") .. "/..") .. " && pwd")
+    local projekt = p:read("l") p:close()
+    p = io.popen("mktemp -d") local tmp = p:read("l") p:close()
+    assert(os.execute("mkdir -p " .. q(tmp .. "/daten") .. " && cp -R " .. q(projekt .. "/src/dlg/.") .. " " .. q(tmp)),
+      "Arbeitsordner nicht angelegt")
+    local rest = ""
+    for i = 1, #arg do rest = rest .. " " .. q(arg[i]) end
+    if ARG_STANDARD then rest = ARG_STANDARD(projekt, rest) end
+    local ok = os.execute("cd " .. q(tmp) .. " && " .. q(arg[-1] or "lua") .. " " .. q(projekt .. "/test/" .. skript:match("[^/]*$")) .. rest)
+    os.exit(ok and 0 or 1)
+  end
+end
 local function nichts() end
 local HOEHE = { 12, 14, 16, 20, 26, 34, 46 }
 FONT_XXS, FONT_XS, FONT_S, FONT_STD, FONT_L, FONT_XL, FONT_XXL = 1, 2, 3, 4, 5, 6, 7
@@ -17,7 +36,7 @@ model = { name = function() return "Test" end, path = function() return "TEST/te
 system = { getVersion = function() return {} end, getLocale = function() return "de" end, playFile = nichts,
   playNumber = nichts, playTone = nichts, playHaptic = nichts }
 -- ===== DLG 0.3.2: Belege für Rückrufe mit nil, F3K-Fortsetzen, Daten bis 0.3.0, Auto-Suche (Mac, ohne Simulator) =====
--- Aufruf aus einer Kopie von src/dlg (mit leerem Ordner daten/): lua <Projekt>/test/fortsetzen-faelle.lua
+-- Aufruf aus dem Projektordner: lua test/fortsetzen-faelle.lua (legt die Kopie von src/dlg selbst an)
 local fehler = 0
 local function pruef(was, ok) print((ok and "ok    " or "FEHLER ") .. was) if not ok then fehler = fehler + 1 end end
 local function datei(n) local f = io.open(n, "r") if not f then return nil end local t = f:read("a") f:close() return t end
@@ -99,6 +118,7 @@ F.DIR = "neu/"
 local f = io.open(pfad, "w") f:write("s=55,70.0,60\n") f:close()
 local w8 = { cfg = {}, dauer = {} }
 F.lies(w8)
+while not F.startHappen(w8, 10) do end            -- ab 0.5.1: Startliste in Häppchen
 pruef("8. Startliste aus altem relativem Pfad gelesen", w8.liste and #w8.liste == 1)
 F.DIR = ""
 os.remove(pfad)

@@ -245,7 +245,8 @@ local function deko(L, Z, liste)
     local f = e.fc
     if f == nil then f = rgb(e.farbe, C.dim) e.fc = f end
     if e.art == "text" then
-      Z.text(L, e.x, e.y + e.h / 2, e.text, gr(L, e.h * 0.8), f, LEFT, e.b)
+      if e.sS == L.s then Z.textS(e.x, e.y + e.h / 2, e.text, e.si, f, LEFT)   -- Stufe im wakeup gewählt
+      else Z.text(L, e.x, e.y + e.h / 2, e.text, gr(L, e.h * 0.8), f, LEFT, e.b) end
     elseif e.art == "linie" then
       lcd.color(f)
       lcd.drawLine(e.x, e.y, e.x + e.b, e.y + e.h)
@@ -258,6 +259,14 @@ end
 
 -- Aus wakeup: Festes von höchstens n Plätzen vorbereiten (damit das erste Bild nicht über die Befehlsgrenze kommt)
 function A.vorbereiten(w, L, Z, ans, ST, n)
+  if ans.deko and ans.dekoS ~= L.s then           -- Schmuck: Farbe und Schriftstufe einmal je Grösse
+    for _, e in ipairs(ans.deko) do
+      if e.fc == nil then e.fc = rgb(e.farbe, Z.C.dim) end
+      if e.art == "text" then e.si, e.sS = Z.stufeText(L, e.text, gr(L, e.h * 0.8), e.b), L.s end
+    end
+    ans.dekoS = L.s
+    return false
+  end
   for _, q in ipairs(ans.plaetze) do
     if n <= 0 then return false end
     local k = q.fest

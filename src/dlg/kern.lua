@@ -129,6 +129,7 @@ local function phaseWav(name)
 end
 K.phaseWav = phaseWav
 
+local START_HAPPEN = 10   -- Startzeilen je wakeup zerlegen (Startliste nach read)
 local function lade(datei)
   local f, e = loadfile((K.DIR or "") .. datei)    -- K.DIR: Ordner des Skripts (main.lua), sonst relativ
   if not f and (K.DIR or "") ~= "" then f, e = loadfile(datei) end
@@ -638,6 +639,7 @@ local function flugEnde(w, now)
     local a = aufgabe(w)
     if a[2] == nil and #fl >= (w.cfg.cStarts or 5) then f3kStopp(w) end   -- C: Runde nach dem letzten Flug zu Ende
   end
+  if w.listeRoh then lade("felder.lua").startHappen(w, 100) end   -- erst den Rest zerlegen (Reihenfolge)
   local L = w.liste
   L[#L + 1] = { wurf = f.wurf, t = f.t, hmax = f.hmax }
   while #L > MAX_STARTS do table.remove(L, 1) end
@@ -712,8 +714,10 @@ end
 
 -- Start löschen (nr = Platz in der Liste). Spätere Nummern rücken lückenlos nach.
 local function loesche(w, nr, now)
-  if not w.liste[nr] then return end
-  table.remove(w.liste, nr)
+  local n = #w.liste
+  if w.liste[nr] then table.remove(w.liste, nr)
+  elseif w.listeRoh and w.listeRoh[nr - n] then table.remove(w.listeRoh, nr - n)   -- noch nicht zerlegt
+  else return end
   hinweis(w, string.format(w.T.startGeloescht, tostring(nr)), now)
   w.dateiOffen, w.dateiJetzt = true, true
 end
@@ -721,7 +725,7 @@ K.loesche = loesche
 
 -- «JA, ALLE LÖSCHEN»: einzige Stelle, an der Startliste und Tiefstwerte gelöscht werden.
 local function zurueck(w, now)
-  w.liste, w.dauer = {}, {}
+  w.liste, w.dauer, w.listeRoh = {}, {}, nil
   hinweis(w, w.T.zurueckgesetzt, now)
   w.dateiOffen, w.dateiJetzt = true, true
 end
@@ -930,10 +934,16 @@ function K.wecke(w)
     end
     -- Datei schreiben: sofort nach einer Rückfrage, sonst frühestens 2 s nach dem letzten Schreiben. In zwei
     -- Aufrufen (Einstellungen, dann Startliste), damit kein Aufruf an die Befehlsgrenze von Ethos kommt.
-    if w.dateiTeil then
+    if w.listeRoh then                             -- Startliste in Häppchen zerlegen (nie mit Schreiben zusammen)
+      local ok, e = pcall(function() return (w.rohF or lade("felder.lua")).startHappen(w, START_HAPPEN) end)
+      if not ok then print(tostring(w.name) .. ": Fehler beim Lesen der Startliste: " .. tostring(e)) w.listeRoh = nil end
+      if not w.listeRoh then w.rohF = nil end
+    elseif w.dateiTeil then
       local ok, erfolg = pcall(function() return w.dateiF.schreibeText(w.dateiTeil .. w.dateiF.textListe(w)) end)
       w.dateiTeil, w.dateiF = nil, nil
-      if not (ok and erfolg) then
+      if ok and erfolg then                          -- gelungen: frühere Fehlerzeile «Datei schreiben» löschen
+        if w.dateiFehler then w.dateiFehler = nil if w.fehler == "Datei schreiben" then w.fehler = nil end end
+      else
         if not w.dateiFehler then print(tostring(w.name) .. ": Fehler: Datei konnte nicht geschrieben werden") end
         w.dateiFehler = true
         w.fehler = "Datei schreiben"
@@ -1165,7 +1175,7 @@ function K.menue(w)
   end, {
     loesche = function(nr) loesche(w, nr, os.clock()) end,
     az = function() if w.f3k.an then f3kStopp(w) else f3kStart(w, os.clock()) end end,
-    anzahl = function() return #w.liste end,
+    anzahl = function() return #w.liste + #(w.listeRoh or {}) end,
     studioModul = function() return K.studioModul() end,
     studioNeu = function() K.studioNeu(w) w.dateiOffen = true end,
     studioZurueck = function()                    -- Zurück auf Studio-Stand: .funke.lua löschen, neu laden
@@ -1188,6 +1198,7 @@ end
 function K.lies(w)
   local F = lade("felder.lua")
   w.gelesen = F.lies(w)
+  w.rohF = w.listeRoh and F or nil                -- für die Häppchen im wakeup (nicht neu laden)
   local d = w.dauer                              -- gespeicherte Werte: nur glaubhafte übernehmen
   d.rxMin, d.lqMin = imBereich("rx", d.rxMin), imBereich("lq", d.lqMin)
   w.liste = w.liste or {}

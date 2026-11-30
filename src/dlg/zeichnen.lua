@@ -149,6 +149,24 @@ function Z.text(L, x, ym, t, gr, farbe, ausr, maxB)
   return b
 end
 
+-- Schriftstufe, in der t in maxB passt (einmal im wakeup rechnen, dann Z.textS im paint).
+function Z.stufeText(L, t, gr, maxB)
+  local i = stufe(L, gr)
+  lcd.font(SCHRIFT[i][1])
+  while i > 1 and lcd.getTextSize(t) > maxB do
+    i = i - 1
+    lcd.font(SCHRIFT[i][1])
+  end
+  return i
+end
+
+-- Text in einer schon gewählten Schriftstufe i (ohne Messen).
+function Z.textS(x, ym, t, i, farbe, ausr)
+  lcd.font(SCHRIFT[i][1])
+  lcd.color(SF[farbe] or farbe)
+  lcd.drawText(floor(x), floor(ym - SCHRIFT[i][2] / 2), t, ausr or LEFT)
+end
+
 -- Textbreite in der Schrift einer Entwurfsgrösse.
 function Z.breite(L, t, gr)
   lcd.font(SCHRIFT[stufe(L, gr)][1])

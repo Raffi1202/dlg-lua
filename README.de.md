@@ -46,7 +46,14 @@ Mac-Tests mit Lua 5.4:
 ```sh
 luac -p src/dlg/*.lua
 lua test/wertung-test.lua .          # F3K Wertung (Beispiele aus dem Reglement) und Phasennamen
+lua test/last-test.lua                # Befehle je Aufruf im schlimmsten Fall, beide Designs (Exit-Code 1 über dem Ziel)
+lua test/fortsetzen-faelle.lua       # F3K-Runde fortsetzen, Rückrufe mit nil, ältere Daten
+lua test/standard-faelle.lua         # Standard-Layout für alle Modelle
+lua test/update-test.lua             # Update vom letzten Tag: Einstellungen und Startliste bleiben
+lua test/hellfarbe-test.lua          # Studio-Farben im hellen Design
 ```
+
+Alle Tests laufen aus dem Projektordner und legen ihren Arbeitsordner selbst an.
 
 Die Abläufe `test/*.json` sind für einen Simulator-Treiber auf Basis des Ethos-WASM-Simulators gedacht; Treiber, Zufallstest und Paket-Skripte gehören zum Werkzeugkasten des Autors und liegen nicht in diesem Repo.
 
