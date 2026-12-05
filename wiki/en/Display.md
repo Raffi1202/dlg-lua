@@ -14,7 +14,7 @@ Three pages: **FLIGHT**, **F3K**, **LAUNCHES**. Switch with the buttons at the b
 ## LAUNCHES
 The last 50 launches (newest on top) with launch height and flight time, the best in green. **X** deletes one launch (with question; later numbers move up), **DELETE ALL** clears the list and the min values. Without touch: menu «Delete launch no.» / «Delete all launches».
 
-![LAUNCHES](../../docs/bilder-simulator/DLG%20-%20Sim%20800x480%2012%20Seite%20STARTS.png)
+![LAUNCHES](../../docs/bilder-simulator/DLG%20-%20Sim%20800x480%2028%20Englisch%20Seite%20STARTS.png)
 
 ## Theme: light or dark
 

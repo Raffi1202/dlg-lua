@@ -20,6 +20,11 @@
   ],
   [
    "scripts/dlg/kern.lua",
+   "  local W, H = lcd.getWindowSize()\n",
+   "  local W, H = 480, 272\n"
+  ],
+  [
+   "scripts/dlg/kern.lua",
    "  w.modell = (ok and type(n) == \"string\" and n ~= \"\") and n or nil",
    "  w.modell = \"Testmodell\""
   ]

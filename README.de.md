@@ -10,9 +10,13 @@ Dieses Projekt ist Open Source und kostenlos. Wenn es dir gefällt, kannst du es
 
 **DLG** ist ein Ethos-Widget (Vollbild) für Wurfgleiter (DLG, F3K) auf FrSky-Sendern mit Farbdisplay. Es zeigt die aktive Flugphase gross und farbig, misst die Wurfhöhe jedes Starts, führt eine Startliste und hilft bei allen F3K-Aufgaben mit Arbeitszeit, Ansagen und Wertung. Anzeige, Menü und Ansagen deutsch und englisch.
 
-| Seite FLUG | F3K | Startliste |
+| Seite FLUG (dunkel) | Seite FLUG (hell) | Alarm |
 |---|---|---|
-| ![FLIGHT](docs/bilder-simulator/DLG%20-%20Sim%20800x480%2004%20Normal.png) | ![F3K](docs/bilder-simulator/DLG%20-%20Sim%20800x480%2010%20Seite%20F3K%20Runde%20laeuft.png) | ![LAUNCHES](docs/bilder-simulator/DLG%20-%20Sim%20800x480%2012%20Seite%20STARTS.png) |
+| ![FLUG dunkel](docs/bilder-simulator/DLG%20-%20Sim%20800x480%2004%20Normal.png) | ![FLUG hell](docs/bilder-simulator/DLG%20-%20Sim%20hell%20800x480%2004%20Normal.png) | ![Alarm](docs/bilder-simulator/DLG%20-%20Sim%20800x480%2006%20Alarm.png) |
+
+| F3K | Startliste |
+|---|---|
+| ![F3K](docs/bilder-simulator/DLG%20-%20Sim%20800x480%2010%20Seite%20F3K%20Runde%20laeuft.png) | ![STARTS](docs/bilder-simulator/DLG%20-%20Sim%20800x480%2012%20Seite%20STARTS.png) |
 
 - **Flugphase**: Name aus Ethos, Farbe je Phase, Ansage beim Wechsel mit Namen (Start, Zoom, Speed, Thermik, Strecke, Landung, Normal).
 - **Wurfhöhe**: höchster Punkt bis zum Wurf-Ende; Ende wählbar: automatisch, Schalter aus (z. B. Snapflap) oder Flugphase verlassen. Wird angesagt.

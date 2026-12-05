@@ -22,6 +22,11 @@
    "scripts/dlg/kern.lua",
    "  local W, H = lcd.getWindowSize()",
    "  local W, H = 640, 360"
+  ],
+  [
+   "scripts/dlg/kern.lua",
+   "  local W, H = lcd.getWindowSize()",
+   "  local W, H = 640, 360"
   ]
  ],
  "dateien": [

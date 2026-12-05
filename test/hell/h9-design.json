@@ -242,6 +242,17 @@
    "warte": 300
   },
   {
+   "wisch": [
+    400,
+    150,
+    400,
+    406
+   ]
+  },
+  {
+   "warte": 600
+  },
+  {
    "bild": "docs/bilder-simulator/DLG - Sim hell 800x480 03 Menue Anzeige Design.png"
   }
  ]

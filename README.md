@@ -10,9 +10,13 @@ This project is open source and free. If you like it, you can support it with a 
 
 **DLG** is an Ethos widget (full screen) for discus launch gliders (DLG, F3K) on FrSky radios with a colour display. It shows the active flight mode large and in colour, measures the launch height of every launch, keeps a launch list and helps with all F3K tasks with working time, announcements and score. Display, menu and voice in German and English.
 
-| FLIGHT page | F3K | Launch list |
+| FLIGHT page (dark) | FLIGHT page (light) | Alarm |
 |---|---|---|
-| ![FLIGHT](docs/bilder-simulator/DLG%20-%20Sim%20800x480%2019%20Englisch%20Alarm.png) | ![F3K](docs/bilder-simulator/DLG%20-%20Sim%20800x480%2020%20Englisch%20F3K.png) | ![LAUNCHES](docs/bilder-simulator/DLG%20-%20Sim%20800x480%2012%20Seite%20STARTS.png) |
+| ![FLIGHT dark](docs/bilder-simulator/DLG%20-%20Sim%20800x480%2027%20Englisch%20Normal.png) | ![FLIGHT light](docs/bilder-simulator/DLG%20-%20Sim%20hell%20800x480%2027%20Englisch%20Normal.png) | ![Alarm](docs/bilder-simulator/DLG%20-%20Sim%20800x480%2019%20Englisch%20Alarm.png) |
+
+| F3K | Launch list |
+|---|---|
+| ![F3K](docs/bilder-simulator/DLG%20-%20Sim%20800x480%2020%20Englisch%20F3K.png) | ![LAUNCHES](docs/bilder-simulator/DLG%20-%20Sim%20800x480%2028%20Englisch%20Seite%20STARTS.png) |
 
 - **Flight mode**: name from Ethos, colour per mode, announced by name on change (Launch, Zoom, Speed, Thermal, Cruise, Landing, Normal).
 - **Launch height**: highest point until the end of the launch; end selectable: automatic, switch off (e.g. snapflap) or leaving a flight mode. Announced.
