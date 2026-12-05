@@ -37,10 +37,10 @@ Manual: [Deutsch (PDF)](docs/DLG%20-%20Anleitung.pdf) · [English (PDF)](docs/DL
 
 | Display | Radios |
 |---|---|
-| 800 × 480, touch | X20 series, X18R, X18RS |
+| 800 × 480, touch | X20, X20S, X20HD, X20 Pro, X20R, X20RS, X18R, X18RS |
 | 640 × 360, no touch | Twin X14, X14S |
-| 480 × 320, touch | X18, X18S, X18SE, Twin X Lite |
-| 480 × 272, no touch | X10, X12 (Ethos) |
+| 480 × 320, touch | X18, X18S, X18SE, Twin X Lite, Twin X Lite S |
+| 480 × 272, no touch | X10, X10S, X10 Express, X12S (with Ethos) |
 
 ## License
 

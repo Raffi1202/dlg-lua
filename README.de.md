@@ -37,10 +37,10 @@ Anleitung: [Deutsch (PDF)](docs/DLG%20-%20Anleitung.pdf) · [English (PDF)](docs
 
 | Display | Sender |
 |---|---|
-| 800 × 480, Berührung | X20 Reihe, X18R, X18RS |
+| 800 × 480, Berührung | X20, X20S, X20HD, X20 Pro, X20R, X20RS, X18R, X18RS |
 | 640 × 360, ohne Berührung | Twin X14, X14S |
-| 480 × 320, Berührung | X18, X18S, X18SE, Twin X Lite |
-| 480 × 272, ohne Berührung | X10, X12 (Ethos) |
+| 480 × 320, Berührung | X18, X18S, X18SE, Twin X Lite, Twin X Lite S |
+| 480 × 272, ohne Berührung | X10, X10S, X10 Express, X12S (mit Ethos) |
 
 ## Lizenz
 
