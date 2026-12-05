@@ -11,7 +11,12 @@
   [
    "scripts/dlg/kern.lua",
    "local TEST = nil",
-   "local TEST = { zustand = true, tele = false, v = { phase = 2, phaseName = \"Zoom\" } }"
+   "local TEST = { zustand = true, tele = false, v = { vfr = 98, phase = 2, phaseName = \"Zoom\" } }"
+  ],
+  [
+   "scripts/dlg/kern.lua",
+   "  v.vfr = v.tele and w.qVfr and zahl(w.qVfr) or nil",
+   "  v.vfr = v.tele and (w.qVfr and zahl(w.qVfr) or (TEST and TEST.v and TEST.v.vfr)) or nil"
   ],
   [
    "scripts/dlg/kern.lua",

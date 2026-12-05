@@ -11,7 +11,12 @@
   [
    "scripts/dlg/kern.lua",
    "local TEST = nil",
-   "local TEST = { zustand = true, v = { h = 52, vs = 1.8, rx = 7.9, lq = 98, phase = 4, phaseName = \"Thermik\" }, ohne = { \"rx\" }, cfg = { sprache = 1 } }"
+   "local TEST = { zustand = true, v = { vfr = 98, h = 52, vs = 1.8, rx = 7.9, lq = 98, phase = 4, phaseName = \"Thermik\" }, ohne = { \"rx\" }, cfg = { sprache = 1 } }"
+  ],
+  [
+   "scripts/dlg/kern.lua",
+   "  v.vfr = v.tele and w.qVfr and zahl(w.qVfr) or nil",
+   "  v.vfr = v.tele and (w.qVfr and zahl(w.qVfr) or (TEST and TEST.v and TEST.v.vfr)) or nil"
   ],
   [
    "scripts/dlg/kern.lua",

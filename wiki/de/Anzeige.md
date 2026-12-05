@@ -11,6 +11,15 @@ Drei Seiten: **FLUG**, **F3K**, **STARTS**. Wechseln mit den Knöpfen unten oder
 - **Vario**: Zahl und Balken (Steigen grün, Sinken in Akzentfarbe: im dunklen Design Gelborange, im hellen Orange). Nur Anzeige – kein Vario-Ton, kein Thermik-Hinweis.
 - **Höhe** mit Max (höchste Höhe des Flugs), **RX-Akku** und **Empfang** mit ihren Min-Werten. Diese Nebenwerte stehen grau.
 
+## Kopfleiste
+Oben über jeder Seite: links bis 3 **Pillen**, rechts bis 3 **Felder**, ganz rechts immer der **Seitenzähler** (z. B. 1/3). Ab Werk: Zustand · Flugphase | VFR · Flugnummer. Den VFR-Sensor sucht DLG selbst.
+
+Menü › Anzeige › **Kopfleiste Pille 1–3** und **Kopfleiste Feld 1–3**:
+- Pille: aus, Zustand, Flugphase
+- Feld: aus, VFR, RSSI, LQ, Empfängerakku, Senderakku, Empfangsbalken, Flugzeit, Uhrzeit, Modellname, Flugnummer
+
+![Menü Kopfleiste](../../docs/bilder-simulator/DLG%20-%20Sim%20800x480%2003%20Menue%20Anzeige%20Kopfleiste.png)
+
 ## STARTS
 Die letzten 50 Starts (neuester oben) mit Wurfhöhe und Flugzeit, der Bestwert grün. **X** löscht einen Start (Rückfrage; die Nummern danach rücken nach), **ALLE LÖSCHEN** löscht Liste und Min-Werte. Ohne Berührung: Menü «Start löschen Nr.» bzw. «Alle Starts löschen».
 

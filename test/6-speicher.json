@@ -11,7 +11,12 @@
   [
    "scripts/dlg/kern.lua",
    "local TEST = nil",
-   "local TEST = { zustand = true, v = { h = 52, vs = 1.8, rx = 7.9, lq = 98, phase = 4, phaseName = \"Thermik\" }, liste = { { 47, 58, 49 }, { 58, 200, 61 }, { 52, 161, 55 }, { 49, 245, 71 }, { 55, 72, 60 } }, cfg = { sprache = 1 } }"
+   "local TEST = { zustand = true, v = { vfr = 98, h = 52, vs = 1.8, rx = 7.9, lq = 98, phase = 4, phaseName = \"Thermik\" }, liste = { { 47, 58, 49 }, { 58, 200, 61 }, { 52, 161, 55 }, { 49, 245, 71 }, { 55, 72, 60 } }, cfg = { sprache = 1 } }"
+  ],
+  [
+   "scripts/dlg/kern.lua",
+   "  v.vfr = v.tele and w.qVfr and zahl(w.qVfr) or nil",
+   "  v.vfr = v.tele and (w.qVfr and zahl(w.qVfr) or (TEST and TEST.v and TEST.v.vfr)) or nil"
   ],
   [
    "scripts/dlg/main.lua",

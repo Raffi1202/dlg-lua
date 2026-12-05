@@ -11,7 +11,12 @@
   [
    "scripts/dlg/kern.lua",
    "local TEST = nil",
-   "local TEST = { zustand = true, v = { rx = 7.9, lq = 98 }, folge = { { 0, { h = 1, vs = 0, phase = 1, phaseName = \"Start\" } }, { 3, { h = 8, vs = 12, phase = 2, phaseName = \"Zoom\" } }, { 3.6, { h = 30, vs = 15 } }, { 4.2, { h = 48, vs = 5 } }, { 4.8, { h = 52.4, vs = 0.4 } }, { 5.4, { h = 51, vs = -0.6 } }, { 5.8, { h = 53.0, vs = 0.1 } }, { 6.5, { h = 50, vs = -0.5, phase = 4, phaseName = \"Thermik\" } }, { 9, { h = 60, vs = 1.2 } }, { 14, { h = 1.2, vs = 0, phase = 1, phaseName = \"Start\" } } }, cfg = { sprache = 1, wurfEnde = 3, wurfPhase = 2 } }"
+   "local TEST = { zustand = true, v = { vfr = 98, rx = 7.9, lq = 98 }, folge = { { 0, { h = 1, vs = 0, phase = 1, phaseName = \"Start\" } }, { 3, { h = 8, vs = 12, phase = 2, phaseName = \"Zoom\" } }, { 3.6, { h = 30, vs = 15 } }, { 4.2, { h = 48, vs = 5 } }, { 4.8, { h = 52.4, vs = 0.4 } }, { 5.4, { h = 51, vs = -0.6 } }, { 5.8, { h = 53.0, vs = 0.1 } }, { 6.5, { h = 50, vs = -0.5, phase = 4, phaseName = \"Thermik\" } }, { 9, { h = 60, vs = 1.2 } }, { 14, { h = 1.2, vs = 0, phase = 1, phaseName = \"Start\" } } }, cfg = { sprache = 1, wurfEnde = 3, wurfPhase = 2 } }"
+  ],
+  [
+   "scripts/dlg/kern.lua",
+   "  v.vfr = v.tele and w.qVfr and zahl(w.qVfr) or nil",
+   "  v.vfr = v.tele and (w.qVfr and zahl(w.qVfr) or (TEST and TEST.v and TEST.v.vfr)) or nil"
   ],
   [
    "scripts/dlg/kern.lua",

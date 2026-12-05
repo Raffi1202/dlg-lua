@@ -11,6 +11,15 @@ Three pages: **FLIGHT**, **F3K**, **LAUNCHES**. Switch with the buttons at the b
 - **Vario**: number and bar (climb green, sink in accent colour: amber in dark, orange in light). Display only – no vario tone, no thermal hint.
 - **Altitude** with Max (highest altitude of the flight), **RX battery** and **Link** with their min values. These secondary values are grey.
 
+## Header bar
+On top of every page: up to 3 **pills** on the left, up to 3 **fields** on the right, and always the **page counter** at the far right (e.g. 1/3). Default: state · flight mode | VFR · flight number. DLG finds the VFR sensor by itself.
+
+Menu › Display › **Header pill 1–3** and **Header field 1–3**:
+- Pill: off, State, Flight mode
+- Field: off, VFR, RSSI, LQ, Receiver battery, Radio battery, Signal bars, Flight time, Clock, Model name, Flight number
+
+![Header bar menu (German display)](../../docs/bilder-simulator/DLG%20-%20Sim%20800x480%2003%20Menue%20Anzeige%20Kopfleiste.png)
+
 ## LAUNCHES
 The last 50 launches (newest on top) with launch height and flight time, the best in green. **X** deletes one launch (with question; later numbers move up), **DELETE ALL** clears the list and the min values. Without touch: menu «Delete launch no.» / «Delete all launches».
 

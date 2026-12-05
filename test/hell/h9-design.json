@@ -15,6 +15,11 @@
   ],
   [
    "scripts/dlg/kern.lua",
+   "  v.vfr = v.tele and w.qVfr and zahl(w.qVfr) or nil",
+   "  v.vfr = v.tele and (w.qVfr and zahl(w.qVfr) or (TEST and TEST.v and TEST.v.vfr)) or nil"
+  ],
+  [
+   "scripts/dlg/kern.lua",
    "  w.modell = (ok and type(n) == \"string\" and n ~= \"\") and n or nil",
    "  w.modell = \"Testmodell\""
   ]
