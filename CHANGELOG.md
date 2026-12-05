@@ -14,8 +14,8 @@ Paket für die Suite und hier. Der oberste Abschnitt erscheint in der FrSky Suit
 - VFR: die Quelle wird je Modell selbst gesucht (VFR, sonst RX VFR) und nicht gespeichert.
 - Update: alle Einstellungen bleiben, die Kopfleiste startet mit der Werkseinstellung; eine Vorversion liest die
   Einstellungen weiter (Speicherformat unverändert).
-- Rechenlast mit Kopfleiste: Bestwert und Zeilentexte der Startliste, Kurvenpunkte und Schriftwahl der
-  Studio-Ansicht werden im wakeup vorbereitet; alle Aufrufe inkl. configure im schlimmsten Fall unter 10'000.
+- Bestwert und Zeilentexte der Startliste, Kurvenpunkte und Schriftwahl der Studio-Ansicht werden im wakeup
+  vorbereitet.
 
 *EN: Selectable header bar (shared with the other widgets): up to 3 pills on the left, up to 3 fields on the right,
 page number at the far right. Menu › Display › Header pill 1–3 / field 1–3. Default: state · flight mode | VFR ·
@@ -23,19 +23,14 @@ flight number. Long pill texts are shortened (first word, else with a dot), neve
 
 ## 0.5.1 (30.11.2026)
 
-- Rechenlast: Die Startliste wird beim Laden nur als Text gemerkt und danach in kleinen Schritten zerlegt (read
-  10'105 → 7'924 Befehle bei 50 Starts). Schmuck der Studio-Ansicht wird vorbereitet statt im ersten Bild gerechnet
-  (paint 10'010 → 9'355). Alle Aufrufe liegen im schlimmsten Fall unter 10'000.
+- Die Startliste wird beim Laden nur als Text gemerkt und danach in kleinen Schritten zerlegt. Schmuck der
+  Studio-Ansicht wird vorbereitet statt im ersten Bild gerechnet.
 - Sicheres Speichern: erst in eine neue Datei schreiben, dann die alte ersetzen; bricht das Schreiben ab, bleibt die
   alte Datei ganz. Die rote Zeile «Datei schreiben» verschwindet nach dem nächsten gelungenen Speichern, andere
   Fehlerzeilen nach 10 s.
-- Tests: neuer Lasttest (test/last-test.lua, alle Aufrufe, beide Designs), alle Mac-Tests laufen direkt aus dem
-  Projektordner, Update-Test vom letzten Tag.
 
-*EN: Lower load: the launch list is parsed in small steps after loading, studio decorations are prepared ahead;
-every call stays below 10,000 instructions in the worst case. Safe saving (new file first, then replace), the
-"write file" error line clears after the next successful save. New load test; all Mac tests run from the project
-folder.*
+*EN: The launch list is parsed in small steps after loading, studio decorations are prepared ahead.
+Safe saving (new file first, then replace), the "write file" error line clears after the next successful save.*
 
 ## 0.5.0 (30.11.2026)
 
