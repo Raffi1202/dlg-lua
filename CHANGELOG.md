@@ -5,6 +5,7 @@ Paket für die Suite und hier. Der oberste Abschnitt erscheint in der FrSky Suit
 
 ## Unveröffentlicht
 
+- Kopfleiste VFR: Die gefundene VFR-Quelle bleibt im Betrieb. Nur wenn der Sensor in Ethos gelöscht ist (Name «---»), wird sie verworfen und neu gesucht (Test `test/vfr-leiste-test.lua`).
 - Automatische Sensorsuche: läuft nicht mehr nur beim allerersten Start, sondern solange eines der vier Sensorfelder (Höhe,
   Vario, Empfänger-Akku, Empfang) leer ist und Telemetrie da ist (die ersten 10 Versuche alle 5 s, danach alle 30 s). Die
   Suche besteht aus Schritten, je einer pro Aufruf, jeder weit unter der Befehlsgrenze (vorher eine Suche mit 41 Sensoren

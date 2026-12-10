@@ -10,6 +10,7 @@ Am Ende steht «ERGEBNIS: kein Fehler» bzw. «alle Aufrufe unter dem Ziel».
 | Test | Zweck | Aufruf | Braucht |
 |---|---|---|---|
 | `wertung-test.lua` | F3K-Wertung aller Aufgaben A–N nach FAI Sporting Code | `lua test/wertung-test.lua` | Lua 5.4 |
+| `vfr-leiste-test.lua` | VFR-Quelle der Kopfleiste: gefundene Quelle bleibt im Betrieb, ein gelöschter Sensor («---») wird verworfen und neu gesucht | `lua test/vfr-leiste-test.lua` | Lua |
 | `hellfarbe-test.lua` | Farbumrechnung für das helle Design (Studio-Farben) | `lua test/hellfarbe-test.lua` | Lua 5.4 |
 | `standard-faelle.lua` | Standard-Layout `Standard.dlg.lua`, Laufwerke SCRIPTS:, SD:, RADIO: auf einen leeren Ordner unter /tmp | `lua test/standard-faelle.lua` | Lua 5.4 |
 | `fortsetzen-faelle.lua` | Rückrufe mit nil, F3K-Runde fortsetzen, Daten bis 0.3.0, automatische Sensorsuche | `lua test/fortsetzen-faelle.lua` | Lua 5.4 |
