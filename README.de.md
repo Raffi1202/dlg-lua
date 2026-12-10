@@ -31,6 +31,26 @@ Dieses Projekt ist Open Source und kostenlos. Wenn es dir gefällt, kannst du es
 2. In der FrSky Suite das Paket `DLG-<version>.zip` installieren (oder Ordner `dlg` nach `scripts/` kopieren).
 3. Modell › Bildschirme › Vollbild › Widget «DLG». Die Sensoren werden automatisch zugewiesen.
 
+Die Release-Dateien: `DLG-<version>.zip` ist das Paket für die FrSky Suite (Ordner `dlg` mit Manifest), `DLG-<version>-share.zip` enthält dieses Paket und die beiden Anleitungen (PDF) zum Weitergeben. Beide baut der Autor bei jedem Release; sie liegen nicht im Repository.
+
+### Installation aus dem Quellcode
+
+1. Den Ordner `src/dlg` dieses Repositorys auf die SD-Karte des Senders nach `scripts/dlg` kopieren.
+2. Sender neu starten.
+3. Modell › Bildschirme › Vollbild › Widget «DLG» wählen.
+
+## Empfang
+
+Das Menüfeld **Empfang (VFR/LQ)** (Gruppe Sensoren) bestimmt, was das Widget als Empfang anzeigt:
+
+- Die Sensorsuche nimmt zuerst **VFR** (0xF010), dann **RX VFR** (0xF011), sonst **RSSI** (oder einen LQ-Sensor).
+- Die Anzeige ist **VFR in %** («VFR 97 %»), ohne VFR der **RSSI in dB** («RSSI 80 dB»), in der Kachel, der Kopfleiste, den Alarmen und den Ansagen. Die Überschrift der Kachel bleibt «EMPFANG». Warn- und Alarmgrenzen gelten für den angezeigten Wert (bei VFR in %).
+- Hat die Suche RSSI eingetragen und erscheint später ein VFR-Sensor, wechselt das Widget selbst auf VFR (automatische Suche und «Sensoren suchen»). Eine im Menü von Hand gewählte Quelle bleibt immer.
+
+## Tests
+
+Tests für Mac/Linux (Lua-Skripte und ein fensterloser Ethos-Simulator): siehe [test/LIESMICH.md](test/LIESMICH.md) (Deutsch, kurzer englischer Absatz am Ende).
+
 Anleitung: [Deutsch (PDF)](docs/DLG%20-%20Anleitung.pdf) · [English (PDF)](docs/DLG%20-%20Manual.pdf)
 
 ## Unterstützte Sender

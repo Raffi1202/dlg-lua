@@ -1,6 +1,6 @@
 # FAQ
 
-**Striche statt Werte?** Keine Telemetrie oder kein Sensor gewählt: Menü › «Sensoren suchen (nur leere)».
+**Striche statt Werte?** Keine Telemetrie, kein Sensor gewählt (Menü › «Sensoren suchen (nur leere)») oder der Sensor sendet nicht mehr.
 
 **Keine Wurfhöhe?** «Wurf ab Steigen» zu hoch, oder Schalter bzw. Flugphase bei «Wurf endet bei» falsch.
 

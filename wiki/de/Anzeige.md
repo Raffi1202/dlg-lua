@@ -10,9 +10,18 @@ Drei Seiten: **FLUG**, **F3K**, **STARTS**. Wechseln mit den Knöpfen unten oder
 - **Wurfhöhe**: während des Wurfs live, danach der Wert dieses Starts; unten der Bestwert der Liste.
 - **Vario**: Zahl und Balken (Steigen grün, Sinken in Akzentfarbe: im dunklen Design Gelborange, im hellen Orange). Nur Anzeige – kein Vario-Ton, kein Thermik-Hinweis.
 - **Höhe** mit Max (höchste Höhe des Flugs), **RX-Akku** und **Empfang** mit ihren Min-Werten. Diese Nebenwerte stehen grau.
+- Sendet ein Sensor nicht mehr (Ethos meldet ihn nach etwa 5 s als ausgefallen), steht ein Strich statt des letzten Werts.
+
+## Empfang
+Die Suche nimmt zuerst **VFR** (0xF010), dann **RX VFR** (0xF011), sonst **RSSI** (oder einen LQ-Sensor). Die Kachel Empfang zeigt mit VFR **«VFR 97 %»**, ohne VFR **«RSSI 80 dB»**; die Überschrift bleibt «EMPFANG». Derselbe Wert mit derselben Einheit steht in der Kopfleiste, in den Alarmen und in den Ansagen. Warn- und Alarmgrenzen gelten für den angezeigten Wert (bei VFR in %).
+
+Hat die Suche RSSI eingetragen und erscheint später ein VFR-Sensor, wechselt DLG selbst auf VFR (automatische Suche und «Sensoren suchen»); der alte Tiefstwert wird gelöscht, weil er in dB war. Eine im Menü von Hand gewählte Quelle bleibt.
+
+## Werte, die DLG verwirft
+Ein Wert ausserhalb seines glaubhaften Bereichs gilt als «kein Wert» (Strich) und wird nie zum Tiefst- oder Höchstwert: Höhe –500 … 5000 m, Vario ±60 m/s, Empfänger-Akku 0 … 30 V, Empfang 0 … 120. Der Empfänger-Akku (Sensor «RxBatt», 0xF104) wird von Ethos in Volt umgerechnet (Rohwert 0 … 255 × 0,0517 V, z. B. 100 = 5,17 V); DLG übernimmt den Wert von Ethos ohne eigenen Faktor.
 
 ## Kopfleiste
-Oben über jeder Seite: links bis 3 **Pillen**, rechts bis 3 **Felder**, ganz rechts immer der **Seitenzähler** (z. B. 1/3). Ab Werk: Zustand · Flugphase | VFR · Flugnummer. Den VFR-Sensor sucht DLG selbst.
+Oben über jeder Seite: links bis 3 **Pillen**, rechts bis 3 **Felder**, ganz rechts immer der **Seitenzähler** (z. B. 1/3). Ab Werk: Zustand · Flugphase | VFR · Flugnummer. Den VFR-Sensor sucht DLG selbst. Ohne VFR zeigt das Feld VFR den RSSI in dB (Beschriftung «RSSI»); das Feld «LQ» zeigt nur einen echten LQ-Sensor.
 
 Menü › Anzeige › **Kopfleiste Pille 1–3** und **Kopfleiste Feld 1–3**:
 - Pille: aus, Zustand, Flugphase

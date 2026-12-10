@@ -2,7 +2,7 @@
 .DS_Store
 ._*
 
-# Pakete für die FrSky Suite (entstehen aus src/, siehe README)
+# Pakete für die FrSky Suite und zum Teilen (baut der Autor bei jedem Release aus src/, nicht im Repository)
 dist/
 
 # Daten, die das Skript auf dem Sender selbst schreibt

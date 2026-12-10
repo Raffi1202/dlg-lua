@@ -31,6 +31,26 @@ This project is open source and free. If you like it, you can support it with a 
 2. In FrSky Suite install the package `DLG-<version>.zip` (or copy the folder `dlg` to `scripts/` on the SD card).
 3. Model › Displays › full screen › widget «DLG». The sensors are assigned automatically.
 
+The release files: `DLG-<version>.zip` is the package for FrSky Suite (folder `dlg` plus manifest), `DLG-<version>-share.zip` contains this package and the two manuals (PDF) for passing on. Both are built by the author for each release and are not part of the repository.
+
+### Install from source
+
+1. Copy the folder `src/dlg` of this repository to the SD card of the radio as `scripts/dlg`.
+2. Restart the radio.
+3. Model › Displays › full screen › widget «DLG».
+
+## Link (reception)
+
+The menu field **Link (VFR/LQ)** (group Sensors) shows what the widget displays as reception:
+
+- The sensor search takes **VFR** (0xF010) first, then **RX VFR** (0xF011), otherwise **RSSI** (or an LQ sensor).
+- With VFR the display is **VFR in %** («VFR 97 %»), without VFR the **RSSI in dB** («RSSI 80 dB»), in the Link tile, the header bar, the alarms and the announcements. The tile heading stays «LINK». Warning and alarm limits apply to the displayed value (% for VFR).
+- If the search entered RSSI and a VFR sensor appears later, the widget switches to VFR by itself (automatic search and «Find sensors»). A source you chose by hand in the menu is never replaced.
+
+## Tests
+
+Tests for Mac/Linux (Lua scripts and a windowless Ethos simulator): see [test/LIESMICH.md](test/LIESMICH.md) (German, short English paragraph at the end).
+
 Manual: [Deutsch (PDF)](docs/DLG%20-%20Anleitung.pdf) · [English (PDF)](docs/DLG%20-%20Manual.pdf)
 
 ## Supported radios

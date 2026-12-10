@@ -1,12 +1,12 @@
 # Setup
 
 1. Model › Displays › add a display with layout **full screen**, choose the widget **DLG**.
-2. Switch on the receiver. Within a few seconds DLG assigns the sensors (note on top: «n sensors assigned automatically»).
+2. Switch on the receiver. Within a few seconds DLG assigns the sensors (note on top: «n sensors assigned automatically»). The search keeps running as long as one of the four sensor fields (altitude, vario, receiver battery, link) is empty and telemetry is active: every 5 s for the first 10 tries, then every 30 s.
 3. Open the widget menu (tap the widget in Model › Displays) and check the groups:
 
 | Group | What to set |
 |---|---|
-| Sensors | Altitude, Vario, Receiver battery, Link (RSSI/LQ). «Find sensors (empty only)» fills only empty fields. |
+| Sensors | Altitude, Vario, Receiver battery, Link (VFR/LQ). «Find sensors (empty only)» fills only empty fields. The Link field takes VFR first (then RX VFR, otherwise RSSI/LQ); see [Display](Display.md#link-reception). |
 | Launch and landing | Detect launch: automatic (climb above «Launch from climb», default 4.0 m/s) or switch. Detect landing: automatic (below «Landing below alt.», default 2 m, calm for 5 s) or switch. |
 | Launch height | «Launch ends at»: automatic (first sink, max 6 s), switch off (e.g. snapflap) or leaving flight mode (no. 1–8). |
 | F3K | Task, working time switch, poker target time, announce working time. |

@@ -1,12 +1,12 @@
 # Einrichten
 
 1. Modell › Bildschirme › Bildschirm mit Layout **Vollbild** anlegen, Widget **DLG** wählen.
-2. Empfänger einschalten. Nach wenigen Sekunden weist DLG die Sensoren zu (oben: «n Sensoren automatisch zugewiesen»).
+2. Empfänger einschalten. Nach wenigen Sekunden weist DLG die Sensoren zu (oben: «n Sensoren automatisch zugewiesen»). Die Suche läuft weiter, solange eines der vier Sensorfelder (Höhe, Vario, Empfänger-Akku, Empfang) leer ist und Telemetrie da ist: die ersten 10 Versuche alle 5 s, danach alle 30 s.
 3. Widget-Menü öffnen (Widget unter Modell › Bildschirme antippen) und die Gruppen prüfen:
 
 | Gruppe | Was einstellen |
 |---|---|
-| Sensoren | Höhe, Vario, Empfänger-Akku, Empfang (RSSI/LQ). «Sensoren suchen (nur leere)» füllt nur leere Felder. |
+| Sensoren | Höhe, Vario, Empfänger-Akku, Empfang (VFR/LQ). «Sensoren suchen (nur leere)» füllt nur leere Felder. Das Feld Empfang nimmt zuerst VFR (dann RX VFR, sonst RSSI/LQ), siehe [Anzeige](Anzeige.md#empfang). |
 | Start und Landung | Start erkennen: automatisch (Steigen über «Wurf ab Steigen», ab Werk 4,0 m/s) oder Schalter. Landung: automatisch (unter «Landung unter Höhe», ab Werk 2 m, 5 s ruhig) oder Schalter. |
 | Wurfhöhe | «Wurf endet bei»: automatisch (erstes Sinken, höchstens 6 s), Schalter aus (z. B. Snapflap) oder Flugphase verlassen (Nr. 1–8). |
 | F3K | Aufgabe, Schalter Arbeitszeit, Poker Zielzeit, Arbeitszeit ansagen. |

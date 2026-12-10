@@ -1,6 +1,6 @@
 # FAQ
 
-**Dashes instead of values?** No telemetry or no sensor chosen: menu › «Find sensors (empty only)».
+**Dashes instead of values?** No telemetry, no sensor chosen (menu › «Find sensors (empty only)»), or the sensor stopped sending.
 
 **No launch height?** «Launch from climb» too high, or the switch / flight mode for «Launch ends at» is wrong.
 
