@@ -1,0 +1,49 @@
+# Tests
+
+Alle Aufrufe aus dem **Projektordner** (dem Ordner mit `src/`, `test/`, `README.md`). Die Lua-Tests laufen ohne Sender und
+ohne Simulator auf dem Mac oder Linux mit **Lua 5.4** (`lua`, bei Homebrew `/opt/homebrew/opt/lua@5.4/bin/lua`). Jeder Test
+legt seinen Arbeitsordner selbst an (Kopie von `src/dlg` in einem Temp-Ordner) und endet mit Exit-Code 0 bei Erfolg.
+Am Ende steht «ERGEBNIS: kein Fehler» bzw. «alle Aufrufe unter dem Ziel».
+
+## Lua-Tests (nur Lua 5.4)
+
+| Test | Zweck | Aufruf | Braucht |
+|---|---|---|---|
+| `wertung-test.lua` | F3K-Wertung aller Aufgaben A–N nach FAI Sporting Code | `lua test/wertung-test.lua` | Lua 5.4 |
+| `hellfarbe-test.lua` | Farbumrechnung für das helle Design (Studio-Farben) | `lua test/hellfarbe-test.lua` | Lua 5.4 |
+| `standard-faelle.lua` | Standard-Layout `Standard.dlg.lua`, Laufwerke SCRIPTS:, SD:, RADIO: auf einen leeren Ordner unter /tmp | `lua test/standard-faelle.lua` | Lua 5.4 |
+| `fortsetzen-faelle.lua` | Rückrufe mit nil, F3K-Runde fortsetzen, Daten bis 0.3.0, automatische Sensorsuche | `lua test/fortsetzen-faelle.lua` | Lua 5.4 |
+| `suche-vfr-test.lua` | Sensorsuche für das Empfangsfeld: VFR vor RX VFR vor RSSI/LQ, Belegtes bleibt | `lua test/suche-vfr-test.lua` | Lua 5.4 |
+| `empfang-test.lua` | Empfang: Art und Einheit (VFR %, RSSI dB), Kachel «VFR 97 %»/«RSSI 80 dB», Kopfleiste, Min bei 0 %, Merker «automatisch» (RSSI wird von VFR ersetzt, Handwahl bleibt), Speichern des Merkers | `lua test/empfang-test.lua` | Lua 5.4 |
+| `ausfall-test.lua` | Suche läuft nach dem ersten Start weiter und ist gedrosselt, Sensor-Ausfall zeigt Strich, Platzhalter «...» nach dem Start, Befehlsgrenze der Suchschritte bei 60 Sensoren | `lua test/ausfall-test.lua` | Lua 5.4 |
+| `update-test.lua` | Update von der Vorversion: Einstellungen, Sensoren und Startliste der letzten veröffentlichten Version werden gelesen, Rückweg ebenso | `lua test/update-test.lua` (Vorversion = letzter Git-Tag) oder `lua test/update-test.lua <felder.lua alt> <felder.lua neu> <Arbeitsordner>` | Lua 5.4 und ein **voller Git-Clone mit Tags** (ohne `.git` oder Tag bricht er mit «kein Tag gefunden» ab) |
+| `last-test.lua` | Befehlsgrenze von Ethos: zählt die Lua-Befehle je Aufruf (wakeup, paint, event, read, write, configure) im schlimmsten Fall (50 Starts, F3K-Runde, grösste Studio-Datei, vier Displaygrössen, Dunkel und Hell); Ziel unter 10 000, Exit 1 darüber | `lua test/last-test.lua` | Lua 5.4; ruft `befehle.lua` auf (Hilfsdatei, nicht einzeln starten) und liest `test/studio/gross.dlg.lua` |
+
+Die Dateien `test/studio/*.dlg.lua` sind Beispiel-Studio-Dateien für diese Tests, `test/stand-*` entstehen bei Abläufen (nicht im Repo).
+
+## Simulator-Abläufe (`test/*.json`, `test/hell/*.json`)
+
+Die 35 Ablaufdateien erzeugen die Bilder in `docs/bilder-simulator/` und prüfen den Zustand des Widgets im Ethos-Simulator
+(Schritte `zustand`, `warte`, `max`, `widget`). Sie sind für einen **zustandsgesteuerten Treiber** geschrieben, der
+nicht Teil dieses Repositorys ist. Der mitgelieferte `test/simulator/sim.cjs` ist **zeitgesteuert** (Schritte `t`, `tipp`,
+`wisch`, `taste`, `bild`, `makro`) und kennt diese Schritte nicht. Die Abläufe sind daher hier nur als Beschreibung
+der Bilder und Prüfungen zu lesen, sie laufen mit `sim.cjs` nicht. `22-suche-sensoren.json` ruft das Makro
+`test/suche-makro.lua` (Sensorsuche auf echter Firmware mit per Lua angelegten Sensoren) und `6-speicher.json` ist veraltet.
+Der Testhaken im Widget (`local TEST = nil` in `kern.lua`, `testzustand.lua`) wird von diesen Abläufen ersetzt; auf dem Sender ist er aus.
+
+## Test-Baukasten `test/simulator/`
+
+Fensterloser Ethos-Simulator (WASM) mit zeitgesteuertem Treiber, Telemetrie-Bibliothek und leerer Funke.
+
+- Braucht: Node.js 18 oder neuer, den Ethos-Simulator 26.2 (Einrichtung in `test/simulator/LIESMICH.md`).
+- Aufruf: `node test/simulator/sim.cjs <ablauf.json>` aus dem Projektordner; Umgebungsvariablen: `ETHOS_SIM_JS` (Pfad zu `X18RS_EU.js`),
+  `ETHOS_SIM_ABBILD` (z. B. `test/simulator/grundstand-X18RS`, spielt eine leere Funke ein).
+- Die Skripte des Widgets kommen mit `"skripte": [["src/dlg", "dlg"]]` in den Simulator.
+- Der Baukasten legt kein Modell mit dem Widget an: das Widget muss im Modell auf einem Bildschirm liegen (Modell › Bildschirme).
+
+## English (short)
+
+All Lua tests run from the project folder with Lua 5.4, e.g. `lua test/empfang-test.lua`; each prints a result line and exits with 0 on success.
+`update-test.lua` needs a full git clone with tags. `last-test.lua` counts Lua instructions per widget call against the Ethos limit of 10,000.
+The 35 simulator flows in `test/*.json` need a state-driven driver that is not part of the repository; `test/simulator/sim.cjs` is a
+time-driven driver (Node.js and the Ethos 26.2 simulator) for new flows.
