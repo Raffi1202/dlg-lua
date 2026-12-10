@@ -171,7 +171,15 @@ local function messwert(q)
     local ok, st = pcall(q.state, q)
     if ok and st == false then return nil end
   end
-  return zahl(q)
+  local v = zahl(q)
+  -- Gelöschter Sensor (Ethos 26.2.0 gemessen): value() == 0, name() == "---". Ein Wert 0 gilt nur, wenn die Quelle
+  -- nicht «---» heisst (Namensabfrage nur bei Wert 0, darum billig); sonst «kein Wert» wie ein fehlender Sensor,
+  -- auch bevor die gedrosselte Löschprüfung das Feld leert (keine Falschansage, kein Alarm, kein Tiefstwert).
+  if v == 0 and type(q.name) == "function" then
+    local okN, n = pcall(q.name, q)
+    if okN and n == "---" then return nil end
+  end
+  return v
 end
 K.messwert = messwert      -- für test/ausfall-test.lua
 
@@ -272,6 +280,7 @@ local function grenzen(w)
   g.pause = gut(c.pause) or 30
   sprache(w)
 end
+K.grenzen = grenzen          -- für test/korrektur-test.lua
 
 function K.neu()
   local F = lade("felder.lua")
@@ -370,8 +379,9 @@ local function lesen(w, now)
   v.lqArt = w.lqArt
   v.rssi = (w.lqArt == "rssi") and v.lq or nil     -- nur ein echter RSSI-Wert, in dB (kopf.lua: v.rssiEh)
   v.rssiEh = (w.eh.lq or "") ~= "" and w.eh.lq or "dB"
-  v.vfr = v.tele and w.qVfr and zahl(w.qVfr) or nil
+  v.vfr = v.tele and w.qVfr and messwert(w.qVfr) or nil
   if v.vfr == nil and w.lqArt == "vfr" then v.vfr = v.lq end   -- Quelle «Empfang» ist selbst VFR
+  v.vfr = imBereich("lq", v.vfr)                   -- ausserhalb 0 … 120 % gilt als kein Wert (Strich)
   v.sender = w.qSender and zahl(w.qSender) or nil
   local letzter = w.liste[#w.liste]                -- Flugzeit wie die Kachel FLUGZEIT: laufender, sonst letzter Flug
   w.kopfZeit = (w.flug and w.flug.t) or (letzter and letzter.t) or 0
@@ -524,7 +534,7 @@ local function ansagen(w, now)
   local wahl = nil
   for i = 1, w.nAktiv do
     local m = w.aktiv[i]
-    if (m.stufe == 2 or c.warnAnsage) and (m.tAns == nil or now - m.tAns >= w.g.pause)
+    if m.weg == nil and (m.stufe == 2 or c.warnAnsage) and (m.tAns == nil or now - m.tAns >= w.g.pause)
       and (wahl == nil or m.stufe > wahl.stufe) then
       wahl = m
     end
@@ -939,6 +949,7 @@ local function pruefeGeloescht(w, now)
   if okI and id ~= nil then return end
   w.cfg[f] = nil
   if f == "lq" and w.dauer then w.dauer.lqAuto, w.dauer.lqMin = nil, nil end
+  if f == "rx" and w.dauer then w.dauer.rxMin = nil end
   w.dateiOffen, w.dateiJetzt = true, true
   w.nAuto, w.tAuto = 0, nil                        -- die Suche darf das leere Feld gleich wieder füllen
   if model and model.dirty then pcall(model.dirty) end

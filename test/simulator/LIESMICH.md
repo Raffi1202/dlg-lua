@@ -73,6 +73,10 @@ Hinweise:
 - Grundstand gibt es nur für X18RS. Auf X20RS (`--radio X20RS-EU`) kommen beim ersten Start Sprachfrage,
   «Speicherfehler, Standard wiederhergestellt» und die Checkliste: von Hand bestätigen, dann Schritt 2.
 - Lua-Tests laufen mit Lua 5.4 und 5.5.
+- Nach `modell-vorbereiten.py` erscheint das Widget erst nach einem Neustart des Simulators; vor dem `quit` etwa 8 s auf
+  «ModelData::write» im Log warten, sonst gehen die Modelländerungen verloren (dann kommt auch die Checkliste wieder).
+- Einstellungsdatei des Widgets (`scripts/<skript>/daten/<Modell>.txt`) nur bei beendetem Simulator ändern, sonst
+  überschreibt das laufende Widget sie wieder.
 - Sensorsuche des Luas: Das Lua findet die mit `T.sensor` angelegten Sensoren; die Suche läuft in Schritten,
   einzelne Felder können einige Sekunden später erscheinen.
 

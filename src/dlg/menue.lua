@@ -139,7 +139,11 @@ return function(w, F, fertig, suche, zurueck, extra)
         local fe = form.addNumberField(line, nil, f[5], f[6], get, set)
         if fe then
           if f[7] and f[7] > 0 then pcall(fe.decimals, fe, f[7]) end
-          if f[8] then pcall(fe.suffix, fe, f[8]) end
+          local suf = f[8]
+          if (feld == "lqWarn" or feld == "lqAlarm") and w.lqArt == "rssi" then   -- RSSI-Quelle: Grenze in dB, nicht %
+            suf = " " .. ((w.eh and w.eh.lq or "") ~= "" and w.eh.lq or "dB")
+          end
+          if suf then pcall(fe.suffix, fe, suf) end
           if f[9] then pcall(fe.step, fe, f[9]) end
           pcall(fe.default, fe, f[4])
         end
