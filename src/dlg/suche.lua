@@ -52,6 +52,12 @@ return function(w)
     return true
   end
 
+  -- 0. Empfang (0.6.1): VFR 0xF010 vor RX VFR 0xF011 vor allem anderen (RSSI/LQ nur ohne VFR, über die Namen unten)
+  for _, vid in ipairs({ 0xF010, 0xF011 }) do
+    for _, s in ipairs(S) do
+      if type(s.id) == "number" and math.floor(s.id) == vid then setze("lq", s) end
+    end
+  end
   for _, s in ipairs(S) do                           -- 1. Application ID
     local id = type(s.id) == "number" and math.floor(s.id) or nil
     local f = id and (APPID[id] or ((id >= 0x0100 and id <= 0x011F) and APPID[id - id % 16]) or nil)

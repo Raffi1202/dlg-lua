@@ -37,7 +37,7 @@ M.gruppen = {
     { "hoehe", "q", { "Höhe", "Altitude" } },
     { "vario", "q", { "Vario", "Vario" } },
     { "rx", "q", { "Empfänger-Akku", "Receiver battery" } },
-    { "lq", "q", { "Empfang (RSSI/LQ)", "Link (RSSI/LQ)" } },
+    { "lq", "q", { "Empfang (VFR/LQ)", "Link (VFR/LQ)" } },        -- 0.6.1: Suche nimmt VFR, sonst RSSI/LQ
   } },
   { { "Start und Landung", "Launch and landing" }, {
     { "startArt", "w", { "Start erkennen", "Detect launch" }, 1,
