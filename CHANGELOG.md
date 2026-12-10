@@ -12,9 +12,13 @@ Paket für die Suite und hier. Der oberste Abschnitt erscheint in der FrSky Suit
 - Empfang: ist die Quelle VFR (0xF010, sonst RX VFR 0xF011), steht überall «VFR 97 %» (Kachel, Kopfleiste, Alarme,
   Ansage), sonst «RSSI 80 dB» (auch in der Kopfleiste). Die Überschrift der Kachel bleibt «EMPFANG»/«LINK». Das Kopfleistenfeld
   VFR zeigt ohne VFR den RSSI in dB, das Feld LQ nur einen echten LQ-Sensor.
-- Empfang automatisch auf VFR: Hat die Suche RSSI/LQ eingetragen, merkt sie sich das (Merker «lqAuto», gespeichert in der
-  Datei des Modells, kein neues Speicherformat). Erscheint später ein VFR-Sensor, ersetzt er den RSSI (automatische Suche und
-  «Sensoren suchen»); der alte Tiefstwert wird gelöscht. Eine im Menü von Hand gewählte Quelle bleibt und löscht den Merker.
+- Empfang auf VFR: Hat die Suche RSSI/LQ eingetragen, merkt sie sich das (Merker «lqAuto», gespeichert in der Datei des
+  Modells, kein neues Speicherformat). Beim Einrichten und bei «Suchen» im Menü nimmt das Lua VFR statt eines von der Suche
+  gesetzten RSSI; im Betrieb wechselt die Quelle nie. Die automatische Hintergrundsuche (auch die periodische) füllt nur
+  leere Felder und ersetzt nie eine belegte Quelle. Eine im Menü von Hand gewählte Quelle bleibt und löscht den Merker.
+- Gelöschter Sensor: Ist ein gespeicherter Telemetriesensor in Ethos gelöscht (Quelle meldet «---»), wird sein Feld leer
+  (Strich im Bild, «---» im Menü), und die Suche darf es wieder füllen. Schalter, Geber und Kanäle bleiben unberührt,
+  Telemetrieverlust im Flug leert nie ein Feld.
 - Fällt ein Sensor aus (Höhe, Vario, Empfänger-Akku, Empfang; Ethos meldet ihn nach etwa 5 s als ausgefallen), zeigt das
   Widget einen Strich statt des letzten Werts.
 - Empfang «Min» zeigt bei 0 % Empfang 0 statt 1 %.
@@ -25,7 +29,7 @@ Paket für die Suite und hier. Der oberste Abschnitt erscheint in der FrSky Suit
 - Doku: Installation aus dem Quellcode, Empfangsregel, Menüname «Empfang (VFR/LQ)», Wertebereiche, Empfänger-Akku
   (0xF104), Release-Dateien; test/LIESMICH.md mit allen Tests, Test-Baukasten test/simulator.
 
-*EN: Automatic sensor search no longer runs only on the very first start but while one of the four sensor fields is empty and telemetry is active (10 tries every 5 s, then every 30 s), in small steps below the command limit. Link: with VFR (0xF010, else RX VFR 0xF011) the display is «VFR 97 %» everywhere (tile, header bar, alarms, announcement), otherwise «RSSI 80 dB»; the tile heading stays «LINK». If the search entered RSSI, a VFR sensor that appears later replaces it automatically (marker stored in the model file, no new storage format); a source chosen by hand stays. A sensor that stops sending shows a dash instead of the last value. Link «min» shows 0 at 0 %. Menu «Delete launch no.»: number field and button on separate lines. Menu «Search» shows the result at once. Placeholder «...» instead of an empty screen right after start. Docs: install from source, link rule, value ranges, receiver battery, release files; test/LIESMICH.md with all tests.*
+*EN: Automatic sensor search no longer runs only on the very first start but while one of the four sensor fields is empty and telemetry is active (10 tries every 5 s, then every 30 s), in small steps below the command limit. Link: with VFR (0xF010, else RX VFR 0xF011) the display is «VFR 97 %» everywhere (tile, header bar, alarms, announcement), otherwise «RSSI 80 dB»; the tile heading stays «LINK». If the search entered RSSI, the widget takes VFR instead only when setting up and when «Search» is pressed in the menu (marker stored in the model file, no new storage format); during operation the source never changes, the background search only fills empty fields, and a source chosen by hand stays. A sensor deleted in Ethos empties its field (dash, «---» in the menu), the search can fill it again; losing telemetry in flight never empties a field. A sensor that stops sending shows a dash instead of the last value. Link «min» shows 0 at 0 %. Menu «Delete launch no.»: number field and button on separate lines. Menu «Search» shows the result at once. Placeholder «...» instead of an empty screen right after start. Docs: install from source, link rule, value ranges, receiver battery, release files; test/LIESMICH.md with all tests.*
 
 ## 0.6.0 (30.11.2026)
 

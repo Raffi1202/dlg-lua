@@ -45,7 +45,8 @@ Das Menüfeld **Empfang (VFR/LQ)** (Gruppe Sensoren) bestimmt, was das Widget al
 
 - Die Sensorsuche nimmt zuerst **VFR** (0xF010), dann **RX VFR** (0xF011), sonst **RSSI** (oder einen LQ-Sensor).
 - Die Anzeige ist **VFR in %** («VFR 97 %»), ohne VFR der **RSSI in dB** («RSSI 80 dB»), in der Kachel, der Kopfleiste, den Alarmen und den Ansagen. Die Überschrift der Kachel bleibt «EMPFANG». Warn- und Alarmgrenzen gelten für den angezeigten Wert (bei VFR in %).
-- Hat die Suche RSSI eingetragen und erscheint später ein VFR-Sensor, wechselt das Widget selbst auf VFR (automatische Suche und «Sensoren suchen»). Eine im Menü von Hand gewählte Quelle bleibt immer.
+- Beim Einrichten und bei «Suchen» nimmt das Lua VFR statt eines von der Suche gesetzten RSSI; im Betrieb wechselt die Quelle nie. Eine im Menü von Hand gewählte Quelle bleibt immer, die Hintergrundsuche füllt nur leere Felder.
+- Wird ein Sensor in Ethos gelöscht, leert das Widget sein Feld (Strich im Bild, «---» im Menü); die Suche bzw. «Suchen» füllt es wieder. Telemetrieverlust im Flug leert nie ein Feld.
 
 ## Tests
 

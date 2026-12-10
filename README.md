@@ -45,7 +45,8 @@ The menu field **Link (VFR/LQ)** (group Sensors) shows what the widget displays 
 
 - The sensor search takes **VFR** (0xF010) first, then **RX VFR** (0xF011), otherwise **RSSI** (or an LQ sensor).
 - With VFR the display is **VFR in %** («VFR 97 %»), without VFR the **RSSI in dB** («RSSI 80 dB»), in the Link tile, the header bar, the alarms and the announcements. The tile heading stays «LINK». Warning and alarm limits apply to the displayed value (% for VFR).
-- If the search entered RSSI and a VFR sensor appears later, the widget switches to VFR by itself (automatic search and «Find sensors»). A source you chose by hand in the menu is never replaced.
+- When setting up and when you press «Search» in the menu, the widget takes VFR instead of an RSSI set by the search; during operation the source never changes. A source you chose by hand in the menu is never replaced, and the background search only fills empty fields.
+- If a sensor is deleted in Ethos, the widget empties its field (dash on the screen, «---» in the menu); the search (or «Search») fills it again. Losing telemetry in flight never empties a field.
 
 ## Tests
 

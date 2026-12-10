@@ -2,6 +2,8 @@
 
 **Dashes instead of values?** No telemetry, no sensor chosen (menu › «Find sensors (empty only)»), or the sensor stopped sending.
 
+**Sensors deleted or searched again?** If a sensor is deleted in Ethos, DLG empties its field (dash on the screen, «---» in the menu). Press «Search» (or wait for the automatic search): it fills empty fields again. Losing telemetry in flight never empties a field.
+
 **No launch height?** «Launch from climb» too high, or the switch / flight mode for «Launch ends at» is wrong.
 
 **The flight mode is announced with a number.** Its name contains none of Launch/Start, Zoom, Speed, Therm, Cruise/Strecke, Land, Normal. Choose a fixed word for that mode in the menu (Flight modes › Voice mode n).

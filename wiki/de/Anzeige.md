@@ -15,7 +15,7 @@ Drei Seiten: **FLUG**, **F3K**, **STARTS**. Wechseln mit den Knöpfen unten oder
 ## Empfang
 Die Suche nimmt zuerst **VFR** (0xF010), dann **RX VFR** (0xF011), sonst **RSSI** (oder einen LQ-Sensor). Die Kachel Empfang zeigt mit VFR **«VFR 97 %»**, ohne VFR **«RSSI 80 dB»**; die Überschrift bleibt «EMPFANG». Derselbe Wert mit derselben Einheit steht in der Kopfleiste, in den Alarmen und in den Ansagen. Warn- und Alarmgrenzen gelten für den angezeigten Wert (bei VFR in %).
 
-Hat die Suche RSSI eingetragen und erscheint später ein VFR-Sensor, wechselt DLG selbst auf VFR (automatische Suche und «Sensoren suchen»); der alte Tiefstwert wird gelöscht, weil er in dB war. Eine im Menü von Hand gewählte Quelle bleibt.
+Beim Einrichten und bei «Suchen» nimmt das Lua VFR statt eines von der Suche gesetzten RSSI (der alte Tiefstwert wird gelöscht, weil er in dB war); im Betrieb wechselt die Quelle nie, die Hintergrundsuche füllt nur leere Felder. Eine im Menü von Hand gewählte Quelle bleibt.
 
 ## Werte, die DLG verwirft
 Ein Wert ausserhalb seines glaubhaften Bereichs gilt als «kein Wert» (Strich) und wird nie zum Tiefst- oder Höchstwert: Höhe –500 … 5000 m, Vario ±60 m/s, Empfänger-Akku 0 … 30 V, Empfang 0 … 120. Der Empfänger-Akku (Sensor «RxBatt», 0xF104) wird von Ethos in Volt umgerechnet (Rohwert 0 … 255 × 0,0517 V, z. B. 100 = 5,17 V); DLG übernimmt den Wert von Ethos ohne eigenen Faktor.
