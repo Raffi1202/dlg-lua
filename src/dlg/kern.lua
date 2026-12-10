@@ -921,13 +921,37 @@ local function studioWecke(w, now)
   end
 end
 
+-- Gelöschter Telemetriesensor (Ethos 26.2.0 gemessen): die gemerkte Quelle meldet name() == "---" und appId() == nil,
+-- auch wenn ein gleichnamiger Sensor neu angelegt wird. Fehlt nur das Signal, bleibt der Name erhalten. Dann wird das
+-- Feld leer (die Suche darf es wieder füllen). Je Aufruf höchstens ein Feld, höchstens alle 0,5 s. Schalter, Geber
+-- und Kanäle bleiben unberührt, Telemetrieverlust leert nie ein Feld.
+local SENSORFELDER = { "hoehe", "vario", "rx", "lq" }
+local function pruefeGeloescht(w, now)
+  if now - (w.tGeloescht or -10) < 0.5 then return end
+  w.tGeloescht = now
+  w.iGeloescht = (w.iGeloescht or 0) % #SENSORFELDER + 1
+  local f = SENSORFELDER[w.iGeloescht]
+  local q = w.cfg[f]
+  if q == nil or type(q.name) ~= "function" then return end
+  local ok, n = pcall(q.name, q)
+  if not (ok and n == "---") then return end
+  local okI, id = pcall(q.appId, q)
+  if okI and id ~= nil then return end
+  w.cfg[f] = nil
+  if f == "lq" and w.dauer then w.dauer.lqAuto, w.dauer.lqMin = nil, nil end
+  w.dateiOffen, w.dateiJetzt = true, true
+  w.nAuto, w.tAuto = 0, nil                        -- die Suche darf das leere Feld gleich wieder füllen
+  if model and model.dirty then pcall(model.dirty) end
+end
+K.pruefeGeloescht = pruefeGeloescht   -- für test/geloescht-test.lua
+
 -- Ist die automatische Sensorsuche fällig? nil = nein, sonst die Sekunden, um die sie überfällig ist (mit Telemetrie
--- prüft wecke das selbst). Gesucht wird, solange ein Pflichtfeld leer ist oder der Empfang ein automatisch gesetzter
--- RSSI ist (Merker lqAuto): die ersten 10 Versuche alle 5 s, danach alle 30 s.
+-- prüft wecke das selbst). Gesucht wird, solange ein Pflichtfeld leer ist (die Suche füllt nur leere Felder und
+-- ersetzt nie eine belegte Quelle): die ersten 10 Versuche alle 5 s, danach alle 30 s.
 local function autoFaellig(w, now)
   local c = w.cfg
   if TEST and (TEST.v or TEST.ohne or TEST.tele ~= nil or TEST.folge) then return nil end
-  if c.hoehe and c.vario and c.rx and c.lq and not (w.dauer and w.dauer.lqAuto == 1) then return nil end
+  if c.hoehe and c.vario and c.rx and c.lq then return nil end
   local u = now - (w.tAuto or -100) - ((w.nAuto or 0) < 10 and 5 or 30)
   if u >= 0 then return u end
   return nil
@@ -974,6 +998,8 @@ function K.wecke(w)
     if now - w.tE >= 2 then
       w.tE = now
       liesEinheiten(w)
+    else
+      pruefeGeloescht(w, now)                      -- nie im selben Aufruf wie liesEinheiten (Befehlsgrenze)
     end
     warnungen(w, now)
     ansagen(w, now)
@@ -1289,7 +1315,7 @@ function K.menue(w)
     if w.studio then w.funkeOffen = true end     -- mit Studio-Datei gehen Änderungen nach .funke.lua
     if model and model.dirty then pcall(model.dirty) end
   end, function()
-    local n = lade("suche.lua")(w)
+    local n = lade("suche.lua")(w, true)           -- «Suchen» im Menü: VFR ersetzt einen von der Suche gesetzten RSSI
     grenzen(w)
     hinweis(w, string.format(w.T.neuSuche, tostring(n)), os.clock())
     if model and model.dirty then pcall(model.dirty) end

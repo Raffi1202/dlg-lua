@@ -8,7 +8,9 @@
 --   n = suche.schritt(w, J)    ein Schritt je Aufruf; n (Zahl neu zugewiesener Felder) erst nach dem letzten Schritt
 --   suche(w)                   alle Schritte nacheinander (Menüknopf, Tests)
 -- Empfang (0.6.1): VFR 0xF010 vor RX VFR 0xF011 vor RSSI/LQ. Hat die Suche RSSI/LQ eingetragen, merkt sie das
--- (w.dauer.lqAuto = 1, gespeichert), und ein später erscheinender VFR-Sensor ersetzt ihn. Handwahl im Menü löscht den Merker.
+-- (w.dauer.lqAuto = 1, gespeichert). Ein später erscheinender VFR-Sensor ersetzt ihn NUR beim Einrichten und bei «Suchen»
+-- im Menü (suche(w, true)); die Hintergrundsuche füllt nur leere Felder, im Betrieb wechselt die Quelle nie.
+-- Handwahl im Menü löscht den Merker und bleibt immer.
 local M = {}
 
 -- 1. Application ID -> Feld (am sichersten; system.getSource beachtet die Physical ID nicht, darum hier selbst suchen)
@@ -32,7 +34,7 @@ local function hat(name, teile)
 end
 local function istVfr(id) return type(id) == "number" and (math.floor(id) == 0xF010 or math.floor(id) == 0xF011) end
 
-function M.neu(w)
+function M.neu(w, ersetze)
   if not (system.getSources and CATEGORY_TELEMETRY_SENSOR) then return nil end
   local ok, liste = pcall(system.getSources, CATEGORY_TELEMETRY_SENSOR)
   if not ok or type(liste) ~= "table" then return nil end
@@ -43,7 +45,9 @@ function M.neu(w)
     { feld = "rx", teile = { "rxbt", "rx batt", "rxbatt", "rx bat", "empf.-batt", "empf. batt", "empf batt", "empfbatt", "empf.batt" }, ohne = { "cell", "zelle" } },
     { feld = "lq", teile = { "rssi", "lq", "link" }, ohne = {} },
   }
-  return { l = liste, i = 1, S = {}, n = 0, schritt = 0, REGELN = REGELN, lqNeu = false }
+  return { l = liste, i = 1, S = {}, n = 0, schritt = 0, REGELN = REGELN, lqNeu = false,
+    -- RSSI durch VFR ersetzen nur beim Einrichten (alle vier Felder leer) und bei «Suchen» im Menü (ersetze = true)
+    ersetze = (ersetze == true) or (w.cfg.hoehe == nil and w.cfg.vario == nil and w.cfg.rx == nil and w.cfg.lq == nil) }
 end
 
 -- Ein Schritt. Gibt nil zurück, solange noch etwas zu tun ist, danach die Zahl der neu zugewiesenen Felder.
@@ -84,7 +88,7 @@ function M.schritt(w, J)
     -- Hat die Suche früher RSSI/LQ eingetragen (Merker) und gibt es jetzt VFR, ersetzt VFR den RSSI. Von Hand gewählte
     -- Quellen tragen den Merker nicht und bleiben.
     local d = w.dauer
-    if c.lq ~= nil and d and d.lqAuto == 1 and not J.lqNeu and not istVfr(rufe(c.lq, "appId")) then
+    if J.ersetze and c.lq ~= nil and d and d.lqAuto == 1 and not J.lqNeu and not istVfr(rufe(c.lq, "appId")) then
       for _, vid in ipairs({ 0xF010, 0xF011 }) do
         local gefunden = nil
         for _, s in ipairs(S) do
@@ -142,8 +146,8 @@ function M.schritt(w, J)
   return nil
 end
 
-setmetatable(M, { __call = function(_, w)
-  local J = M.neu(w)
+setmetatable(M, { __call = function(_, w, ersetze)
+  local J = M.neu(w, ersetze)
   if not J then return 0 end
   local n
   repeat n = M.schritt(w, J) until n ~= nil

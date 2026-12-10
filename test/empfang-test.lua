@@ -127,11 +127,16 @@ w5.dauer.lqMin = 55
 liste = { Q(0x0100, "Alt", 3, "m"), Q(0x0110, "Vario", 1, "m/s"), Q(0xF104, "RxBatt", 8, "V"), rssi, vfr }
 uhr0 = uhr0 + 40
 lauf(w5, 40)
-pruef("5. später erscheint VFR: ersetzt RSSI, Merker weg, Min zurück", w5.cfg.lq == vfr and w5.dauer.lqAuto == nil and w5.dauer.lqMin ~= 55)
+pruef("5. Hintergrundsuche: bei RSSI mit Merker und neu erscheinendem VFR bleibt das Feld RSSI (Quelle wechselt im Betrieb nie)", w5.cfg.lq == rssi and w5.dauer.lqAuto == 1 and w5.dauer.lqMin == 55)
+-- «Suchen» im Menü (suche(w, true)): VFR ersetzt den von der Suche gesetzten RSSI, Merker weg, Min zurück
+local Msuche = assert(loadfile("suche.lua"))()
+Msuche(w5, true)
+pruef("5. «Suchen»: Feld wird VFR, Merker weg, Min zurück", w5.cfg.lq == vfr and w5.dauer.lqAuto == nil and w5.dauer.lqMin ~= 55)
 local w6 = K.neu()
 w6.cfg.hoehe, w6.cfg.vario, w6.cfg.rx, w6.cfg.lq = liste[1], liste[2], liste[3], rssi    -- von Hand gewählt: kein Merker
 lauf(w6, 40)
-pruef("5. Handwahl RSSI bleibt trotz VFR", w6.cfg.lq == rssi)
+Msuche(w6, true)
+pruef("5. Handwahl RSSI bleibt trotz VFR (auch bei «Suchen»)", w6.cfg.lq == rssi)
 -- 5b. Menü: Handwahl löscht den Merker
 local setter, zeilen = {}, {}
 local formAlt = form
