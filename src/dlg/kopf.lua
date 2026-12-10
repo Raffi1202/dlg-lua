@@ -12,6 +12,8 @@
 --   w.phaseAnz (Text)                                                Pille Flugphase / Modus
 --   w.v.motor ("aus"/"ein"/"laeuft")                                 Pille Motor
 --   w.v.vfr, w.v.rssi, w.v.lq (%), w.v.rx (V), w.v.sender (V)        Felder
+--   (0.6.1, optional) w.v.rssiEh (Einheit des RSSI, z. B. «dB»), w.v.lqArt ("vfr"/"lq"/"rssi"): ohne VFR zeigt das
+--   Feld VFR den RSSI mit Einheit; das Feld LQ zeigt nur bei lqArt nil oder "lq" einen Wert. Fehlen beide, gilt wie bisher.
 --   w.kopfZeit (s), w.kopfNr (Zahl), w.modell                        Felder Flugzeit, Flugnummer, Modellname
 --   w.seite, w.seiten                                                Seitenzähler
 local M = {}
@@ -33,11 +35,17 @@ local ZUSTAND_FARBE = { ok = "gruen", warnung = "orange", alarm = "rot" }
 local KURZ = { [1] = "VFR", [2] = "RSSI", [3] = "LQ", [4] = "RX", [7] = "", [10] = "#" }
 
 -- Feldtext ohne Zeichen: Beschriftung (klein, Nebentext) und Wert; nil-Wert = Strich
+-- Ohne VFR zeigt das VFR-Feld den RSSI in dB (0.6.1, nur wenn das Lua v.rssiEh meldet); LQ nur, wenn die Quelle LQ ist.
+local function feldCode(v, code)
+  if code == 1 and v.vfr == nil and v.rssi ~= nil and v.rssiEh then return 2 end
+  return code
+end
 local function feldText(w, code, punkt)
   local v = w.v
+  code = feldCode(v, code)
   if code == 1 then return v.vfr and string.format("%.0f %%", v.vfr)
-  elseif code == 2 then return v.rssi and string.format("%.0f %%", v.rssi)
-  elseif code == 3 then return v.lq and string.format("%.0f %%", v.lq)
+  elseif code == 2 then return v.rssi and string.format("%.0f %s", v.rssi, v.rssiEh or "%")
+  elseif code == 3 then return (v.lqArt == nil or v.lqArt == "lq") and v.lq and string.format("%.0f %%", v.lq) or nil
   elseif code == 4 then return v.rx and (string.format("%.1f", v.rx):gsub("%.", punkt and "." or ",") .. " V")
   elseif code == 7 then
     local t = w.kopfZeit or 0
@@ -141,7 +149,7 @@ function M.zeichne(w, L, Z)
         if t then bw = Z.text(L, x, mitte, t, 16, C.text, RIGHT, x - grenze)
         else bw = Z.strich(L, x, mitte, 16, C.grau, RIGHT) end
         x = x - bw
-        local k = KURZ[code]
+        local k = KURZ[feldCode(v, code)]
         if k and k ~= "" then x = x - 4 * s - Z.text(L, x - 4 * s, mitte, k, 12, C.dim, RIGHT) end
         x = x - 16 * s
       end

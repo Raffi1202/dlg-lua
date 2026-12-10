@@ -88,6 +88,7 @@ local TEXT = {
   mReset = { "Alle Starts löschen", "Delete all launches" },
   mResetKnopf = { "Löschen", "Delete" },
   mLoesch = { "Start löschen Nr.", "Delete launch no." },
+  mLoeschKnopf = { "Gewählten Start löschen", "Delete selected launch" },
   mAz = { "F3K Arbeitszeit", "F3K working time" },
   mAzKnopf = { "Start / Stopp", "Start / stop" },
   -- Studio-Datei (Lua-Studio)

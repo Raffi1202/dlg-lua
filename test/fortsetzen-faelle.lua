@@ -129,7 +129,7 @@ local function q(id, nm, v) return { appId = function() return id end, name = fu
 local quellen = { q(0xF104, "Empf.-Batt.", 7.9) }
 system.getSources = function() return quellen end
 local w9 = K.neu()
-w9.autoOffen, w9.gelesen = true, false
+w9.gelesen = false
 for i = 1, 30 do
   uhr = uhr + 1
   w9.v.tele = true
@@ -138,5 +138,5 @@ for i = 1, 30 do
 end
 local c9 = w9.cfg
 pruef("9. Auto-Suche: RX zuerst, Höhe/Vario/LQ später zugewiesen (Versuche " .. tostring(w9.nAuto) .. ")",
-  c9.rx ~= nil and c9.hoehe ~= nil and c9.vario ~= nil and c9.lq ~= nil and w9.autoOffen == false)
+  c9.rx ~= nil and c9.hoehe ~= nil and c9.vario ~= nil and c9.lq ~= nil and w9.dauer.lqAuto == 1)
 print(fehler == 0 and "ERGEBNIS: kein Fehler" or ("ERGEBNIS: " .. fehler .. " Fehler"))

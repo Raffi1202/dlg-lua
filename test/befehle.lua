@@ -56,7 +56,6 @@ form = stub
 EVT_TOUCH, TOUCH_START, TOUCH_MOVE, TOUCH_END = 1, 1, 2, 3
 local K = assert(loadfile("kern.lua"), "kern.lua fehlt: test/last-test.lua aus dem Projektordner starten")()
 local w = K.neu()
-w.autoOffen = false
 w.cfg.design = DESIGN
 w.cfg.lqWarn, w.cfg.lqAlarm, w.cfg.rxWarn, w.cfg.rxAlarm, w.cfg.aufgabe = 50, 35, 72, 65, 10
 local Q = function(v) return { value = function() return v end, stringValue = function() return "" end } end

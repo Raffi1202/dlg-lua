@@ -8,12 +8,19 @@ return function(w, F, fertig, suche, zurueck, extra)
   local sp, T = w.sp or 1, w.T or {}       -- Sprache beim Öffnen; ein Wechsel gilt im Menü ab dem nächsten Öffnen
   local function tx(t) return F.text(t, sp) end
 
+  local bauen
+  bauen = function(offenSensoren)
   local kopf = form.addLine(T.mSuchen or "Sensoren suchen")
   if form.addButton then
     form.addButton(kopf, nil, { text = T.mKnopf or "Suchen", press = function()
       local ok, n = pcall(suche)
       if ok then
         print(name .. ": Suche: " .. tostring(n) .. " neu zugewiesen")
+        -- Die Sensorfelder zeigen sonst bis zum Wiederöffnen den alten Stand: Menü neu aufbauen, Gruppe Sensoren offen
+        if n > 0 and form.clear and bauen then
+          local okB, e = pcall(function() form.clear() bauen(true) end)
+          if not okB then print(name .. ": Menü nicht neu aufgebaut: " .. tostring(e)) end
+        end
       else
         print(name .. ": Fehler bei der Suche: " .. tostring(n))
         w.fehler = "Suche: " .. tostring(n)
@@ -39,9 +46,9 @@ return function(w, F, fertig, suche, zurueck, extra)
 
   if form.addButton and extra then
     local nr = 1                                    -- einzelnen Start löschen (Nummer wählen, dann Rückfrage)
-    local zl = form.addLine(T.mLoesch or "Nr.")
-    form.addNumberField(zl, nil, 1, 50, function() return nr end, function(x) nr = x end)
-    form.addButton(zl, nil, { text = T.mResetKnopf or "Delete", press = function()
+    local zl = form.addLine(T.mLoesch or "Nr.")     -- Zahlenfeld und Knopf je auf einer eigenen Zeile: in einer
+    form.addNumberField(zl, nil, 1, 50, function() return nr end, function(x) nr = x end)   -- Zeile deckten sie sich
+    form.addButton(form.addLine(T.mLoeschKnopf or "Delete selected launch"), nil, { text = T.mResetKnopf or "Delete", press = function()
       if not form.openDialog or nr > extra.anzahl() then return end
       pcall(form.openDialog, {
         title = string.format(T.loeschTitel or "%s", tostring(nr)), message = T.loeschZeile,
@@ -101,7 +108,7 @@ return function(w, F, fertig, suche, zurueck, extra)
   local WAHL = {}
   for _, g in ipairs(F.gruppen) do
     local panel = form.addExpansionPanel(tx(g[1]))
-    pcall(panel.open, panel, false)
+    pcall(panel.open, panel, offenSensoren == true and g == F.gruppen[1])
     for _, f in ipairs(g[2]) do
       local feld, art = f[1], f[2]
       local line = form.addLine(tx(f[3]), panel)
@@ -109,6 +116,9 @@ return function(w, F, fertig, suche, zurueck, extra)
       local function set(v)
         if art == "q" and not F.istQuelle(v) then v = nil end
         c[feld] = v
+        if feld == "lq" and w.dauer then          -- Handwahl: Merker «automatisch» und Tiefstwert (alte Einheit) weg
+          w.dauer.lqAuto, w.dauer.lqMin = nil, nil
+        end
         fertig()
       end
       if art == "q" then
@@ -136,4 +146,6 @@ return function(w, F, fertig, suche, zurueck, extra)
       end
     end
   end
+  end                                              -- bauen
+  bauen(false)
 end

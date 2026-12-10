@@ -61,8 +61,10 @@ function S.zeichne(w, L, Z)
   local rxe = " " .. ((w.eh.rx or "") ~= "" and w.eh.rx or "V")
   feld(1, 1, T.rx, v.rx and (Z.zahl(v.rx, w.dz.rx or 1) .. " " .. rxe), st(v.rxAlarm, v.rxWarn), T.tiefst,
     d.rxMin and (Z.zahl(d.rxMin, w.dz.rx or 1) .. rxe))
+  -- Empfang: Wert mit Art und Einheit, «VFR 97 %» oder «RSSI 80 dB» (die Überschrift bleibt «EMPFANG»/«LINK»)
   local lqe = " " .. ((w.eh.lq or "") ~= "" and w.eh.lq or "%")
-  feld(2, 1, T.empfang, v.lq and (Z.zahl(v.lq, 0) .. " " .. lqe), st(v.lqAlarm, v.lqWarn), T.tiefst,
+  local art = w.lqArt and (w.lqArt == "vfr" and "VFR" or (w.lqArt == "lq" and "LQ" or "RSSI")) or nil
+  feld(2, 1, T.empfang, v.lq and ((art and (art .. " ") or "") .. Z.zahl(v.lq, 0) .. lqe), st(v.lqAlarm, v.lqWarn), T.tiefst,
     d.lqMin and (Z.zahl(d.lqMin, 0) .. lqe))
 end
 

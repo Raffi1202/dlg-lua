@@ -163,6 +163,18 @@ local function zahl(q, opt)
   return gut(v)
 end
 
+-- Messwert eines Sensors. Meldet Ethos den Sensor als ausgefallen (q:state() == false, gemessen 26.2.0: nach etwa
+-- 5 s ohne Rahmen), gibt es keinen Wert (Strich), sonst bliebe der letzte Wert stehen.
+local function messwert(q)
+  if q == nil then return nil end
+  if type(q.state) == "function" then
+    local ok, st = pcall(q.state, q)
+    if ok and st == false then return nil end
+  end
+  return zahl(q)
+end
+K.messwert = messwert      -- für test/ausfall-test.lua
+
 -- Schalter oder Kanal aktiv (über der Mitte)? nil = keine Quelle oder kein Wert.
 local function aktiv(q)
   local v = zahl(q)
@@ -268,7 +280,7 @@ function K.neu()
     meld = {}, aktiv = {}, nAktiv = 0, stufe = 0, zustand = "keine", meldText = "",
     seite = 1, ziele = {}, nZiele = 0,
     dauer = {},            -- dauerhafte Werte (Datei daten/<Modell>.txt): nur der User setzt sie zurück
-    gelesen = false, autoOffen = true, version = K.VERSION, name = K.NAME,
+    gelesen = false, version = K.VERSION, name = K.NAME,
     liste = {}, anQ = {}, f3k = { fl = {} }, oben = 0, K = K,
   }
   WIDGETS[w] = true
@@ -322,10 +334,10 @@ end
 local function lesen(w, now)
   local c, v, d = w.cfg, w.v, w.dauer
   v.tele = telemetrie(w)
-  v.h = v.tele and zahl(c.hoehe) or nil
-  v.vs = v.tele and zahl(c.vario) or nil
-  v.rx = v.tele and zahl(c.rx) or nil
-  v.lq = v.tele and zahl(c.lq) or nil
+  v.h = v.tele and messwert(c.hoehe) or nil
+  v.vs = v.tele and messwert(c.vario) or nil
+  v.rx = v.tele and messwert(c.rx) or nil
+  v.lq = v.tele and messwert(c.lq) or nil
   v.swStart, v.swLand, v.swWurf, v.swAz = aktiv(c.swStart), aktiv(c.swLand), aktiv(c.swWurf), aktiv(c.swAz)
   local q = w.qPhase
   v.phase, v.phaseName = nil, nil
@@ -355,8 +367,11 @@ local function lesen(w, now)
   if v.tele then w.teleWar = true end
   -- Kopfleiste (Datenvertrag in kopf.lua): DLG hat einen Empfangssensor (RSSI oder LQ), er gilt für beide Felder;
   -- VFR ohne eigenen Speicherplatz, Quelle sucht vfr.lua im wakeup
-  v.rssi = v.lq
+  v.lqArt = w.lqArt
+  v.rssi = (w.lqArt == "rssi") and v.lq or nil     -- nur ein echter RSSI-Wert, in dB (kopf.lua: v.rssiEh)
+  v.rssiEh = (w.eh.lq or "") ~= "" and w.eh.lq or "dB"
   v.vfr = v.tele and w.qVfr and zahl(w.qVfr) or nil
+  if v.vfr == nil and w.lqArt == "vfr" then v.vfr = v.lq end   -- Quelle «Empfang» ist selbst VFR
   v.sender = w.qSender and zahl(w.qSender) or nil
   local letzter = w.liste[#w.liste]                -- Flugzeit wie die Kachel FLUGZEIT: laufender, sonst letzter Flug
   w.kopfZeit = (w.flug and w.flug.t) or (letzter and letzter.t) or 0
@@ -366,10 +381,22 @@ local function lesen(w, now)
   w.phaseAnz = v.phaseName or (nr and string.format(w.T.phaseNr, tostring(nr))) or nil
   if v.tele then
     local neu = tiefer(d, "rxMin", (v.rx and v.rx > 0.5) and v.rx or nil)
-    neu = tiefer(d, "lqMin", (v.lq and v.lq > 0) and v.lq or nil) or neu
+    neu = tiefer(d, "lqMin", v.lq) or neu           -- auch 0 % ist ein gültiger Wert (0.6.1)
     if neu then w.dauerNeu = true end
   end
 end
+
+-- Art des Empfangswerts (Quelle «Empfang»): "vfr" (0xF010 oder 0xF011, in %), "lq" (Name enthält LQ) oder "rssi" (in dB).
+-- Anzeige überall «VFR 97 %» bzw. «RSSI 80 dB» (0.6.1).
+local function empfangsArt(q)
+  if q == nil then return nil end
+  local ok, id = pcall(q.appId, q)
+  if ok and (id == 0xF010 or id == 0xF011) then return "vfr" end
+  local okn, n = pcall(q.name, q)
+  if okn and type(n) == "string" and string.lower(n):find("lq", 1, true) then return "lq" end
+  return "rssi"
+end
+K.empfangsArt = empfangsArt
 
 -- Einheiten und Kommastellen der Sensoren (alle 2 s).
 local function liesEinheiten(w)
@@ -377,6 +404,13 @@ local function liesEinheiten(w)
   eh.h, eh.vs, eh.rx, eh.lq = einheit(c.hoehe), einheit(c.vario), einheit(c.rx), einheit(c.lq)
   dz.h, dz.vs, dz.rx, dz.lq = 0, stellen(c.vario, 1), stellen(c.rx, 1), 0
   w.un.h, w.un.rx, w.un.lq = einheitNr(c.hoehe, UNIT_METER), einheitNr(c.rx, UNIT_VOLT), einheitNr(c.lq, UNIT_PERCENT)
+  local art = empfangsArt(c.lq)
+  w.lqArt = art
+  if art == "vfr" then                             -- VFR immer in %, RSSI ohne eigene Einheit des Sensors in dB
+    eh.lq, w.un.lq = "%", UNIT_PERCENT
+  elseif art == "rssi" and eh.lq == "" then
+    eh.lq, w.un.lq = "dB", UNIT_DB or w.un.lq
+  end
   local ok, n = pcall(model.name)                -- oben rechts steht der Modellname, nicht der Name des Skripts
   w.modell = (ok and type(n) == "string" and n ~= "") and n or nil
 end
@@ -742,7 +776,7 @@ K.loesche = loesche
 
 -- «JA, ALLE LÖSCHEN»: einzige Stelle, an der Startliste und Tiefstwerte gelöscht werden.
 local function zurueck(w, now)
-  w.liste, w.dauer, w.listeRoh = {}, {}, nil
+  w.liste, w.dauer, w.listeRoh = {}, { lqAuto = w.dauer.lqAuto }, nil   -- der Merker «Empfang automatisch» bleibt
   hinweis(w, w.T.zurueckgesetzt, now)
   w.dateiOffen, w.dateiJetzt = true, true
 end
@@ -887,15 +921,30 @@ local function studioWecke(w, now)
   end
 end
 
+-- Ist die automatische Sensorsuche fällig? nil = nein, sonst die Sekunden, um die sie überfällig ist (mit Telemetrie
+-- prüft wecke das selbst). Gesucht wird, solange ein Pflichtfeld leer ist oder der Empfang ein automatisch gesetzter
+-- RSSI ist (Merker lqAuto): die ersten 10 Versuche alle 5 s, danach alle 30 s.
+local function autoFaellig(w, now)
+  local c = w.cfg
+  if TEST and (TEST.v or TEST.ohne or TEST.tele ~= nil or TEST.folge) then return nil end
+  if c.hoehe and c.vario and c.rx and c.lq and not (w.dauer and w.dauer.lqAuto == 1) then return nil end
+  local u = now - (w.tAuto or -100) - ((w.nAuto or 0) < 10 and 5 or 30)
+  if u >= 0 then return u end
+  return nil
+end
+K.autoFaellig = autoFaellig      -- für test/ausfall-test.lua
+
 function K.wecke(w)
   local now = os.clock()
   if w.tL == nil then w.tL, w.tE, w.tB = now - 1, now - 3, now - 1 end
   -- Studio-Datei: eigene Aufrufe ohne Lesen und Rechnen (Befehlsgrenze am Sender je Aufruf); kommt länger als 1 s
   -- kein solcher Aufruf, läuft der Schritt trotzdem. Nie Studio-Schritt und Lesen im selben Aufruf.
   local lesenJetzt = now - w.tL >= DT_LESEN
+  local studioLief = false
   if (not w.studioFertig or w.studio or w.infoOffen)
     and (not lesenJetzt or (w.gelesenZuletzt and now - (w.tStudio or -100) >= 1)) then
     w.tStudio = now
+    studioLief = true
     if w.T == nil then sprache(w) end
     local ok, e = pcall(studioWecke, w, now)
     if not ok then
@@ -978,23 +1027,44 @@ function K.wecke(w)
         w.fehler = "Datei schreiben"
       end
     end
-    -- Erster Start ohne gespeicherte Einstellungen: Sensoren automatisch suchen, sobald Telemetrie da ist
-    if w.autoOffen and w.v.tele and not (TEST and (TEST.v or TEST.ohne or TEST.tele ~= nil or TEST.folge)) and now - (w.tAuto or -100) >= 5 then
-      w.tAuto = now
-      w.nAuto = (w.nAuto or 0) + 1
-      local ok, n = pcall(function() return lade("suche.lua")(w) end)
-      if ok and type(n) == "number" and n > 0 then
-        grenzen(w)
-        hinweis(w, string.format(w.T.autoSuche, tostring(n)), now)
-        if model and model.dirty then pcall(model.dirty) end
-      end
+  end
+  -- Automatische Sensorsuche (0.6.1): solange ein Pflichtfeld leer ist (Höhe, Vario, Empfänger-Akku, Empfang) oder der
+  -- Empfang ein automatisch gesetzter RSSI ist (VFR könnte noch kommen) und Telemetrie da ist. Gedrosselt: die ersten
+  -- 10 Versuche alle 5 s, danach alle 30 s. Ein Versuch besteht aus Schritten (suche.lua), je einer pro Aufruf und nie
+  -- im selben Aufruf wie das Lesen oder ein Studio-Schritt (Befehlsgrenze); kommt so lange keiner frei, läuft er nach 1 s trotzdem.
+  local frei = not lesenJetzt and not studioLief
+  if w.sucheJob then
+    if frei or now - (w.tSuchSchritt or -10) >= 1 then
+      w.tSuchSchritt = now
+      local ok, n = pcall(w.sucheM.schritt, w, w.sucheJob)
       if not ok then
         print(tostring(w.name) .. ": Fehler in der automatischen Suche: " .. tostring(n))
         w.fehler = "Suche: " .. tostring(n)
-        w.autoOffen = false
+        w.autoFehler, w.sucheJob, w.sucheM = true, nil, nil
+      elseif n ~= nil then
+        w.sucheJob, w.sucheM = nil, nil
+        if n > 0 then
+          grenzen(w)
+          hinweis(w, string.format(w.T.autoSuche, tostring(n)), now)
+          if model and model.dirty then pcall(model.dirty) end
+        end
       end
-      local c = w.cfg                                -- weiter suchen, bis alle Felder belegt sind (höchstens 10 Versuche)
-      if w.nAuto >= 10 or (c.hoehe and c.vario and c.rx and c.lq) then w.autoOffen = false end
+    end
+  elseif w.v.tele and not w.autoFehler then
+    local ueber = autoFaellig(w, now)
+    if ueber and (frei or ueber >= 1) then
+      w.tAuto = now
+      w.nAuto = (w.nAuto or 0) + 1
+      local ok, M = pcall(lade, "suche.lua")
+      local okJ, J = false, nil
+      if ok then okJ, J = pcall(M.neu, w) end
+      if not (ok and okJ) then
+        print(tostring(w.name) .. ": Fehler in der automatischen Suche: " .. tostring(ok and J or M))
+        w.fehler = "Suche: " .. tostring(ok and J or M)
+        w.autoFehler = true
+      elseif J then
+        w.sucheJob, w.sucheM = J, M
+      end
     end
   end
 
@@ -1083,6 +1153,9 @@ function K.zeichne(w)
     ANSICHT.zeichne(w, L, Z, A, STUDIO)
   elseif S then
     S.zeichne(w, L, Z)
+  else                                             -- Seite noch nicht geladen (erste Sekunden): Platzhalter statt leerem Bild
+    w.seiten = w.seiten or SEITEN
+    Z.text(L, W / 2, H / 2, "...", 44, Z.C.dim, CENTERED)
   end
   KOPF.zeichne(w, L, Z)
   KOPF.meldung(w, L, Z)
@@ -1273,7 +1346,8 @@ function K.lies(w)
       end
     end
   end
-  w.autoOffen = not w.gelesen
+  w.sucheJob, w.sucheM, w.tAuto = nil, nil, nil
+  w.nAuto, w.autoFehler = 0, nil                    -- automatische Suche neu beginnen (laufend, solange Felder leer sind)
   w.testCfg = nil                                  -- Testwerte nach dem Lesen einmal neu setzen
   K.studioNeu(w)                                   -- die Studio-Datei gilt über den gelesenen Einstellungen: neu anwenden
   grenzen(w)
