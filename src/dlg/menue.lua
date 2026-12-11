@@ -15,13 +15,9 @@ return function(w, F, fertig, suche, zurueck, extra)
     form.addButton(kopf, nil, { text = T.mKnopf or "Suchen", press = function()
       local ok, n = pcall(suche)
       if ok then
-        -- n == nil: die Suche läuft im wakeup weiter (Hinweis am Ende), die Felder zeigen das Ergebnis beim nächsten Öffnen
+        -- Die Suche läuft im wakeup in Schritten weiter (Befehlsgrenze); am Ende kommt der Hinweis auf dem Widget,
+        -- die Sensorfelder zeigen das Ergebnis beim nächsten Öffnen des Menüs
         print(name .. ": Suche: " .. (n == nil and "läuft" or (tostring(n) .. " neu zugewiesen")))
-        -- Die Sensorfelder zeigen sonst bis zum Wiederöffnen den alten Stand: Menü neu aufbauen, Gruppe Sensoren offen
-        if type(n) == "number" and n > 0 and form.clear and bauen then
-          local okB, e = pcall(function() form.clear() bauen(true) end)
-          if not okB then print(name .. ": Menü nicht neu aufgebaut: " .. tostring(e)) end
-        end
       else
         print(name .. ": Fehler bei der Suche: " .. tostring(n))
         w.fehler = "Suche: " .. tostring(n)

@@ -1084,6 +1084,7 @@ function K.wecke(w)
         if n > 0 or menue then
           grenzen(w)
           hinweis(w, string.format(menue and w.T.neuSuche or w.T.autoSuche, tostring(n)), now)
+          if menue then w.hinweisBis = now + 10 end   -- Menü «Suchen»: länger stehen lassen (Menü ist evtl. noch offen)
           if model and model.dirty then pcall(model.dirty) end
         end
       end
