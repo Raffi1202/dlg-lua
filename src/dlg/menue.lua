@@ -9,7 +9,7 @@ return function(w, F, fertig, suche, zurueck, extra)
   local function tx(t) return F.text(t, sp) end
 
   local bauen
-  bauen = function(offenSensoren)
+  bauen = function()
   local kopf = form.addLine(T.mSuchen or "Sensoren suchen")
   if form.addButton then
     form.addButton(kopf, nil, { text = T.mKnopf or "Suchen", press = function()
@@ -105,7 +105,7 @@ return function(w, F, fertig, suche, zurueck, extra)
   local WAHL = {}
   for _, g in ipairs(F.gruppen) do
     local panel = form.addExpansionPanel(tx(g[1]))
-    pcall(panel.open, panel, offenSensoren == true and g == F.gruppen[1])
+    pcall(panel.open, panel, false)
     for _, f in ipairs(g[2]) do
       local feld, art = f[1], f[2]
       local line = form.addLine(tx(f[3]), panel)
@@ -148,5 +148,5 @@ return function(w, F, fertig, suche, zurueck, extra)
     end
   end
   end                                              -- bauen
-  bauen(false)
+  bauen()
 end
