@@ -6,7 +6,7 @@
 
 | Gruppe | Was einstellen |
 |---|---|
-| Sensoren | Höhe, Vario, Empfänger-Akku, Empfang (VFR/LQ). «Sensoren suchen (nur leere)» füllt nur leere Felder. Das Feld Empfang nimmt zuerst VFR (dann RX VFR, sonst RSSI/LQ), siehe [Anzeige](Anzeige.md#empfang). |
+| Sensoren | Höhe, Vario, Empfänger-Akku, Empfang (VFR/LQ). «Sensoren suchen (nur leere)» füllt leere Felder und ersetzt ein von der Suche eingetragenes RSSI durch VFR; eine von Hand gewählte Quelle bleibt. Das Feld Empfang nimmt zuerst VFR (dann RX VFR, sonst RSSI/LQ), siehe [Anzeige](Anzeige.md#empfang). |
 | Start und Landung | Start erkennen: automatisch (Steigen über «Wurf ab Steigen», ab Werk 4,0 m/s) oder Schalter. Landung: automatisch (unter «Landung unter Höhe», ab Werk 2 m, 5 s ruhig) oder Schalter. |
 | Wurfhöhe | «Wurf endet bei»: automatisch (erstes Sinken, höchstens 6 s), Schalter aus (z. B. Snapflap) oder Flugphase verlassen (Nr. 1–8). |
 | F3K | Aufgabe, Schalter Arbeitszeit, Poker Zielzeit, Arbeitszeit ansagen. |

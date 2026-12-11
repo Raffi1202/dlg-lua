@@ -786,7 +786,7 @@ K.loesche = loesche
 
 -- «JA, ALLE LÖSCHEN»: einzige Stelle, an der Startliste und Tiefstwerte gelöscht werden.
 local function zurueck(w, now)
-  w.liste, w.dauer, w.listeRoh = {}, { lqAuto = w.dauer.lqAuto }, nil   -- der Merker «Empfang automatisch» bleibt
+  w.liste, w.dauer, w.listeRoh = {}, { lqAuto = w.dauer.lqAuto, lqKenn = w.dauer.lqKenn }, nil   -- der Merker «Empfang automatisch» bleibt
   hinweis(w, w.T.zurueckgesetzt, now)
   w.dateiOffen, w.dateiJetzt = true, true
 end
@@ -1065,8 +1065,8 @@ function K.wecke(w)
       end
     end
   end
-  -- Automatische Sensorsuche (0.6.1): solange ein Pflichtfeld leer ist (Höhe, Vario, Empfänger-Akku, Empfang) oder der
-  -- Empfang ein automatisch gesetzter RSSI ist (VFR könnte noch kommen) und Telemetrie da ist. Gedrosselt: die ersten
+  -- Automatische Sensorsuche (0.6.1): solange ein Pflichtfeld leer ist (Höhe, Vario, Empfänger-Akku, Empfang) und
+  -- Telemetrie da ist (im Betrieb wechselt die Empfangsquelle nie). Gedrosselt: die ersten
   -- 10 Versuche alle 5 s, danach alle 30 s. Ein Versuch besteht aus Schritten (suche.lua), je einer pro Aufruf und nie
   -- im selben Aufruf wie das Lesen oder ein Studio-Schritt (Befehlsgrenze); kommt so lange keiner frei, läuft er nach 1 s trotzdem.
   local frei = not lesenJetzt and not studioLief
@@ -1077,12 +1077,13 @@ function K.wecke(w)
       if not ok then
         print(tostring(w.name) .. ": Fehler in der automatischen Suche: " .. tostring(n))
         w.fehler = "Suche: " .. tostring(n)
-        w.autoFehler, w.sucheJob, w.sucheM = true, nil, nil
+        w.autoFehler, w.sucheJob, w.sucheM, w.sucheMenue = true, nil, nil, nil
       elseif n ~= nil then
-        w.sucheJob, w.sucheM = nil, nil
-        if n > 0 then
+        local menue = w.sucheMenue
+        w.sucheJob, w.sucheM, w.sucheMenue = nil, nil, nil
+        if n > 0 or menue then
           grenzen(w)
-          hinweis(w, string.format(w.T.autoSuche, tostring(n)), now)
+          hinweis(w, string.format(menue and w.T.neuSuche or w.T.autoSuche, tostring(n)), now)
           if model and model.dirty then pcall(model.dirty) end
         end
       end
@@ -1326,11 +1327,13 @@ function K.menue(w)
     if w.studio then w.funkeOffen = true end     -- mit Studio-Datei gehen Änderungen nach .funke.lua
     if model and model.dirty then pcall(model.dirty) end
   end, function()
-    local n = lade("suche.lua")(w, true)           -- «Suchen» im Menü: VFR ersetzt einen von der Suche gesetzten RSSI
-    grenzen(w)
-    hinweis(w, string.format(w.T.neuSuche, tostring(n)), os.clock())
-    if model and model.dirty then pcall(model.dirty) end
-    return n
+    -- «Suchen» im Menü (VFR ersetzt einen von der Suche gesetzten RSSI): nur den Auftrag setzen. Die Schritte laufen
+    -- im wakeup, je einer pro Aufruf (Befehlsgrenze, Nachprüfung 11.12.); der Hinweis kommt am Ende.
+    local M = lade("suche.lua")
+    local J = M.neu(w, true)
+    if not J then return 0 end
+    w.sucheJob, w.sucheM, w.sucheMenue = J, M, true
+    return nil
   end, function()
     zurueck(w, os.clock())
   end, {
@@ -1363,6 +1366,17 @@ function K.lies(w)
   w.rohF = w.listeRoh and F or nil                -- für die Häppchen im wakeup (nicht neu laden)
   local d = w.dauer                              -- gespeicherte Werte: nur glaubhafte übernehmen
   d.rxMin, d.lqMin = imBereich("rx", d.rxMin), imBereich("lq", d.lqMin)
+  -- Update von 0.6.0 (Nachprüfung 11.12.): alte Dateien kennen den Merker «Empfang automatisch» nicht (kein d_lqKenn).
+  -- Ein dort eingetragenes RSSI/LQ (kein VFR) gilt dann als von der Suche gesetzt, damit «Suchen» VFR eintragen kann.
+  if d.lqKenn == nil then
+    local q, id = w.cfg.lq, nil
+    if q and type(q.appId) == "function" then
+      local ok, x = pcall(q.appId, q)
+      if ok and type(x) == "number" then id = math.floor(x) end
+    end
+    if q ~= nil and id ~= 0xF010 and id ~= 0xF011 and d.lqAuto == nil then d.lqAuto = 1 end
+    d.lqKenn = 1
+  end
   w.liste = w.liste or {}
   local g = w.f3kGesp                              -- gespeicherte F3K-Runde: Flüge zurück, lief sie, nachfragen
   if g then
@@ -1383,7 +1397,7 @@ function K.lies(w)
       end
     end
   end
-  w.sucheJob, w.sucheM, w.tAuto = nil, nil, nil
+  w.sucheJob, w.sucheM, w.sucheMenue, w.tAuto = nil, nil, nil, nil
   w.nAuto, w.autoFehler = 0, nil                    -- automatische Suche neu beginnen (laufend, solange Felder leer sind)
   w.testCfg = nil                                  -- Testwerte nach dem Lesen einmal neu setzen
   K.studioNeu(w)                                   -- die Studio-Datei gilt über den gelesenen Einstellungen: neu anwenden

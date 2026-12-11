@@ -164,6 +164,38 @@ pruef("6. Merker aus Datei gelesen (lqAuto " .. tostring(w9.dauer.lqAuto) .. ")"
 w9.dauer.rxMin = 7
 K.knopf(w9, "alle", 1) K.knopf(w9, "ja_reset", 1)
 pruef("6. Reset der Starts lässt Merker, löscht Tiefstwerte", w9.dauer.lqAuto == 1 and w9.dauer.rxMin == nil)
+-- 7. Update von 0.6.0 (Nachprüfung 11.12.): alte Datei ohne d_lqKenn, im Feld Empfang ein RSSI -> Merker gesetzt,
+--    «Suchen» trägt danach VFR ein. Eine neue Datei (mit d_lqKenn) und Handwahl RSSI bleibt ohne Merker.
+do
+  local qn = {}
+  for _, name in ipairs(F.folge) do local f = F.feld(name) if f and f[2] == "q" then qn[#qn + 1] = name end end
+  local function speicher(lqQuelle)
+    return { read = function(k)
+      if k == "fmt" or k == "ende" then return F.FORMAT end
+      local i = type(k) == "string" and tonumber(k:match("^q(%d+)$"))
+      if i and qn[i] == "lq" then return lqQuelle end
+      return nil
+    end, write = function() end }
+  end
+  local stAlt = storage
+  os.remove(F.datei())
+  local wa = K.neu()
+  F.schreibeDatei(wa)                                -- Datei wie aus 0.6.0: ohne d_lqKenn, ohne d_lqAuto
+  local roh = io.open(F.datei(), "r") local txt = roh and roh:read("a") or "" if roh then roh:close() end
+  storage = speicher(rssi)
+  local wb = K.neu() K.lies(wb)
+  pruef("7. Update 0.6.0: RSSI im Feld Empfang bekommt den Merker (lqAuto " .. tostring(wb.dauer.lqAuto) .. ", Datei ohne lqKenn: " .. tostring(not txt:find("lqKenn")) .. ")",
+    wb.cfg.lq == rssi and wb.dauer.lqAuto == 1 and not txt:find("lqKenn"))
+  liste = { Q(0x0100, "Alt", 3, "m"), Q(0x0110, "Vario", 1, "m/s"), Q(0xF104, "RxBatt", 8, "V"), rssi, vfr }
+  Msuche(wb, true)
+  pruef("7. Update 0.6.0: «Suchen» trägt danach VFR ein", wb.cfg.lq == vfr and wb.dauer.lqAuto == nil)
+  -- neue Datei (lqKenn gespeichert), Handwahl RSSI: kein Merker
+  local wc = K.neu() wc.dauer.lqKenn = 1
+  F.schreibeDatei(wc)
+  local wd = K.neu() K.lies(wd)
+  pruef("7. neue Datei mit Handwahl RSSI: kein Merker (lqAuto " .. tostring(wd.dauer.lqAuto) .. ")", wd.cfg.lq == rssi and wd.dauer.lqAuto == nil)
+  storage = stAlt
+end
 os.remove(F.datei())
 print(fehler == 0 and "ERGEBNIS: kein Fehler" or ("ERGEBNIS: " .. fehler .. " Fehler"))
 os.exit(fehler == 0 and 0 or 1)
