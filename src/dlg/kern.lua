@@ -1093,6 +1093,7 @@ function K.wecke(w)
       local ok, erfolg = pcall(function() return w.dateiF.schreibeText(w.dateiTeil .. w.dateiF.textListe(w)) end)
       w.dateiTeil, w.dateiF = nil, nil
       if ok and erfolg then                          -- gelungen: frühere Fehlerzeile «Datei schreiben» löschen
+        w.speicherAlt = nil                          -- Datei im neuen Aufbau steht: Widget-Speicher ab jetzt im neuen FORMAT
         if w.dateiFehler then w.dateiFehler = nil if w.fehler == "Datei schreiben" then w.fehler = nil end end
       else
         if not w.dateiFehler then print(tostring(w.name) .. ": Fehler: Datei konnte nicht geschrieben werden") end

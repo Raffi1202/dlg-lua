@@ -152,6 +152,10 @@ M.folge = {
 -- Kanäle und Schalter (KANAL) stehen in der Datei des Modells: Zeile «q_<feld>=<category>,<member>,<options>» (leer =
 -- nicht gewählt; ein Telemetrie-Sensor als «q_<feld>=n:<Name>»). Ältere Formate werden mit ihrer Anzahl weiter
 -- gelesen; ihre Kanäle und Schalter gelten dann aus dem Widget-Speicher und landen gleich danach in der Datei.
+-- Update-Absicherung: Nach einem älteren FORMAT schreibt M.schreibe weiter dieses Format mit allen Quellen (w.speicherAlt),
+-- bis die Datei im neuen Aufbau erfolgreich geschrieben ist (kern.lua bzw. M.schreibeDatei setzen w.speicherAlt = nil).
+-- So gehen Kanäle und Schalter weder verloren, wenn Ethos vor dem ersten wakeup speichert, noch wenn die Datei nicht
+-- geschrieben werden kann.
 M.FORMAT = 3
 local QUELLEN_JE_FORMAT = { [1] = 8, [2] = 10 }   -- ältere Formate: so viele Quellen aus M.folge, mit KANAL
 -- Kanal- und Schalterfelder: ab FORMAT 3 in der Datei des Modells statt im Widget-Speicher
@@ -363,6 +367,7 @@ function M.lies(w)
   w.studioWahl = ""
   local gefunden = false
   local altFormat = false   -- älteres FORMAT gelesen: Kanäle und Schalter gelten aus dem Widget-Speicher
+  w.speicherAlt = nil       -- älteres FORMAT, das M.schreibe bis zur ersten erfolgreichen Datei weiter schreibt
   -- Quellen aus dem Widget-Speicher
   if storage and storage.read then
     local function hol(name)
@@ -382,6 +387,8 @@ function M.lies(w)
         if fmt ~= M.FORMAT then
           -- Update: Kanäle und Schalter gleich in die Datei schreiben (der Widget-Speicher im neuen FORMAT hat sie nicht)
           altFormat = true
+          w.speicherAlt = fmt
+          w.dateiTeil, w.dateiF = nil, nil      -- angefangener Schreibvorgang trägt einen anderen Stand: verwerfen
           w.dateiOffen, w.dateiJetzt = true, true
         end
       else
@@ -452,17 +459,20 @@ function M.lies(w)
 end
 
 -- Telemetrie-Sensoren in den Widget-Speicher (Ethos ruft das beim Speichern des Modells auf). Kanäle und Schalter
--- schreibt M.textEinst in die Datei des Modells.
+-- schreibt M.textEinst in die Datei des Modells. Nach einem Update (w.speicherAlt) bleibt es beim älteren FORMAT mit
+-- allen Quellen, bis die Datei im neuen Aufbau geschrieben ist.
 function M.schreibe(w)
   if not (storage and storage.write) then return end
   local c = w.cfg
-  local q = quellen()
-  pcall(storage.write, "fmt", M.FORMAT)
+  local fmt = M.FORMAT
+  if w.speicherAlt and QUELLEN_JE_FORMAT[w.speicherAlt] then fmt = w.speicherAlt end
+  local q = quellen(QUELLEN_JE_FORMAT[fmt])
+  pcall(storage.write, "fmt", fmt)
   for i, name in ipairs(q) do
     local v = c[name]
     pcall(storage.write, "q" .. i, istQuelle(v) and v or 0)
   end
-  pcall(storage.write, "ende", M.FORMAT)
+  pcall(storage.write, "ende", fmt)
 end
 
 -- Datei in zwei Teilen bauen (Ethos begrenzt die Befehle je Aufruf): Teil 1 Einstellungen und dauerhafte Werte,
@@ -541,7 +551,9 @@ end
 
 -- Alles auf einmal (Mac-Tests); auf dem Sender schreibt der Kern in zwei Aufrufen.
 function M.schreibeDatei(w)
-  return M.schreibeText(M.textEinst(w) .. M.textListe(w))
+  local ok = M.schreibeText(M.textEinst(w) .. M.textListe(w))
+  if ok then w.speicherAlt = nil end      -- Datei im neuen Aufbau steht: ab jetzt das neue FORMAT
+  return ok
 end
 
 return M

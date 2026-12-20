@@ -25,9 +25,11 @@ Paket für die Suite und hier. Der oberste Abschnitt erscheint in der FrSky Suit
   füllt sie nicht. Kopf in der gemeinsamen Reihenfolge: Sensoren automatisch suchen, Name und Version, Studio-Datei (Knopf
   «Zurück»), Studio-Layout, dann Starts löschen und F3K-Arbeitszeit. Keine Einstellung fällt weg.
 - Speicher-Aufbau wie alle Luas (Speicherformat 3): Im Widget-Speicher von Ethos stehen nur noch die Telemetrie-Sensoren
-  (8 von rund 51 Werten belegt, vorher 12). Die Schalter für Start, Landung, Wurf und Arbeitszeit stehen wie alle Zahlen
-  und Auswahlen in der Datei des Modells (`scripts/dlg/daten/<Modell>.txt`). Beim Update aus 0.6.0 oder älter werden
-  Sensoren und Schalter übernommen; die Schalter kommen beim ersten Speichern gleich in die Datei. Wer zurück auf 0.6.0
+  (8 von rund 51 Werten belegt, in 0.6.0 waren es 10). Die Schalter für Start, Landung, Wurf und Arbeitszeit stehen wie
+  alle Zahlen und Auswahlen in der Datei des Modells (`scripts/dlg/daten/<Modell>.txt`). Beim Update aus 0.6.0 oder älter
+  werden Sensoren und Schalter übernommen und gleich in die Datei geschrieben; bis das gelungen ist, speichert DLG den
+  Widget-Speicher weiter im bisherigen Format mit allen Quellen (kein Verlust, wenn Ethos vorher speichert oder die Datei
+  nicht geschrieben werden kann). Wer zurück auf 0.6.0
   geht, muss dort Sensoren und Schalter neu zuweisen (0.6.0 kennt das neue Format nicht; Sensoren auch über «Suchen»);
   Zahlen, Auswahlen und die Startliste bleiben, nichts stürzt ab. Bekannter Nachteil: Wird ein Modell in Ethos kopiert,
   kommen die Sensoren mit, Zahlen, Kanäle und Schalter nicht (die Modelldatei gehört zum Original).
@@ -35,7 +37,7 @@ Paket für die Suite und hier. Der oberste Abschnitt erscheint in der FrSky Suit
   Zahl); die Arbeitszeit öffnet die Seite F3K (jetzt Seite 4). Reservierte Fläche im Kompaktfenster oben jetzt 0–41
   (vorher 0–51); bestehende Studio-Dateien bleiben gültig.
 - Befehlsgrenze: Werte, Texte und Flächen der Studio-Plätze und der Seite STARTS werden im wakeup vorbereitet, der paint
-  zeichnet nur (grösste Studio-Datei: paint höchstens 7 783, wakeup höchstens 8 149 Befehle, read höchstens 9 359, Ziel unter 10 000). Bei vielen
+  zeichnet nur (grösste Studio-Datei: paint höchstens 7 783, wakeup höchstens 8 149 Befehle, read höchstens 9 360, Ziel unter 10 000). Bei vielen
   Plätzen werden je Aufruf höchstens 6 Plätze neu beschriftet, der Rest im nächsten Bild (0,2 s).
 - Gelöschter Sensor gilt sofort als «kein Wert»: Meldet eine Quelle den Wert 0 und den Namen «---» (in Ethos gelöscht), rechnet DLG nicht mehr mit 0, bis die gedrosselte Löschprüfung das Feld leert. Keine Falschansage («Akku 0 V»), kein Alarm, kein Tiefstwert 0; gilt auch für die VFR-Quelle der Kopfleiste. Beim Löschen des Empfänger-Akkus wird auch sein Tiefstwert gelöscht. Ein echter Wert 0 bei vorhandenem Sensor zählt weiter (Test `test/korrektur-test.lua`).
 - Alarm-Nachlauf: Ist die Ursache weg, bleibt die Meldung noch 3 s sichtbar, es kommt aber keine Ansage, kein Ton und keine Vibration mehr (vorher konnte eine Wiederholung im Nachlauf «Empfang schwach, 100 %» sagen).

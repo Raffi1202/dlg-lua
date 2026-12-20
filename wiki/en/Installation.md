@@ -13,7 +13,7 @@ Requirements: FrSky radio with Ethos 26.1 or newer and a colour display, receive
 
 **Update:** install the new package over the old one. Settings, launch list and a running F3K round are kept (file `scripts/dlg/daten/<model>.txt`).
 
-**Saving:** Ethos saves the sensors with the model (widget storage); numbers, choices, switches, launch list and lasting values are in the file `scripts/dlg/daten/<model>.txt`. If a model is copied in Ethos, the sensors come along, but numbers, channels and switches do not (the model file belongs to the original).
+**Saving:** Ethos saves the sensors with the model (widget storage); numbers, choices, switches, launch list and lasting values are in the file `scripts/dlg/daten/<model>.txt`. If a model is copied in Ethos, the sensors come along, numbers, channels and switches do not (the model file belongs to the original).
 
 **Remove:** delete the folder `scripts/dlg`.
 

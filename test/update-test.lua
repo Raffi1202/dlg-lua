@@ -119,13 +119,18 @@ for _, k in ipairs(N.folge) do
 end
 local soll = {}
 for k, v in pairs(w2.cfg) do soll[k] = v end
+if A.FORMAT ~= N.FORMAT then
+  -- Ethos speichert, bevor die Datei im neuen Aufbau steht: der Widget-Speicher bleibt im älteren FORMAT (alle Quellen)
+  speichern(N, w2)
+  pruef("vor der Datei: write bleibt im älteren FORMAT " .. tostring(A.FORMAT), speicher[1] == A.FORMAT)
+end
+local textNeu = N.textEinst(w2)
+assert(N.schreibeDatei(w2), "Datei der neuen Version nicht geschrieben")   -- wie der wakeup
 speichern(N, w2)
 local nSensor = 0
 for _, name in ipairs(N.folge) do if N.feld(name)[2] == "q" and not (N.KANAL or {})[name] then nSensor = nSensor + 1 end end
 print(string.format("info   Widget-Speicher der neuen Version: %d Werte (fmt + %d Sensoren + ende)", #speicher, nSensor))
 pruef("Widget-Speicher: nur fmt, Sensoren und ende", #speicher == nSensor + 2)
-local textNeu = N.textEinst(w2)
-assert(N.schreibeText(textNeu .. N.textListe(w2)), "Datei der neuen Version nicht geschrieben")
 if N.KANAL then
   for name, k in pairs(KANAL_Q) do
     local soll = k[1] == CATEGORY_TELEMETRY_SENSOR and ("n:" .. k[4]) or string.format("%d,%d,%d", k[1], k[2], k[3])
@@ -181,6 +186,7 @@ if neuesFormat and N.KANAL then
   pruef("wieder hoch: Schalter aus dem Widget-Speicher der Vorversion, nicht aus alten q_-Zeilen"
     .. (#abw5 > 0 and (" (" .. table.concat(abw5, ", ") .. ")") or ""), #abw5 == 0)
   -- Kaputte oder nicht mehr vorhandene Quellen in der Datei: Feld leer, kein Fehler
+  assert(N.schreibeDatei(w5), "Datei nicht geschrieben")   -- erst die Datei, dann write im neuen FORMAT
   speichern(N, w5)
   local f = assert(io.open(N.datei(), "a"))
   f:write("q_swStart=" .. CATEGORY_SWITCH_POSITION .. ",99,0\nq_swLand=" .. CATEGORY_CHANNEL .. ",77,0\n",
