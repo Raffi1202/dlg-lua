@@ -1,6 +1,6 @@
 # Lua-Studio
 
-With [Lua-Studio](https://github.com/Raffi1202/lua-studio) you arrange the FLIGHT page on your PC (values, layout, limits) and transfer it to the radio. Without a studio file DLG shows its own FLIGHT page. The F3K and LAUNCHES pages are not changed by the studio.
+With [Lua-Studio](https://github.com/Raffi1202/lua-studio) you arrange the FLIGHT page on your PC (values, layout, limits) and transfer it to the radio. Without a studio file DLG shows its own FLIGHT page. The ELECTRICS, LAUNCHES and F3K pages are not changed by the studio; the buttons at the bottom and the header bar always stay.
 
 ## One layout for all models
 

@@ -6,7 +6,7 @@
 local K = {}
 local Z = nil          -- zeichnen.lua
 local SEITE = {}       -- geladene Seite (immer nur die sichtbare)
-local SEITEN = 3       -- Zahl der Seiten (seite1.lua … seiteN.lua); Wisch links/rechts blättert
+local SEITEN = 4       -- Linie: 1 FLUG, 2 ELEKTRIK, 3 STARTS, 4 F3K (seite1.lua … seite4.lua); Wisch, Tasten, Drehrad
 
 local TEST = nil  -- TESTHAKEN: der Simulator-Ablauf ersetzt genau diese Zeile (bauplan.md, Abschnitt Testhaken)
 local ZUSTAND = nil  -- testzustand.lua, nur geladen mit TEST.zustand im Simulator
@@ -28,7 +28,7 @@ local GROSS = 1e7      -- Werte darüber gelten als unplausibel
 -- Glaubhafter Bereich je Messwert: was ausserhalb liegt, gilt als «kein Wert» (Strich) und wird nie zum Tiefst-
 -- oder Höchstwert. Für jeden neuen Messwert eine Zeile, in der Einheit des Sensors.
 local BEREICH = { h = { -500, 5000 }, vs = { -60, 60 }, rx = { 0, 30 }, lq = { 0, 120 } }
-local MIN_W, MIN_H = 400, 250   -- kleineres Feld: nur Hinweis «nur im Vollbild»
+local MIN_W, MIN_H = 300, 150   -- Linie (Entscheid 4 A): verkleinert statt «nur im Vollbild»; darunter Name und Flugzeit
 
 local floor, abs = math.floor, math.abs
 local MAX_STARTS = 50
@@ -132,11 +132,11 @@ end
 K.phaseWav = phaseWav
 
 local START_HAPPEN = 10   -- Startzeilen je wakeup zerlegen (Startliste nach read)
-local function lade(datei)
+local function lade(datei, ...)
   local f, e = loadfile((K.DIR or "") .. datei)    -- K.DIR: Ordner des Skripts (main.lua), sonst relativ
   if not f and (K.DIR or "") ~= "" then f, e = loadfile(datei) end
   if not f then error(e, 0) end
-  local r = f()
+  local r = f(...)
   if type(r) == "table" and r.DIR == "" then r.DIR = K.DIR or "" end
   return r
 end
@@ -182,6 +182,26 @@ local function messwert(q)
   return v
 end
 K.messwert = messwert      -- für test/ausfall-test.lua
+
+-- Zellen eines Zellensensors in die Tabelle z lesen (Linie, Seite 2: Zellensensor des Empfängerakkus, wahlweise).
+-- Nur ein echter Zellensensor hat eine ganze Zellenzahl und Zellen bis 5 V; ein reiner Spannungssensor liefert auf
+-- jede Abfrage die Gesamtspannung (gemessen, Motoren Lua liesAkku). Rückgabe: Zahl der Zellen (0 = keine).
+local function liesZellen(q, z)
+  for i = #z, 1, -1 do z[i] = nil end
+  if q == nil or OPTION_CELL_COUNT == nil or OPTION_CELL_INDEX == nil then return 0 end
+  local n = zahl(q, OPTION_CELL_COUNT)
+  if n == nil or n < 1 or n ~= floor(n) or n > 14 then return 0 end
+  for i = 1, n do
+    local ok, opt = pcall(OPTION_CELL_INDEX, i)
+    local u = ok and zahl(q, opt) or nil
+    if u == nil or u > 5 or u < 0 then
+      for k = 1, n do z[k] = nil end
+      return 0
+    end
+    z[i] = u
+  end
+  return n
+end
 
 -- Schalter oder Kanal aktiv (über der Mitte)? nil = keine Quelle oder kein Wert.
 local function aktiv(q)
@@ -268,6 +288,7 @@ local function grenzen(w)
     w.testCfg = true
     for k, x in pairs(TEST.cfg) do c[k] = x end
   end
+  if TEST and TEST.seite and not w.testSeite then w.testSeite, w.seite = true, TEST.seite end   -- Testhaken: Seite
   local function gz(k, teiler)
     local x = gut(c[k])
     if x and x > 0 then return x / (teiler or 1) end
@@ -347,6 +368,9 @@ local function lesen(w, now)
   v.vs = v.tele and messwert(c.vario) or nil
   v.rx = v.tele and messwert(c.rx) or nil
   v.lq = v.tele and messwert(c.lq) or nil
+  v.lq900 = v.tele and messwert(c.lq900) or nil    -- Linie: Empfang 900 MHz (wahlweise, nur Anzeige auf Seite 2)
+  w.rxZ = w.rxZ or {}
+  v.rxZ = (v.tele and liesZellen(c.rxZellen, w.rxZ) > 0) and w.rxZ or nil   -- Zellensensor Empfängerakku (wahlweise)
   v.swStart, v.swLand, v.swWurf, v.swAz = aktiv(c.swStart), aktiv(c.swLand), aktiv(c.swWurf), aktiv(c.swAz)
   local q = w.qPhase
   v.phase, v.phaseName = nil, nil
@@ -372,7 +396,13 @@ local function lesen(w, now)
     w.testListe, w.liste = true, {}
     for i, e in ipairs(TEST.liste) do w.liste[i] = { wurf = e[1], t = e[2], hmax = e[3] } end
   end
+  if TEST and TEST.f3k and not w.testF3k then      -- Testhaken (0.7.0): Flüge einer beendeten F3K-Runde { Sekunden, … }
+    w.testF3k = true
+    w.f3k = { fl = {}, zl = {}, starts = #TEST.f3k, treffer = 0 }
+    for i, t in ipairs(TEST.f3k) do w.f3k.fl[i] = t end
+  end
   v.h, v.vs, v.rx, v.lq = imBereich("h", v.h), imBereich("vs", v.vs), imBereich("rx", v.rx), imBereich("lq", v.lq)
+  v.lq900 = imBereich("lq", v.lq900)
   if v.tele then w.teleWar = true end
   -- Kopfleiste (Datenvertrag in kopf.lua): DLG hat einen Empfangssensor (RSSI oder LQ), er gilt für beide Felder;
   -- VFR ohne eigenen Speicherplatz, Quelle sucht vfr.lua im wakeup
@@ -389,6 +419,16 @@ local function lesen(w, now)
   if w.kopfNr == 0 then w.kopfNr = nil end
   local nr = v.phase
   w.phaseAnz = v.phaseName or (nr and string.format(w.T.phaseNr, tostring(nr))) or nil
+  -- Empfang in der Form «Art Wert Einheit» (Kompaktleiste, Linie): VFR vor dem Empfangsfeld (Regel aller Luas), sonst
+  -- «RSSI 80 dB» bzw. «LQ 100 %» nach der Art der Quelle «Empfang»
+  local art = w.lqArt
+  if v.vfr then
+    w.empT = "VFR " .. string.format("%.0f", v.vfr) .. " %"
+  else
+    local le = ((w.eh.lq or "") ~= "" and w.eh.lq) or "%"
+    w.empT = v.lq and (((art == "vfr" and "VFR") or (art == "lq" and "LQ") or (art == "rssi" and "RSSI")
+      or (le == "%" and "LQ" or "RSSI")) .. " " .. string.format("%.0f", v.lq) .. " " .. le) or nil
+  end
   if v.tele then
     local neu = tiefer(d, "rxMin", (v.rx and v.rx > 0.5) and v.rx or nil)
     neu = tiefer(d, "lqMin", v.lq) or neu           -- auch 0 % ist ein gültiger Wert (0.6.1)
@@ -416,6 +456,11 @@ local function liesEinheiten(w)
   w.un.h, w.un.rx, w.un.lq = einheitNr(c.hoehe, UNIT_METER), einheitNr(c.rx, UNIT_VOLT), einheitNr(c.lq, UNIT_PERCENT)
   local art = empfangsArt(c.lq)
   w.lqArt = art
+  -- Empfang 900 MHz (Linie, Seite 2): Art und Einheit wie beim Empfang (VFR in %, RSSI ohne eigene Einheit in dB)
+  local a9 = empfangsArt(c.lq900)
+  w.lq900Art = a9
+  eh.lq900 = einheit(c.lq900)
+  if a9 == "vfr" then eh.lq900 = "%" elseif a9 == "rssi" and eh.lq900 == "" then eh.lq900 = "dB" end
   if art == "vfr" then                             -- VFR immer in %, RSSI ohne eigene Einheit des Sensors in dB
     eh.lq, w.un.lq = "%", UNIT_PERCENT
   elseif art == "rssi" and eh.lq == "" then
@@ -935,7 +980,7 @@ end
 -- auch wenn ein gleichnamiger Sensor neu angelegt wird. Fehlt nur das Signal, bleibt der Name erhalten. Dann wird das
 -- Feld leer (die Suche darf es wieder füllen). Je Aufruf höchstens ein Feld, höchstens alle 0,5 s. Schalter, Geber
 -- und Kanäle bleiben unberührt, Telemetrieverlust leert nie ein Feld.
-local SENSORFELDER = { "hoehe", "vario", "rx", "lq" }
+local SENSORFELDER = { "hoehe", "vario", "rx", "lq", "rxZellen", "lq900" }   -- Linie: zwei wahlweise Felder dazu
 local function pruefeGeloescht(w, now)
   if now - (w.tGeloescht or -10) < 0.5 then return end
   w.tGeloescht = now
@@ -1110,12 +1155,25 @@ function K.wecke(w)
   if lcd.isVisible and not lcd.isVisible() then return end
   if now - w.tB >= DT_BILD then
     w.tB = now
-    if Z == nil then Z = lade("zeichnen.lua") return end   -- Laden in einem eigenen Aufruf (Befehlsgrenze)
+    if Z == nil then Z = lade("zeichnen.lua", lade("linie.lua")) return end   -- Linie + DLG-Bausteine, eigener Aufruf
     if KOPF == nil then KOPF = lade("kopf.lua") return end  -- Kopfleiste (0.6.0), ebenfalls eigener Aufruf
     do                                             -- Aufteilung für eine neue Fenstergrösse hier rechnen, nicht im paint
       local W, H = lcd.getWindowSize()
       local L = w.L
-      if W and H and (L == nil or L.W ~= W or L.H ~= H) then w.L = Z.layout(W, H) lcd.invalidate() return end
+      if W and H and (L == nil or L.W ~= W or L.H ~= H) then
+        local key = W .. "x" .. H                  -- je Grösse gemerkt (Vollbild ein/aus wechselt hin und her),
+        local G = w.Lgr                            -- höchstens 4 Grössen (Speicher)
+        if G == nil or (G[key] == nil and (w.nLgr or 0) >= 4) then G, w.nLgr = {}, 0 w.Lgr = G end
+        local neu = G[key]
+        if neu == nil then
+          neu = Z.layout(W, H)
+          Z.vorrechnen(neu)                        -- Schriftstufen und Tastenflächen der Grösse, nicht im paint
+          G[key], w.nLgr = neu, w.nLgr + 1
+        end
+        w.L = neu
+        lcd.invalidate()
+        return
+      end
     end
     if VFR == nil then VFR = lade("vfr.lua") return end
     if VFR(w, now) then                            -- VFR-Suche in Schritten: in diesem Aufruf nichts Schweres mehr,
@@ -1138,9 +1196,12 @@ function K.wecke(w)
       collectgarbage()
       SEITE[w.seite] = lade("seite" .. w.seite .. ".lua")
     end
-    -- Seite Starts: Bestwert hier rechnen, nicht im paint (Befehlsgrenze mit Kopfleiste, 0.6.0)
+    -- Texte und Werte der sichtbaren Seite hier vorbereiten, nicht im paint (Befehlsgrenze mit Kopfleiste)
     Z.punkt = w.sp == 2
-    if w.seite == 3 and SEITE[3] and SEITE[3].summe then SEITE[3].summe(w, Z) end
+    local S = SEITE[w.seite]
+    local A = w.studio and w.L and w.seite == 1 and w.studio.ansichten[w.L.W .. "x" .. w.L.H]
+    if A and ANSICHT and A.bereit == w.sp then ANSICHT.werte(w, w.L, Z, A, STUDIO)   -- Studio-Plätze: Werte hier
+    elseif S and S.vorbereiten and w.L then S.vorbereiten(w, Z, w.L) end
     w.blink = floor(now * 2) % 2 == 0
     w.seiten = SEITEN
     lcd.invalidate()
@@ -1194,11 +1255,17 @@ function K.zeichne(w)
     S.zeichne(w, L, Z)
   else                                             -- Seite noch nicht geladen (erste Sekunden): Platzhalter statt leerem Bild
     w.seiten = w.seiten or SEITEN
-    Z.text(L, W / 2, H / 2, "...", 44, Z.C.dim, CENTERED)
+    Z.text(L, W / 2, H / 2, "...", 44, Z.C.neben, CENTERED)
   end
-  KOPF.zeichne(w, L, Z)
-  KOPF.meldung(w, L, Z)
-  studioMeldung(w, L)
+  if L.kompakt then                                -- Kompaktfenster: eigene Leiste (Linie), kein Seitenzähler
+    Z.kopf(w, L, w.seite == 1 and not A)
+  else
+    KOPF.zeichne(w, L, Z)
+    -- Linie, Entscheid 5 A: Seitenzähler antippen = nächste Seite (nur Vollbild, nie niedriger als 32 px)
+    if not w.dialog then Z.ziel(w, "weiter", W - 64 * L.s, 0, 64 * L.s, math.max(L.sb, L.tipp)) end
+    KOPF.meldung(w, L, Z)
+    studioMeldung(w, L)
+  end
   if w.dialog then
     w.zielAb = w.nZiele + 1      -- bei offener Rückfrage zählen nur ihre eigenen Knöpfe
     Z.dialog(w, L)
@@ -1220,6 +1287,8 @@ local function knopf(w, id, now)
   local nr = tonumber(id:match("^x(%d+)$") or "")
   if id:sub(1, 1) == "s" and tonumber(id:sub(2)) then
     w.seite = clamp(tonumber(id:sub(2)), 1, SEITEN)
+  elseif id == "weiter" then                      -- Linie, Entscheid 5 A: Seitenzähler antippen = nächste Seite
+    w.seite = w.seite % SEITEN + 1
   elseif nr then
     w.loeschNr, w.dialog = nr, "loesch"
   elseif id == "ja_loesch" and w.dialog == "loesch" then
@@ -1274,12 +1343,22 @@ local function knopf(w, id, now)
   w.tB = 0
 end
 
--- Wisch nach links/rechts blättert zwischen den Seiten. Am Rand (Seite 1 nach rechts, letzte Seite nach links)
--- bleibt der Wisch bei Ethos, damit man wie gewohnt zum nächsten Bildschirm kommt (gemessen 26.1.2: Ethos blättert
--- nur, wenn das Widget die Bewegung nicht für sich behält). Bei offener Rückfrage wird nicht geblättert.
+-- Wisch nach links/rechts blättert zwischen den Seiten, ebenso die Tasten unten, der Seitenzähler und das Drehrad.
+-- Am Rand (Seite 1 nach rechts, letzte Seite nach links) bleibt der Wisch bei Ethos, damit man wie gewohnt zum
+-- nächsten Bildschirm kommt (gemessen 26.1.2: Ethos blättert nur, wenn das Widget die Bewegung nicht für sich
+-- behält). Bei offener Rückfrage wird nicht geblättert.
 K.knopf, K.phasen = knopf, phasen   -- für die Mac-Tests (test/fortsetzen-faelle.lua)
 
 function K.ereignis(w, kat, wert, x, y)
+  -- Linie, Entscheid 5 A: Drehrad blättert (rechts 1 -> 2 -> 3 -> 4, links zurück). Drehungen behält das Widget
+  -- immer (gemessen 26.1.2: gibt es eine an Ethos zurück, kommen keine mehr an). Bei offener Rückfrage nichts.
+  if kat == EVT_KEY and KEY_ROTARY_RIGHT and (wert == KEY_ROTARY_RIGHT or wert == KEY_ROTARY_LEFT) then
+    if not w.dialog then
+      w.seite = clamp(w.seite + ((wert == KEY_ROTARY_RIGHT) and 1 or -1), 1, SEITEN)
+      w.tB = 0
+    end
+    return true
+  end
   if kat ~= EVT_TOUCH then return false end
   x, y = gut(x), gut(y)
   if x == nil or y == nil then return false end

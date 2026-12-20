@@ -21,19 +21,23 @@ Am Ende steht «ERGEBNIS: kein Fehler» bzw. «alle Aufrufe unter dem Ziel».
 | `geloescht-test.lua` | Gelöschter Telemetriesensor (Quelle meldet «---», appId nil) leert das Feld und den Merker; Telemetrieverlust nie; Schalter unberührt; höchstens ein Feld je Aufruf; Suche füllt wieder; Hintergrundsuche ersetzt nie eine belegte Quelle | `lua test/geloescht-test.lua` | Lua 5.4 |
 | `geloescht-sim.json` + `makros/geloescht.lua` | Gelöschter Sensor auf echter Firmware (Simulator 26.2.0): Quelle meldet «---», DLG leert das Feld | `node test/simulator/sim.cjs test/geloescht-sim.json` | Node.js 18+, Ethos-Simulator (siehe `test/simulator/LIESMICH.md`) |
 | `korrektur-test.lua` | Korrekturen nach dem Live-Test: gelöschter Sensor (Wert 0, Name «---») sofort «kein Wert» ohne Alarm/Ansage/Tiefstwert, echter Wert 0 bleibt, kein Ton im Alarm-Nachlauf, Sammelzeile in der gewählten Sprache, VFR ausserhalb 0 … 120 % als Strich, AppID 0xF010 mit Einheit dB als VFR in % | `lua test/korrektur-test.lua` | Lua 5.4 |
-| `update-test.lua` | Update von der Vorversion: Einstellungen, Sensoren und Startliste der letzten veröffentlichten Version werden gelesen, Rückweg ebenso | `lua test/update-test.lua` (Vorversion = letzter Git-Tag) oder `lua test/update-test.lua <felder.lua alt> <felder.lua neu> <Arbeitsordner>` | Lua 5.4 und ein **voller Git-Clone mit Tags** (ohne `.git` oder Tag bricht er mit «kein Tag gefunden» ab) |
-| `last-test.lua` | Befehlsgrenze von Ethos: zählt die Lua-Befehle je Aufruf (wakeup, paint, event, read, write, configure) im schlimmsten Fall (50 Starts, F3K-Runde, grösste Studio-Datei, vier Displaygrössen, Dunkel und Hell); Ziel unter 10 000, Exit 1 darüber | `lua test/last-test.lua` | Lua 5.4; ruft `befehle.lua` auf (Hilfsdatei, nicht einzeln starten) und liest `test/studio/gross.dlg.lua` |
+| `update-test.lua` | Update von der Vorversion: Einstellungen, Sensoren und Startliste der letzten veröffentlichten Version werden gelesen. Rückweg: Einstellungen und Startliste bleiben; bei neuem Speicherformat (0.7.0: FORMAT 2) liest die Vorversion die Sensorquellen nicht und weist sie neu zu (Zeile «info») | `lua test/update-test.lua` (Vorversion = letzter Git-Tag) oder `lua test/update-test.lua <felder.lua alt> <felder.lua neu> <Arbeitsordner>` | Lua 5.4 und ein **voller Git-Clone mit Tags** (ohne `.git` oder Tag bricht er mit «kein Tag gefunden» ab) |
+| `last-test.lua` | Befehlsgrenze von Ethos: zählt die Lua-Befehle je Aufruf (wakeup, paint, event, read, write, configure) im schlimmsten Fall (50 Starts, F3K-Runde, grösste Studio-Datei, sieben Fenstergrössen von 800 × 480 bis 472 × 210 im Vollbild und im Kompaktfenster, alle vier Seiten, Dunkel und Hell, Drehrad und Seitenzähler); Ziel unter 10 000, Exit 1 darüber. Jeder Zeichenbefehl von Ethos (`lcd.draw…`, `lcd.font`, `lcd.color` …) zählt als ein Befehl, wie auf dem Sender (C-Funktion) | `lua test/last-test.lua` | Lua 5.4; ruft `befehle.lua` auf (Hilfsdatei, nicht einzeln starten) und liest `test/studio/gross.dlg.lua` |
 
 Die Dateien `test/studio/*.dlg.lua` sind Beispiel-Studio-Dateien für diese Tests, `test/stand-*` entstehen bei Abläufen (nicht im Repo).
 
 ## Simulator-Abläufe (`test/*.json`, `test/hell/*.json`)
 
-Die 35 Ablaufdateien erzeugen die Bilder in `docs/bilder-simulator/` und prüfen den Zustand des Widgets im Ethos-Simulator
+Die 40 Ablaufdateien erzeugen die Bilder in `docs/bilder-simulator/` und prüfen den Zustand des Widgets im Ethos-Simulator
 (Schritte `zustand`, `warte`, `max`, `widget`). Sie sind für einen **zustandsgesteuerten Treiber** geschrieben, der
 nicht Teil dieses Repositorys ist. Der mitgelieferte `test/simulator/sim.cjs` ist **zeitgesteuert** (Schritte `t`, `tipp`,
 `wisch`, `taste`, `bild`, `makro`) und kennt diese Schritte nicht. Die Abläufe sind daher hier nur als Beschreibung
 der Bilder und Prüfungen zu lesen, sie laufen mit `sim.cjs` nicht. `22-suche-sensoren.json` ruft das Makro
-`test/suche-makro.lua` (Sensorsuche auf echter Firmware mit per Lua angelegten Sensoren) und `6-speicher.json` ist veraltet.
+`test/suche-makro.lua` (Sensorsuche auf echter Firmware mit per Lua angelegten Sensoren); `6-speicher.json` misst den
+Lua-Speicher auf allen vier Seiten (Zeilen «SPEICHER» im Log). Neu in 0.7.0: `25-elektrik.json` und `25b-elektrik-englisch.json`
+(Seite ELEKTRIK), `26-kompakt-784x316.json` und `27-kompakt-472x210.json` (alle Seiten im Kompaktfenster),
+`28-drehrad-seitenzaehler.json` (Drehrad und Seitenzähler; im Simulator kommt die erste Drehung nach dem Start nicht beim
+Widget an, der Ablauf dreht darum zuerst einmal ohne Erwartung).
 Der Testhaken im Widget (`local TEST = nil` in `kern.lua`, `testzustand.lua`) wird von diesen Abläufen ersetzt; auf dem Sender ist er aus.
 
 ## Test-Baukasten `test/simulator/`
@@ -50,5 +54,5 @@ Fensterloser Ethos-Simulator (WASM) mit zeitgesteuertem Treiber, Telemetrie-Bibl
 
 All Lua tests run from the project folder with Lua 5.4, e.g. `lua test/empfang-test.lua`; each prints a result line and exits with 0 on success.
 `update-test.lua` needs a full git clone with tags. `last-test.lua` counts Lua instructions per widget call against the Ethos limit of 10,000.
-The 35 simulator flows in `test/*.json` need a state-driven driver that is not part of the repository; `test/simulator/sim.cjs` is a
+The 40 simulator flows in `test/*.json` need a state-driven driver that is not part of the repository; `test/simulator/sim.cjs` is a
 time-driven driver (Node.js and the Ethos 26.2 simulator) for new flows.

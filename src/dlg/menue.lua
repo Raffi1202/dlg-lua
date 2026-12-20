@@ -1,6 +1,8 @@
 -- DLG: Einstellungen im Ethos-Menü (Modell › Bildschirme › Widget antippen, oder Widget lange drücken ›
--- Widget konfigurieren). Baut sich aus felder.lua: Gruppen als aufklappbare Felder, oben der Knopf zum
--- automatischen Zuweisen der Sensoren. Texte in der gewählten Sprache (felder.lua, texte.lua).
+-- Widget konfigurieren). Baut sich aus felder.lua: Gruppen als aufklappbare Felder. Oben in der gemeinsamen
+-- Reihenfolge aller Luas (Linie, Konzept Abschnitt 6): Sensoren automatisch suchen, Name und Version, Studio-Datei
+-- mit Knopf «Zurück», Studio-Layout, dann die eigenen Knöpfe (Starts löschen, F3K-Arbeitszeit). Texte in der
+-- gewählten Sprache (felder.lua, texte.lua).
 -- Diese Datei bleibt bei einem neuen Lua unverändert.
 return function(w, F, fertig, suche, zurueck, extra)
   local c = w.cfg
@@ -26,45 +28,11 @@ return function(w, F, fertig, suche, zurueck, extra)
   end
   form.addStaticText(form.addLine(name), nil, "Version " .. tostring(w.version or ""))
 
-  -- Alles, was auf der Seite nur per Berührung geht, gibt es auch hier: X14, X10 und X12 haben keine Berührung.
-  -- Auch hier nur über eine Rückfrage.
-  if form.addButton and zurueck then
-    form.addButton(form.addLine(T.mReset or "Reset"), nil, { text = T.mResetKnopf or "Reset", press = function()
-      if not form.openDialog then return end
-      pcall(form.openDialog, {
-        title = T.resetTitel, message = T.resetZeile,
-        buttons = {     -- Ethos zeigt den letzten Knopf links und wählt ihn vor (gemessen 26.1.2): ABBRECHEN zuletzt
-          { label = T.resetJa, action = function() pcall(zurueck) return true end },
-          { label = T.abbrechen, action = function() return true end },
-        },
-      })
-    end })
-  end
-
-  if form.addButton and extra then
-    local nr = 1                                    -- einzelnen Start löschen (Nummer wählen, dann Rückfrage)
-    local zl = form.addLine(T.mLoesch or "Nr.")     -- Zahlenfeld und Knopf je auf einer eigenen Zeile: in einer
-    form.addNumberField(zl, nil, 1, 50, function() return nr end, function(x) nr = x end)   -- Zeile deckten sie sich
-    form.addButton(form.addLine(T.mLoeschKnopf or "Delete selected launch"), nil, { text = T.mResetKnopf or "Delete", press = function()
-      if not form.openDialog or nr > extra.anzahl() then return end
-      pcall(form.openDialog, {
-        title = string.format(T.loeschTitel or "%s", tostring(nr)), message = T.loeschZeile,
-        buttons = {
-          { label = T.loeschJa, action = function() pcall(extra.loesche, nr) return true end },
-          { label = T.abbrechen, action = function() return true end },
-        },
-      })
-    end })
-    form.addButton(form.addLine(T.mAz or "F3K"), nil, { text = T.mAzKnopf or "Start", press = function()
-      pcall(extra.az)
-    end })
-  end
-
   -- Studio-Datei (Lua-Studio): Zustand, «Zurück auf Studio-Stand» (löscht .funke.lua) und Wahl der Datei
   if extra and extra.studioModul then
     local zs = w.studioZustand
     local zt = (zs == "geladen" and T.sGeladen) or (zs == "kaputt" and T.sKaputt) or (zs == "zuNeu" and T.sZuNeu) or T.sFehlt
-    if zs == "geladen" and (w.studioFehler or 0) > 0 then zt = zt .. ", " .. string.format(T.studioFehler, tostring(w.studioFehler)) end
+    if zs == "geladen" and (w.studioFehler or 0) > 0 then zt = zt .. ", " .. string.format(T.sFehler, tostring(w.studioFehler)) end
     local ls = form.addLine(tostring(T.mStudio) .. ": " .. tostring(zt))
     if form.addButton and w.studio then
       form.addButton(ls, nil, { text = T.mStudioK, press = function()
@@ -100,6 +68,40 @@ return function(w, F, fertig, suche, zurueck, extra)
       w.studioWahl = akt > 0 and dateien[akt][1] or ""
       pcall(extra.studioNeu)
     end)
+  end
+
+  -- Alles, was auf der Seite nur per Berührung geht, gibt es auch hier: X14, X10 und X12 haben keine Berührung.
+  -- Auch hier nur über eine Rückfrage.
+  if form.addButton and zurueck then
+    form.addButton(form.addLine(T.mReset or "Reset"), nil, { text = T.mResetKnopf or "Reset", press = function()
+      if not form.openDialog then return end
+      pcall(form.openDialog, {
+        title = T.resetTitel, message = T.resetZeile,
+        buttons = {     -- Ethos zeigt den letzten Knopf links und wählt ihn vor (gemessen 26.1.2): ABBRECHEN zuletzt
+          { label = T.resetJa, action = function() pcall(zurueck) return true end },
+          { label = T.abbrechen, action = function() return true end },
+        },
+      })
+    end })
+  end
+
+  if form.addButton and extra then
+    local nr = 1                                    -- einzelnen Start löschen (Nummer wählen, dann Rückfrage)
+    local zl = form.addLine(T.mLoesch or "Nr.")     -- Zahlenfeld und Knopf je auf einer eigenen Zeile: in einer
+    form.addNumberField(zl, nil, 1, 50, function() return nr end, function(x) nr = x end)   -- Zeile deckten sie sich
+    form.addButton(form.addLine(T.mLoeschKnopf or "Delete selected launch"), nil, { text = T.mResetKnopf or "Delete", press = function()
+      if not form.openDialog or nr > extra.anzahl() then return end
+      pcall(form.openDialog, {
+        title = string.format(T.loeschTitel or "%s", tostring(nr)), message = T.loeschZeile,
+        buttons = {
+          { label = T.loeschJa, action = function() pcall(extra.loesche, nr) return true end },
+          { label = T.abbrechen, action = function() return true end },
+        },
+      })
+    end })
+    form.addButton(form.addLine(T.mAz or "F3K"), nil, { text = T.mAzKnopf or "Start", press = function()
+      pcall(extra.az)
+    end })
   end
 
   local WAHL = {}

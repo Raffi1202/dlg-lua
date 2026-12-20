@@ -15,8 +15,8 @@
   ],
   [
    "scripts/dlg/kern.lua",
-   "  v.vfr = v.tele and w.qVfr and zahl(w.qVfr) or nil",
-   "  v.vfr = v.tele and (w.qVfr and zahl(w.qVfr) or (TEST and TEST.v and TEST.v.vfr)) or nil"
+   "  v.vfr = v.tele and w.qVfr and messwert(w.qVfr) or nil",
+   "  v.vfr = v.tele and (w.qVfr and messwert(w.qVfr) or (TEST and TEST.v and TEST.v.vfr)) or nil"
   ],
   [
    "scripts/dlg/kern.lua",
@@ -53,13 +53,13 @@
   },
   {
    "tipp": [
-    240,
+    419,
     253
    ]
   },
   {
    "zustand": {
-    "seite": 2
+    "seite": 4
    }
   },
   {
@@ -71,7 +71,7 @@
   },
   {
    "tipp": [
-    399,
+    300,
     253
    ]
   },
@@ -82,6 +82,24 @@
   },
   {
    "bild": "docs/bilder-simulator/DLG - Sim 480x272 12 Seite STARTS.png",
+   "schnitt": [
+    480,
+    272
+   ]
+  },
+  {
+   "tipp": [
+    180,
+    253
+   ]
+  },
+  {
+   "zustand": {
+    "seite": 2
+   }
+  },
+  {
+   "bild": "docs/bilder-simulator/DLG - Sim 480x272 33 Seite ELEKTRIK.png",
    "schnitt": [
     480,
     272

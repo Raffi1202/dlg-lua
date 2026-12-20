@@ -15,8 +15,8 @@
   ],
   [
    "scripts/dlg/kern.lua",
-   "  v.vfr = v.tele and w.qVfr and zahl(w.qVfr) or nil",
-   "  v.vfr = v.tele and (w.qVfr and zahl(w.qVfr) or (TEST and TEST.v and TEST.v.vfr)) or nil"
+   "  v.vfr = v.tele and w.qVfr and messwert(w.qVfr) or nil",
+   "  v.vfr = v.tele and (w.qVfr and messwert(w.qVfr) or (TEST and TEST.v and TEST.v.vfr)) or nil"
   ],
   [
    "scripts/dlg/kern.lua",
@@ -58,6 +58,9 @@
     }
    },
    "max": 30000
+  },
+  {
+   "warte": 2000
   },
   {
    "bild": "docs/bilder-simulator/DLG - Sim 640x360 31 Studio Alarm angepasst.png",

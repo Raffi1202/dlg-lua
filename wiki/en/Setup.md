@@ -6,7 +6,7 @@
 
 | Group | What to set |
 |---|---|
-| Sensors | Altitude, Vario, Receiver battery, Link (VFR/LQ). «Find sensors (empty only)» fills empty fields and replaces an RSSI entered by the search with VFR; a source chosen by hand stays (after updating from 0.6.0 or older an RSSI/LQ in the Link field, i.e. anything but VFR, counts as entered by the search). The Link field takes VFR first (then RX VFR, otherwise RSSI/LQ); see [Display](Display.md#link-reception). |
+| Sensors | Altitude, Vario, Receiver battery, Link (VFR/LQ), Cell sensor RX batt., Link 900 MHz (both for the ELECTRICS page). «Find sensors automatically» › «Search (empty only)» fills empty fields and replaces an RSSI entered by the search with VFR; a source chosen by hand stays (after updating from 0.6.0 or older an RSSI/LQ in the Link field, i.e. anything but VFR, counts as entered by the search). The Link field takes VFR first (then RX VFR, otherwise RSSI/LQ); see [Display](Display.md#link-reception). |
 | Launch and landing | Detect launch: automatic (climb above «Launch from climb», default 4.0 m/s) or switch. Detect landing: automatic (below «Landing below alt.», default 2 m, calm for 5 s) or switch. |
 | Launch height | «Launch ends at»: automatic (first sink, max 6 s), switch off (e.g. snapflap) or leaving flight mode (no. 1–8). |
 | F3K | Task, working time switch, poker target time, announce working time. |

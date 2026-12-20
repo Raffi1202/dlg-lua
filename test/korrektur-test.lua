@@ -120,7 +120,7 @@ lauf(w1e, 12)
 local hatMin = w1e.dauer.rxMin ~= nil
 loesche(rx3)
 w1e.tGeloescht = nil
-lauf(w1e, 12, 1)
+lauf(w1e, 16, 1)                     -- 0.7.0: sechs Sensorfelder im Umlauf (vorher vier), darum länger
 pruef("G1. gelöschter Akku: Feld und Tiefstwert zurückgesetzt", hatMin and w1e.cfg.rx == nil and w1e.dauer.rxMin == nil)
 
 -- G2: Alarm-Ursache weg: im Nachlauf (3 s) keine Ansage mehr, Anzeige bleibt

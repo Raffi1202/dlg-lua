@@ -3,8 +3,36 @@
 Die Versionsnummer steht in `src/dlg/main.lua` (`local VERSION`). Sie ist dieselbe in der Anleitung, im
 Paket für die Suite und hier. Der oberste Abschnitt erscheint in der FrSky Suite als Versionshinweis.
 
-## Unveröffentlicht
+## 0.7.0 (20.12.2026)
 
+- Einheitliche Linie aller Ethos-Luas: Farben, Schriften, Kacheln (Radius 8, Rand 1 px, bei Alarm 3 px), Knöpfe,
+  Pillen, Balken und Rückfragen kommen aus dem gemeinsamen Baukasten `linie.lua` (wörtlich gleich in allen Luas).
+  Werte mit genau einem Leerzeichen vor der Einheit (vorher zwei), feste Texte in Grossbuchstaben (START, BEST, MAX, MIN).
+- Neue Seite ELEKTRIK (Seite 2): Empfängerakku mit einem Balken je Zelle (mit Zellensensor, LiPo 3,3–4,2 V, Δ und Tiefstwert)
+  oder einem Balken für den ganzen Akku (8,4 V = voll), darunter der Empfang mit Art (VFR, LQ, RSSI) und Tiefstwert und,
+  wenn zugeordnet, der Empfang 900 MHz (nur Anzeige). Zeilen ohne Sensor entfallen.
+- Tasten unten FLUG | ELEKTRIK | STARTS | F3K (STARTS jetzt Seite 3, F3K Seite 4); die Taste der offenen Seite ist gefüllt.
+- Blättern auch mit dem Drehrad (rechts weiter, links zurück) und durch Antippen des Seitenzählers oben rechts (nur
+  Vollbild); Wischen und Tasten wie bisher.
+- Kompaktfenster (z. B. 784 × 316) mit eigener Ansicht statt gestauchter Seiten: Leiste 36 mit Flugzeit, Zustand und
+  Empfang, auf FLUG das Phasenband und 2 × 4 Felder (zwei frei für Lua-Studio), ELEKTRIK, STARTS und F3K im Kompaktraster.
+  Auch 472 × 210 wird verkleinert gezeichnet statt «nur im Vollbild»; unter 300 × 150 nur Name und Flugzeit.
+- Seite FLUG: Kachel Empfang zeigt den Wert mit Einheit («97 %»), die Art (VFR, LQ, RSSI) und den Tiefstwert in der
+  Zusatzzeile; der Balken links ist bei überwachten Werten (Grenzwert gesetzt) grün bzw. in der Zustandsfarbe, sonst Akzent.
+- Seite STARTS: Spalten Nr. | Dauer | Wurfhöhe mit Kopfzeile, Bestwert grün; Löschknöpfe mit orangem Rand.
+- Seite F3K: Knöpfe und Schriften nach der Linie (vorher fünf verschiedene Schriftgrössen).
+- Menü: zwei neue Sensorfelder (wahlweise) «Zellensensor RX-Akku» und «Empfang 900 MHz» für die Seite ELEKTRIK; die Suche
+  füllt sie nicht. Kopf in der gemeinsamen Reihenfolge: Sensoren automatisch suchen, Name und Version, Studio-Datei (Knopf
+  «Zurück»), Studio-Layout, dann Starts löschen und F3K-Arbeitszeit. Keine Einstellung fällt weg.
+- Speicherformat 2 (die zwei neuen Quellen stehen am Ende): Sensoren und Schalter aus 0.6.0 werden übernommen. Wer
+  zurück auf 0.6.0 geht, muss die Sensoren dort neu zuweisen (0.6.0 kennt das neue Format nicht); Zahlen, Auswahlen
+  und die Startliste bleiben.
+- Lua-Studio: Ansichten nach der Linie (Kachel, Balken links, Ring nur in den zwei Grössen 66/12 und 48/9, sonst als
+  Zahl); die Arbeitszeit öffnet die Seite F3K (jetzt Seite 4). Reservierte Fläche im Kompaktfenster oben jetzt 0–41
+  (vorher 0–51); bestehende Studio-Dateien bleiben gültig.
+- Befehlsgrenze: Werte, Texte und Flächen der Studio-Plätze und der Seite STARTS werden im wakeup vorbereitet, der paint
+  zeichnet nur (grösste Studio-Datei: paint höchstens 7 783, wakeup höchstens 7 902 Befehle, Ziel unter 10 000). Bei vielen
+  Plätzen werden je Aufruf höchstens 6 Plätze neu beschriftet, der Rest im nächsten Bild (0,2 s).
 - Gelöschter Sensor gilt sofort als «kein Wert»: Meldet eine Quelle den Wert 0 und den Namen «---» (in Ethos gelöscht), rechnet DLG nicht mehr mit 0, bis die gedrosselte Löschprüfung das Feld leert. Keine Falschansage («Akku 0 V»), kein Alarm, kein Tiefstwert 0; gilt auch für die VFR-Quelle der Kopfleiste. Beim Löschen des Empfänger-Akkus wird auch sein Tiefstwert gelöscht. Ein echter Wert 0 bei vorhandenem Sensor zählt weiter (Test `test/korrektur-test.lua`).
 - Alarm-Nachlauf: Ist die Ursache weg, bleibt die Meldung noch 3 s sichtbar, es kommt aber keine Ansage, kein Ton und keine Vibration mehr (vorher konnte eine Wiederholung im Nachlauf «Empfang schwach, 100 %» sagen).
 - Kopfleiste VFR: Werte ausserhalb 0 bis 120 % zeigen einen Strich (vorher «VFR -1 %» oder «VFR 121 %» in der Kopfleiste, Strich in der Kachel).
@@ -15,8 +43,9 @@ Paket für die Suite und hier. Der oberste Abschnitt erscheint in der FrSky Suit
   Vario, Empfänger-Akku, Empfang) leer ist und Telemetrie da ist (die ersten 10 Versuche alle 5 s, danach alle 30 s). Die
   Suche besteht aus Schritten, je einer pro Aufruf, jeder weit unter der Befehlsgrenze (vorher eine Suche mit 41 Sensoren
   über 11 000 Befehle in einem Aufruf). Auch «Suchen» im Menü läuft so in Schritten (Test `test/menue-suche-test.lua`).
-- Empfang: ist die Quelle VFR (0xF010, sonst RX VFR 0xF011), steht überall «VFR 97 %» (Kachel, Kopfleiste, Alarme,
-  Ansage), sonst «RSSI 80 dB» (auch in der Kopfleiste). Die Überschrift der Kachel bleibt «EMPFANG»/«LINK». Das Kopfleistenfeld
+- Empfang: ist die Quelle VFR (0xF010, sonst RX VFR 0xF011), steht überall «VFR 97 %» (Kopfleiste, Alarme, Ansage; in
+  der Kachel die Art in der Zusatzzeile), sonst «RSSI 80 dB» (auch in der Kopfleiste). Die Überschrift der Kachel bleibt
+  «EMPFANG»/«LINK». Das Kopfleistenfeld
   VFR zeigt ohne VFR den RSSI in dB, das Feld LQ nur einen echten LQ-Sensor.
 - Empfang auf VFR: Hat die Suche RSSI/LQ eingetragen, merkt sie sich das (Merker «lqAuto», gespeichert in der Datei des
   Modells, kein neues Speicherformat). Beim Einrichten und bei «Suchen» im Menü nimmt das Lua VFR statt eines von der Suche
@@ -31,11 +60,11 @@ Paket für die Suite und hier. Der oberste Abschnitt erscheint in der FrSky Suit
 - Menü «Start löschen Nr.»: Zahlenfeld und Knopf liegen auf getrennten Zeilen (vorher deckten sie sich, das Zahlenfeld
   war nicht sichtbar).
 - Menü «Suchen»: am Ende erscheint der Hinweis «… Sensoren neu zugewiesen»; die Sensorfelder zeigen das Ergebnis beim nächsten Öffnen des Menüs.
-- Erste Sekunden nach dem Start: statt eines leeren Bilds mit «1/1» steht «...» und der Seitenzähler «1/3».
+- Erste Sekunden nach dem Start: statt eines leeren Bilds mit «1/1» steht «...» und der Seitenzähler «1/4».
 - Doku: Installation aus dem Quellcode, Empfangsregel, Menüname «Empfang (VFR/LQ)», Wertebereiche, Empfänger-Akku
   (0xF104), Release-Dateien; test/LIESMICH.md mit allen Tests, Test-Baukasten test/simulator.
 
-*EN: A deleted sensor (value 0, name «---») counts as «no value» at once: no false announcement, alarm or minimum before the throttled check empties the field. After an alarm ends, the message stays visible for 3 s but is no longer announced or vibrated. Header-bar VFR outside 0 to 120 % shows a dash. The menu unit of the link limits follows the source (dB for RSSI, % for VFR/LQ). After updating from 0.6.0 or older an RSSI source stays; press «Search» once in the menu to switch to VFR (from 0.6.0 or older an RSSI/LQ, i.e. anything but VFR, counts as entered by the search). Automatic sensor search no longer runs only on the very first start but while one of the four sensor fields is empty and telemetry is active (10 tries every 5 s, then every 30 s), in small steps below the command limit; «Search» in the menu runs in the same steps. Link: with VFR (0xF010, else RX VFR 0xF011) the display is «VFR 97 %» everywhere (tile, header bar, alarms, announcement), otherwise «RSSI 80 dB»; the tile heading stays «LINK». If the search entered RSSI, the widget takes VFR instead only when setting up and when «Search» is pressed in the menu (marker stored in the model file, no new storage format); during operation the source never changes, the background search only fills empty fields, and a source chosen by hand stays. A sensor deleted in Ethos empties its field (dash, «---» in the menu), the search can fill it again; losing telemetry in flight never empties a field. A sensor that stops sending shows a dash instead of the last value. Link «min» shows 0 at 0 %. Menu «Delete launch no.»: number field and button on separate lines. Menu «Search» shows the hint «… sensors newly assigned» when done; the sensor fields show the result the next time the menu is opened. Placeholder «...» instead of an empty screen right after start. Docs: install from source, link rule, value ranges, receiver battery, release files; test/LIESMICH.md with all tests.*
+*EN: Common look of all Ethos Luas from the shared kit `linie.lua` (colours, fonts, tiles, buttons, pills, bars, dialogs), one space before units. New page ELECTRICS (page 2): receiver battery with one bar per cell (cell sensor) or one bar for the pack, link with type and minimum, 900 MHz link if assigned. Buttons FLIGHT | ELECTRICS | LAUNCHES | F3K (LAUNCHES now page 3, F3K page 4). Page change also with the rotary encoder and by tapping the page counter (full screen). Compact windows (e.g. 784 × 316, down to 472 × 210) get their own view instead of squeezed pages. Link tile shows the value with unit, the type and minimum in the extra line. LAUNCHES with column header and green best value; F3K buttons and fonts unified. Menu: two optional sensor fields (cell sensor RX battery, link 900 MHz); header in the common order; no setting removed. Storage format 2: sensors and switches from 0.6.0 are kept; going back to 0.6.0 needs the sensors assigned again. Lua-Studio views follow the common look; the reserved area at the top of the compact window is now 0–41. Values and shapes are prepared in wakeup (command limit). A deleted sensor (value 0, name «---») counts as «no value» at once: no false announcement, alarm or minimum before the throttled check empties the field. After an alarm ends, the message stays visible for 3 s but is no longer announced or vibrated. Header-bar VFR outside 0 to 120 % shows a dash. The menu unit of the link limits follows the source (dB for RSSI, % for VFR/LQ). After updating from 0.6.0 or older an RSSI source stays; press «Search» once in the menu to switch to VFR (from 0.6.0 or older an RSSI/LQ, i.e. anything but VFR, counts as entered by the search). Automatic sensor search no longer runs only on the very first start but while one of the four sensor fields is empty and telemetry is active (10 tries every 5 s, then every 30 s), in small steps below the command limit; «Search» in the menu runs in the same steps. Link: with VFR (0xF010, else RX VFR 0xF011) the display is «VFR 97 %» everywhere (tile, header bar, alarms, announcement), otherwise «RSSI 80 dB»; the tile heading stays «LINK». If the search entered RSSI, the widget takes VFR instead only when setting up and when «Search» is pressed in the menu (marker stored in the model file, no new storage format); during operation the source never changes, the background search only fills empty fields, and a source chosen by hand stays. A sensor deleted in Ethos empties its field (dash, «---» in the menu), the search can fill it again; losing telemetry in flight never empties a field. A sensor that stops sending shows a dash instead of the last value. Link «min» shows 0 at 0 %. Menu «Delete launch no.»: number field and button on separate lines. Menu «Search» shows the hint «… sensors newly assigned» when done; the sensor fields show the result the next time the menu is opened. Placeholder «...» instead of an empty screen right after start. Docs: install from source, link rule, value ranges, receiver battery, release files; test/LIESMICH.md with all tests.*
 
 ## 0.6.0 (30.11.2026)
 

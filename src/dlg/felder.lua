@@ -38,6 +38,9 @@ M.gruppen = {
     { "vario", "q", { "Vario", "Vario" } },
     { "rx", "q", { "Empfänger-Akku", "Receiver battery" } },
     { "lq", "q", { "Empfang (VFR/LQ)", "Link (VFR/LQ)" } },        -- 0.6.1: Suche nimmt VFR, sonst RSSI/LQ
+    -- Linie 0.7.0 (Seite ELEKTRIK, Konzept Abschnitt 4): beide wahlweise, die Suche füllt sie nicht
+    { "rxZellen", "q", { "Zellensensor RX-Akku", "Cell sensor RX batt." } },
+    { "lq900", "q", { "Empfang 900 MHz", "Link 900 MHz" } },
   } },
   { { "Start und Landung", "Launch and landing" }, {
     { "startArt", "w", { "Start erkennen", "Detect launch" }, 1,
@@ -136,12 +139,15 @@ M.folge = {
   "pa1", "pa2", "pa3", "pa4", "pa5", "pa6", "pa7", "pa8", "pokerZiel", "cStarts",
   "design",
   "kp1", "kp2", "kp3", "kf1", "kf2", "kf3",                                         -- 0.6.0 Kopfleiste (nur Datei)
+  "rxZellen", "lq900",                                                              -- 0.7.0 Quellen 9 und 10
 }
 
 -- Kennung des Speicherformats: erhöhen, wenn sich die Reihenfolge der Quellen in M.folge doch einmal ändert.
 -- «design» (0.4.0) und die Kopfleiste kp1..kf3 (0.6.0) sind Zahlen und stehen in der Datei, nicht im Widget-Speicher:
--- darum kein neues FORMAT.
-M.FORMAT = 1
+-- darum kein neues FORMAT. 0.7.0: zwei neue Quellen (rxZellen, lq900) am Ende, darum FORMAT 2. Format 1 hatte die
+-- ersten 8 Quellen und wird mit dieser Anzahl gelesen (Wechsel von 0.6.0 ohne Verlust).
+M.FORMAT = 2
+local QUELLEN_JE_FORMAT = { [1] = 8, [2] = 10 }
 
 -- Feld zu einem Namen (Verzeichnis einmal aufbauen: Ethos begrenzt die Befehle je Aufruf).
 local INDEX = nil
@@ -303,10 +309,12 @@ function M.lies(w)
       return nil
     end
     local q = quellen()
-    if hol("fmt") == M.FORMAT then
+    local fmt = hol("fmt")
+    local anz = QUELLEN_JE_FORMAT[fmt]
+    if anz then
       local werte = {}
-      for i = 1, #q do werte[i] = hol("q" .. i) end
-      if hol("ende") == M.FORMAT then
+      for i = 1, math.min(anz, #q) do werte[i] = hol("q" .. i) end
+      if hol("ende") == fmt then
         gefunden = true
         for i, name in ipairs(q) do c[name] = istQuelle(werte[i]) and werte[i] or nil end
       else

@@ -94,7 +94,7 @@ pruef("3. Sensoren ausgefallen: Strich statt Altwert", w3.v.h == nil and w3.v.vs
 alt.lebt = true
 lauf(w3, 3)
 pruef("3. Höhe kommt zurück", w3.v.h == 34 and w3.v.vs == nil)
--- 4. Platzhalter: vor dem Laden der Seite zeigt das Bild «...» und der Zähler «1/3»
+-- 4. Platzhalter: vor dem Laden der Seite zeigt das Bild «...» und der Zähler «1/4» (0.7.0: vier Seiten)
 local K4 = assert(loadfile("kern.lua"))()          -- frisches Modul: noch keine Seite geladen
 K4.DIR = ""
 local w4 = K4.neu()
@@ -104,9 +104,9 @@ for i = 1, 6 do
   w4.v.tele = true pcall(K4.wecke, w4)
   for k in pairs(TEXTE) do TEXTE[k] = nil end
   pcall(K4.zeichne, w4)
-  if hat(TEXTE, "...") and hat(TEXTE, "1/3") then gezeigt = true end
+  if hat(TEXTE, "...") and hat(TEXTE, "1/4") then gezeigt = true end
 end
-pruef("4. Platzhalter «...» mit Seitenzähler 1/3 gezeigt", gezeigt)
+pruef("4. Platzhalter «...» mit Seitenzähler 1/4 gezeigt", gezeigt)
 -- 5. Befehlsgrenze: jeder Suchschritt bleibt bei 60 Sensoren weit unter 10 000 Befehlen (alt: eine Suche mit 41 Sensoren 11 083)
 local viele = {}
 for i = 1, 59 do viele[i] = Q(0x5000 + i, "Sensor " .. i, 1, "V") end

@@ -87,12 +87,23 @@ pruef("Rundlauf neue Version: alle Einstellungen gleich" .. (#rAbw > 0 and (" ("
 local w4 = { name = "DLG" }
 local g4 = A.lies(w4)
 if A.startHappen then while not A.startHappen(w4, 10) do end end
-local zAbw = {}
+-- Hat die neue Version ein neues Speicherformat (0.7.0: FORMAT 2 mit zwei neuen Quellen am Ende), kennt die
+-- Vorversion es nicht: dann fehlen ihr nur die Quellen (Sensoren, Schalter; neu zuweisen oder «Suchen»), alle Zahlen,
+-- Auswahlen und die Startliste aus der Datei bleiben.
+local neuesFormat = A.FORMAT ~= N.FORMAT
+local zAbw, qWeg = {}, 0
 for k, v in pairs(vorher) do
   local x = w4.cfg[k]
-  if not ((isQ(v) and isQ(x) and x.n == v.n) or x == v) then zAbw[#zAbw + 1] = k end
+  if not ((isQ(v) and isQ(x) and x.n == v.n) or x == v) then
+    if neuesFormat and isQ(v) and x == nil then qWeg = qWeg + 1 else zAbw[#zAbw + 1] = k end
+  end
 end
 pruef("Rückweg: Vorversion liest Speicher (FORMAT gleich)", g4 == true)
-pruef("Rückweg: alle Einstellungen der Vorversion gleich" .. (#zAbw > 0 and (" (" .. table.concat(zAbw, ", ") .. ")") or ""), #zAbw == 0)
+if neuesFormat then
+  print(string.format("info   Rückweg: Speicherformat %s -> %s, die Vorversion verliert %d Quellen (neu zuweisen)",
+    tostring(A.FORMAT), tostring(N.FORMAT), qWeg))
+end
+pruef("Rückweg: alle Einstellungen der Vorversion gleich" .. (neuesFormat and " (ohne Quellen)" or "")
+  .. (#zAbw > 0 and (" (" .. table.concat(zAbw, ", ") .. ")") or ""), #zAbw == 0)
 pruef("Rückweg: Startliste erhalten", w4.liste and #w4.liste == 1)
 print(fehler == 0 and "ERGEBNIS: kein Fehler" or ("ERGEBNIS: " .. fehler .. " Fehler"))

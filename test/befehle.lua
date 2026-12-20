@@ -24,7 +24,8 @@ do
 end
 -- Zählt die Lua-Befehle je Aufruf von wakeup (K.wecke) und paint (K.zeichne) auf dem Mac, ohne Simulator.
 -- Schlimmster Fall: 50 Starts in der Liste, Flug und Wurf laufen, F3K-Runde mit vielen Flügen, Warnungen an,
--- alle drei Seiten, alle vier Displaygrössen. Grenzen nach Auftrag: paint < 10 000, wakeup < 5 000.
+-- alle vier Seiten (Linie 0.7.0: FLUG, ELEKTRIK mit 14 Zellen und 900 MHz, STARTS, F3K), alle Displaygrössen im
+-- Vollbild und im Kompaktfenster. Grenzen nach Auftrag: paint < 10 000, wakeup < 5 000.
 -- Misst auch event, read, write und configure (Menü). Endet mit Exit-Code 1 über einer harten Obergrenze.
 -- Einfacher Aufruf aus dem Projektordner (legt den Arbeitsordner selbst an, beide Designs):
 --   /opt/homebrew/opt/lua@5.4/bin/lua test/last-test.lua
@@ -33,7 +34,12 @@ local function nichts() end
 local HOEHE = { 12, 14, 16, 20, 26, 34, 46 }
 FONT_XXS, FONT_XS, FONT_S, FONT_STD, FONT_L, FONT_XL, FONT_XXL = 1, 2, 3, 4, 5, 6, 7
 local schrift, W, H = 4, 800, 480
+-- Die Zeichenbefehle von Ethos sind C-Funktionen: auf dem Sender zählt ihr Aufruf als ein Befehl, ihr Inneres nicht.
+-- Darum stehen sie hier als eigene Einträge (0.7.0); ohne Eintrag ginge jeder Aufruf zusätzlich über __index (Lua) und
+-- würde mitgezählt. getTextSize bleibt als Lua-Funktion (zählt weiter mit, also eher zu hoch gemessen).
 lcd = setmetatable({
+  drawFilledRectangle = nichts, drawFilledCircle = nichts, drawText = nichts, drawLine = nichts, drawRectangle = nichts,
+  drawAnnulusSector = nichts, drawFilledTriangle = nichts, drawCircle = nichts, color = nichts, invalidate = nichts,
   RGB = function(r, g, b) return r * 65536 + g * 256 + b end,
   font = function(f) schrift = f end,
   getTextSize = function(t) return #tostring(t) * HOEHE[schrift] * 0.55, HOEHE[schrift] end,
@@ -54,12 +60,22 @@ local stub
 stub = setmetatable({}, { __index = function() return function() return stub end end, __call = function() return stub end })
 form = stub
 EVT_TOUCH, TOUCH_START, TOUCH_MOVE, TOUCH_END = 1, 1, 2, 3
+EVT_KEY, KEY_ROTARY_RIGHT, KEY_ROTARY_LEFT = 2, 101, 102
+OPTION_CELL_COUNT = 1000
+OPTION_CELL_INDEX = function(i) return 1000 + i end
+-- Linie 0.7.0: Vollbild und Kompaktfenster (784 × 316, 630 × 258, 472 × 210)
+local GROESSEN = { { 800, 480 }, { 640, 360 }, { 480, 320 }, { 480, 272 }, { 784, 316 }, { 630, 258 }, { 472, 210 } }
+local SEITEN = 4
 local K = assert(loadfile("kern.lua"), "kern.lua fehlt: test/last-test.lua aus dem Projektordner starten")()
 local w = K.neu()
 w.cfg.design = DESIGN
 w.cfg.lqWarn, w.cfg.lqAlarm, w.cfg.rxWarn, w.cfg.rxAlarm, w.cfg.aufgabe = 50, 35, 72, 65, 10
 local Q = function(v) return { value = function() return v end, stringValue = function() return "" end } end
 w.cfg.hoehe, w.cfg.vario, w.cfg.rx, w.cfg.lq = Q(40), Q(5), Q(6.0), Q(20)
+-- Seite ELEKTRIK im schlimmsten Fall: Zellensensor mit 14 Zellen, Empfang 900 MHz
+w.cfg.rxZellen = { value = function(_, o) if o == OPTION_CELL_COUNT then return 14 end return o and (3.6 + (o - 1000) * 0.02) or 50 end,
+  stringValue = function() return "" end }
+w.cfg.lq900 = Q(76)
 -- Kopfleiste (0.6.0): vier Einstellungen (Werk, Zeichen, Texte, Empfang), jede über alle Grössen und Seiten; Flugphase, VFR und
 -- Senderakku haben Werte, damit jede Pille und jedes Feld gezeichnet wird
 w.qPhase, w.qVfr, w.qSender = Q(4), Q(87), Q(7.6)
@@ -83,9 +99,9 @@ local function zaehle(name, ...)
   return n
 end
 for kv = 1, #KOPFV do                               -- jede Kopf-Einstellung über alle Grössen und Seiten
-for _, g in ipairs({ { 800, 480 }, { 640, 360 }, { 480, 320 }, { 480, 272 } }) do
+for _, g in ipairs(GROESSEN) do
   W, H = g[1], g[2]
-  for seite = 1, 3 do
+  for seite = 1, SEITEN do
     w.seite = seite
     for k = 1, 30 do
       uhr = uhr + 0.21
@@ -157,9 +173,9 @@ print(string.format("Studio-Datei: Zustand %s, %s Fehler, nach %d Aufrufen", tos
 assert(w.studio, "Studio-Datei nicht geladen")
 for _ = 1, 700 do uhr = uhr + 0.21 K.wecke(w) end    -- Kurven füllen (120 Punkte je Kurve), ohne zu zählen
 for kv = 1, #KOPFV do                               -- jede Kopf-Einstellung über alle Grössen und Seiten
-for _, g in ipairs({ { 800, 480 }, { 640, 360 }, { 480, 320 }, { 480, 272 } }) do
+for _, g in ipairs(GROESSEN) do
   W, H = g[1], g[2]
-  for seite = 1, 3 do
+  for seite = 1, SEITEN do
     w.seite = seite
     for k = 1, 30 do
       uhr = uhr + 0.21
@@ -182,8 +198,9 @@ assert(#w.liste == 50, "Startliste nach den Häppchen nicht vollständig: " .. #
 w.cfg.design = DESIGN
 for _ = 1, 400 do uhr = uhr + 0.11 K.wecke(w) K.zeichne(w) if w.studioFertig and w.studio then break end end
 zaehle("menue", w)
-W, H = 800, 480
-for seite = 1, 3 do
+for _, g in ipairs({ { 800, 480 }, { 784, 316 } }) do
+W, H = g[1], g[2]
+for seite = 1, SEITEN do
   w.seite, w.dialog = seite, nil
   uhr = uhr + 0.3 K.wecke(w) K.zeichne(w)
   for i = 1, (w.nZiele or 0) do
@@ -198,7 +215,19 @@ for seite = 1, 3 do
   zaehle("ereignis", w, EVT_TOUCH, TOUCH_START, 600, 300)
   zaehle("ereignis", w, EVT_TOUCH, TOUCH_MOVE, 300, 300)
   zaehle("ereignis", w, EVT_TOUCH, TOUCH_END, 300, 300)
+  w.seite = seite                                  -- Drehrad (Entscheid 5): rechts und links
+  zaehle("ereignis", w, EVT_KEY, KEY_ROTARY_RIGHT, 0, 0)
+  zaehle("ereignis", w, EVT_KEY, KEY_ROTARY_LEFT, 0, 0)
 end
+end
+-- Drehrad und Seitenzähler: rechts 1 -> 4, links zurück; «weiter» springt von 4 auf 1
+w.seite, w.dialog = 1, nil
+for _ = 1, 5 do K.ereignis(w, EVT_KEY, KEY_ROTARY_RIGHT, 0, 0) end
+assert(w.seite == 4, "Drehrad rechts: Seite " .. tostring(w.seite))
+for _ = 1, 5 do K.ereignis(w, EVT_KEY, KEY_ROTARY_LEFT, 0, 0) end
+assert(w.seite == 1, "Drehrad links: Seite " .. tostring(w.seite))
+for i = 1, 4 do K.knopf(w, "weiter", uhr) assert(w.seite == i % 4 + 1, "Seitenzähler: Seite " .. tostring(w.seite)) end
+print("Drehrad und Seitenzähler: ok")
 print(string.format("Mit Studio-Datei: read %d, write %d, configure %d", max.lies, max.schreibe, max.menue))
 -- Rundlauf: keine .neu-Datei liegt mehr, die Startliste ist vollständig zurückgelesen (oben geprüft)
 local p = io.popen("ls daten 2>/dev/null")

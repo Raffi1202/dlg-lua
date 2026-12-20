@@ -8,7 +8,7 @@ This project is open source and free. If you like it, you can support it with a 
 
 > **Configure on your PC with [Lua-Studio](https://github.com/Raffi1202/lua-studio)** – arrange the FLIGHT page, choose values and limits, then transfer to the radio.
 
-**DLG** is an Ethos widget (full screen) for discus launch gliders (DLG, F3K) on FrSky radios with a colour display. It shows the active flight mode large and in colour, measures the launch height of every launch, keeps a launch list and helps with all F3K tasks with working time, announcements and score. Display, menu and voice in German and English.
+**DLG** is an Ethos widget (full screen, also as compact view in smaller windows) for discus launch gliders (DLG, F3K) on FrSky radios with a colour display. It shows the active flight mode large and in colour, measures the launch height of every launch, keeps a launch list and helps with all F3K tasks with working time, announcements and score. Display, menu and voice in German and English.
 
 | FLIGHT page (dark) | FLIGHT page (light) | Alarm |
 |---|---|---|
@@ -22,6 +22,8 @@ This project is open source and free. If you like it, you can support it with a 
 - **Launch height**: highest point until the end of the launch; end selectable: automatic, switch off (e.g. snapflap) or leaving a flight mode. Announced.
 - **F3K**: all tasks A–N according to FAI Sporting Code Vol. F3 (2025), working time with announcements, score, poker with target times, round survives power off.
 - **Launch list**: last 50 launches with launch height and flight time, best value, every entry deletable.
+- **Four pages** FLIGHT, ELECTRICS, LAUNCHES, F3K: buttons at the bottom, swiping, rotary encoder or tapping the page counter; same line as the other Lua scripts (tiles with state bar, buttons).
+- **ELECTRICS**: receiver battery with cells (cell sensor), Δ and min value, link and 900 MHz link.
 - **Header bar** selectable (menu › Display › Header): up to 3 pills (state, flight mode) and 3 fields (VFR, RSSI, LQ, receiver battery, radio battery, signal bars, flight time, clock, model name, flight number).
 - **Vario** as display only (no vario tone, no thermal hint), altitude, receiver battery and link with warning and alarm.
 

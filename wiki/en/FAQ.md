@@ -1,6 +1,6 @@
 # FAQ
 
-**Dashes instead of values?** No telemetry, no sensor chosen (menu › «Find sensors (empty only)»), or the sensor stopped sending.
+**Dashes instead of values?** No telemetry, no sensor chosen (menu › «Find sensors automatically» › «Search (empty only)»), or the sensor stopped sending.
 
 **Sensors deleted or searched again?** If a sensor is deleted in Ethos, DLG empties its field (dash on the screen, «---» in the menu). Press «Search» (or wait for the automatic search): it fills empty fields again. Losing telemetry in flight never empties a field.
 

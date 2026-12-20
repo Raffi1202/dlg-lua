@@ -15,18 +15,18 @@
   ],
   [
    "scripts/dlg/kern.lua",
-   "  v.vfr = v.tele and w.qVfr and zahl(w.qVfr) or nil",
-   "  v.vfr = v.tele and (w.qVfr and zahl(w.qVfr) or (TEST and TEST.v and TEST.v.vfr)) or nil"
+   "  v.vfr = v.tele and w.qVfr and messwert(w.qVfr) or nil",
+   "  v.vfr = v.tele and (w.qVfr and messwert(w.qVfr) or (TEST and TEST.v and TEST.v.vfr)) or nil"
   ],
   [
    "scripts/dlg/main.lua",
-   "    local f, e = loadfile(\"kern.lua\")",
-   "    collectgarbage() print(\"SPEICHER vor Laden frei\", system.getMemoryUsage().luaRamAvailable)\n    local f, e = loadfile(\"kern.lua\")"
+   "    local f, e = loadfile(DIR .. \"kern.lua\")",
+   "    collectgarbage() print(\"SPEICHER vor Laden frei\", system.getMemoryUsage().luaRamAvailable)\n    local f, e = loadfile(DIR .. \"kern.lua\")"
   ],
   [
    "scripts/dlg/kern.lua",
-   "  Z.kopf(w, L)\n",
-   "  Z.kopf(w, L)\n  NPAINT=(NPAINT or 0)+1 if NPAINT==10 or NPAINT==60 then collectgarbage() print(\"SPEICHER nach \"..NPAINT..\" Bildern frei\", system.getMemoryUsage().luaRamAvailable) end\n"
+   "  Z.grund(L)\n",
+   "  Z.grund(L)\n  NPAINT=(NPAINT or 0)+1 if NPAINT==10 or NPAINT==60 or NPAINT==120 or NPAINT==180 then collectgarbage() print(\"SPEICHER nach \"..NPAINT..\" Bildern frei (Seite \"..tostring(w.seite)..\")\", system.getMemoryUsage().luaRamAvailable) end\n"
   ],
   [
    "scripts/dlg/kern.lua",
@@ -45,7 +45,7 @@
   },
   {
    "tipp": [
-    400,
+    301,
     454
    ]
   },
@@ -54,7 +54,16 @@
   },
   {
    "tipp": [
-    664,
+    499,
+    454
+   ]
+  },
+  {
+   "warte": 3000
+  },
+  {
+   "tipp": [
+    698,
     454
    ]
   },

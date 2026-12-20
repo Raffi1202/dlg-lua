@@ -8,7 +8,7 @@ Dieses Projekt ist Open Source und kostenlos. Wenn es dir gefällt, kannst du es
 
 > **Am PC einrichten mit [Lua-Studio](https://github.com/Raffi1202/lua-studio)** – Seite FLUG anordnen, Werte und Grenzen wählen, dann auf den Sender übertragen.
 
-**DLG** ist ein Ethos-Widget (Vollbild) für Wurfgleiter (DLG, F3K) auf FrSky-Sendern mit Farbdisplay. Es zeigt die aktive Flugphase gross und farbig, misst die Wurfhöhe jedes Starts, führt eine Startliste und hilft bei allen F3K-Aufgaben mit Arbeitszeit, Ansagen und Wertung. Anzeige, Menü und Ansagen deutsch und englisch.
+**DLG** ist ein Ethos-Widget (Vollbild, auch in kleineren Fenstern als Kompaktansicht) für Wurfgleiter (DLG, F3K) auf FrSky-Sendern mit Farbdisplay. Es zeigt die aktive Flugphase gross und farbig, misst die Wurfhöhe jedes Starts, führt eine Startliste und hilft bei allen F3K-Aufgaben mit Arbeitszeit, Ansagen und Wertung. Anzeige, Menü und Ansagen deutsch und englisch.
 
 | Seite FLUG (dunkel) | Seite FLUG (hell) | Alarm |
 |---|---|---|
@@ -21,6 +21,8 @@ Dieses Projekt ist Open Source und kostenlos. Wenn es dir gefällt, kannst du es
 - **Flugphase**: Name aus Ethos, Farbe je Phase, Ansage beim Wechsel mit Namen (Start, Zoom, Speed, Thermik, Strecke, Landung, Normal).
 - **Wurfhöhe**: höchster Punkt bis zum Wurf-Ende; Ende wählbar: automatisch, Schalter aus (z. B. Snapflap) oder Flugphase verlassen. Wird angesagt.
 - **F3K**: alle Aufgaben A–N nach FAI Sporting Code Vol. F3 (2025), Arbeitszeit mit Ansagen, Wertung, Poker mit Zielzeiten, Runde übersteht das Ausschalten.
+- **Vier Seiten** FLUG, ELEKTRIK, STARTS, F3K: Tasten unten, Wischen, Drehrad oder Seitenzähler antippen; gleiche Linie wie die anderen Luas (Kacheln mit Zustandsstreifen, Tasten).
+- **ELEKTRIK**: Empfänger-Akku mit Zellen (Zellensensor), Δ und Min-Wert, Empfang und 900-MHz-Empfang.
 - **Startliste**: letzte 50 Starts mit Wurfhöhe und Flugzeit, Bestwert, jeder Eintrag einzeln löschbar.
 - **Kopfleiste** wählbar (Menü › Anzeige › Kopfleiste): bis 3 Pillen (Zustand, Flugphase) und 3 Felder (VFR, RSSI, LQ, Empfängerakku, Senderakku, Empfangsbalken, Flugzeit, Uhrzeit, Modellname, Flugnummer).
 - **Vario** nur als Anzeige (kein Vario-Ton, kein Thermik-Hinweis), Höhe, Empfänger-Akku und Empfang mit Warnung und Alarm.

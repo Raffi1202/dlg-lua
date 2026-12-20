@@ -2,7 +2,7 @@
 -- ohne Symbole und ohne fette Einheit: nur Schmuck aus Text, Linie und Rahmen).
 -- Wird nur geladen, wenn zur Fenstergrösse eine Studio-Ansicht passt. Rechnet nichts aus: Werte kommen aus
 -- studio.lua (M.wert), Zustände aus den Grenzen (kern.lua bzw. studio.lua), Min/Max/Mittel und Kurven aus M.wecke.
--- Ersetzt nur die Seite FLUG; F3K und STARTS bleiben wie ohne Studio-Datei. Kopfzeile und Seitentasten zeichnet der
+-- Ersetzt nur die Seite FLUG; ELEKTRIK, STARTS und F3K bleiben wie ohne Studio-Datei. Kopfzeile und Seitentasten zeichnet der
 -- Kern bzw. diese Datei selbst (reservierte Flächen, studio/beschreibung.json).
 local A = {}
 local floor, max, min = math.floor, math.max, math.min
@@ -35,16 +35,53 @@ local function farbeVon(q, k, st, x)
   return k.fG
 end
 
--- Kachel: eine gefüllte Fläche; nur bei Alarm mit rotem Rand (Befehlsgrenze: 16 Plätze je Bild)
--- Kachel: eine gefüllte Fläche; nur bei Alarm mit rotem Rand (Befehlsgrenze: bis 16 Plätze je Bild)
-local function kachel(q, k, st)
-  lcd.color(st == 2 and k.fA or k.hg)
-  lcd.drawFilledRectangle(q.x, q.y, q.b, q.h)
-  if st == 2 then
-    local d = k.rand
-    lcd.color(k.hg)
-    lcd.drawFilledRectangle(q.x + d, q.y + d, q.b - 2 * d, q.h - 2 * d)
+-- Linie: Kachel Radius 8, Rand 1 px, bei Alarm 3 px in der Alarmfarbe; Hintergrund aus der Studio-Datei.
+-- Die Flächen rechnet fest() einmal (k.gK, k.gI), hier wird nur gezeichnet (Befehlsgrenze mit 16 Plätzen).
+local function kachel(Z, k, st)
+  Z.rundZ(k.gK, st == 2 and k.fA or k.C.rand)
+  local g = st == 2 and k.gIA or k.gI                -- Innenfläche: zwei Rechtecke, Ecken 2 Pixel abgeschrägt
+  if g then
+    local l = lcd
+    l.color(k.hg)
+    l.drawFilledRectangle(g[1], g[2], g[3], g[4])
+    l.drawFilledRectangle(g[5], g[6], g[7], g[8])
   end
+end
+
+-- Innenfläche einer Kachel mit Rand d wie Z.innen (linie.lua), als Zahlen für kachel()
+local function innenG(x, y, b, h, d)
+  x, y, b, h = floor(x) + d, floor(y) + d, floor(b) - 2 * d, floor(h) - 2 * d
+  if b < 5 or h < 5 then return nil end
+  return { x + 2, y, b - 4, h, x, y + 2, b, h - 4 }
+end
+
+-- Linie, Entscheid 2 A: Balken links (Kachel) in der Zustandsfarbe, wenn der Wert überwacht wird, sonst in Akzent
+local function balkenLinks(Z, k, st, ueber)
+  local C, g = k.C, k.gB
+  local l = lcd
+  l.color(ueber and Z.stufenFarbe(st or 0, C.gruen) or C.akzent)
+  l.drawFilledRectangle(g[1], g[2], g[3], g[4])
+end
+
+-- Ring nur in den zwei Grössen der Linie (Aussenradius 66 / Strich 12 oder 48 / 9). Rückgabe: Radius, Strich,
+-- Raum oben und unten; nil = keine passt (der Platz zeigt den Wert dann als Zahl)
+local function ringGroesse(L, b, h)
+  local s = L.s
+  for _, r in ipairs({ { 66, 12, 32, 28 }, { 48, 9, 24, 22 } }) do
+    local ra = r[1] * s
+    if h - (r[3] + r[4]) * s >= ra * 1.71 and b >= 2 * ra + 12 * s then return ra, r[2] * s, r[3] * s, r[4] * s end
+  end
+  return nil
+end
+
+-- Schriftfarbe zu einer Flächenfarbe: Rot, Orange und Grün der Linie als Schrift (hell dunkler), Grundfarbe ohne
+-- eigene Farbe aus der Studio-Datei als Hinweisschrift
+local function schrift(C, f, k)
+  if f == C.rot then return C.sRot end
+  if f == C.orange then return C.sOrange end
+  if f == C.gruen then return C.sGruen end
+  if f == k.fG and k.fGStd then return C.hinweisSchrift end
+  return f
 end
 
 local function zusatzText(w, q, Z, dez, eh, zeit)
@@ -62,7 +99,7 @@ local function phaseTF(w, Z)
   local v, C = w.v, Z.C
   local nr = v.phase
   local t = v.phaseName or (nr and string.format(w.T.phaseNr, tostring(nr))) or nil
-  local f = nr and Z.PHASET[w.cfg["fp" .. nr] or 1] or C.grau   -- Phasenfarbe als Schrift
+  local f = nr and Z.PHASET[w.cfg["fp" .. nr] or 1] or C.grau   -- Phasenfarbe als Schrift (Studio-Status)
   return t, f
 end
 
@@ -94,11 +131,13 @@ local function fest(w, L, Z, q, ST, eh, name)
   local C, h = Z.C, q.h
   -- eigener dunkler Hintergrund im hellen Design: der ganze Platz mit der dunklen Tabelle (Titel, Nebentext, Balken)
   local hg = q.hintergrund
-  if hg and Z.hell and (0.299 * (hg[1] or 0) + 0.587 * (hg[2] or 0) + 0.114 * (hg[3] or 0)) / 255 < 0.5 then C = Z.dunkle() end
+  if hg and Z.hell and (0.299 * (hg[1] or 0) + 0.587 * (hg[2] or 0) + 0.114 * (hg[3] or 0)) / 255 < 0.5 then C = Z.CD end
   local def = q.art == "lua" and ST.WERTE[q.s]
   local k = { sp = w.sp, eh0 = eh, s = L.s, def = def, zeit = def and def.zeit, u = def and def.u, titel = q.titel or name }
   k.th = min(18, max(9, h * 0.2))                   -- Titelhöhe in Pixeln
   k.pad = max(4, floor(8 * L.s))
+  k.tx = floor((L.kompakt and 12 or 16) * L.s)       -- Titel links: rechts vom Balken links (Linie)
+  k.r8 = floor(8 * L.s)
   k.ohneEh = q.ohneEinheit or k.zeit or q.darst == "status" or (eh ~= "" and imTitel(k.titel, eh))
   k.lo = q.min or (def and def[4]) or 0
   k.hi = q.max or (def and def[5]) or 100
@@ -106,11 +145,19 @@ local function fest(w, L, Z, q, ST, eh, name)
   k.uA, k.uW = k.u and (k.u .. "Alarm"), k.u and (k.u .. "Warn")
   k.fehltArt = q.art == "sensor" or q.art == "kanal"
   k.C = C
-  k.hg, k.fA, k.fW, k.fG = rgb(q.hintergrund, C.panel), rgb(q.farbeAlarm, C.rot), rgb(q.farbeWarn, C.orange), rgb(q.farbe, C.hblau)
-  k.rand = max(2, floor(3 * L.s))
+  k.hg, k.fA, k.fW, k.fG = rgb(q.hintergrund, C.kachel), rgb(q.farbeAlarm, C.rot), rgb(q.farbeWarn, C.orange), rgb(q.farbe, C.akzent)
+  k.fGStd = q.farbe == nil
+  k.rand = max(2, floor(3 * L.s + 0.5))
+  if q.darst == "ring" then k.ra, k.sw, k.rob, k.run = ringGroesse(L, q.b, q.h) end
+  k.d = (q.darst == "ring" and not k.ra) and "zahl" or q.darst   -- Linie: passt keine der zwei Ringgrössen, als Zahl
+  local s = L.s
+  k.gK = Z.rundG(q.x, q.y, q.b, q.h, k.r8)
+  k.gI, k.gIA = innenG(q.x, q.y, q.b, q.h, 1), innenG(q.x, q.y, q.b, q.h, k.rand)
+  if L.kompakt then k.gB = { floor(q.x + 3 * s), floor(q.y + 8 * s), max(2, floor(3 * s + 0.5)), floor(q.h - 16 * s + 0.5) }
+  else k.gB = { floor(q.x + 4 * s), floor(q.y + 10 * s), max(2, floor(4 * s + 0.5)), floor(q.h - 20 * s + 0.5) } end
   -- Titel: Schriftstufe einmal wählen (paint zeichnet ohne Messen, Befehlsgrenze mit Kopfleiste, 0.6.0)
   local d, b = q.darst, q.b
-  local tb = (d == "balken_w" or d == "kurve") and max(8, b * 0.5) or max(8, b - 2 * k.pad)
+  local tb = (d == "balken_w" or d == "kurve") and max(8, b * 0.5 - (k.tx - k.pad)) or max(8, b - k.tx - k.pad)
   k.tI = type(k.titel) == "string" and Z.stufeText(L, k.titel, gr(L, k.th), tb) or 1
   if q.stufen then
     k.stufen = {}
@@ -120,96 +167,167 @@ local function fest(w, L, Z, q, ST, eh, name)
   return k
 end
 
-local function zeichnePlatz(w, L, Z, q, ST, i, unten)
-  q = gekuerzt(q, unten)
-  if q == nil then return end
-  local x0, y0, b, h = q.x, q.y, q.b, q.h
-  if q.art == "leer" then lcd.color(rgb(q.hintergrund, Z.C.panel)) lcd.drawFilledRectangle(x0, y0, b, h) return end
-  local x, eh, dez, name = ST.wert(w, q.w, q.art, q.s, w.sp)
-  local k = q.fest
-  if k == nil or k.sp ~= w.sp or k.eh0 ~= eh or k.s ~= L.s then
-    -- je Bild höchstens 3 Plätze neu vorbereiten (sonst macht es wakeup); der Rest steht ein Bild lang leer
-    if (w.festBudget or 0) <= 0 then
-      lcd.color(Z.C.panel)
-      lcd.drawFilledRectangle(x0, y0, b, h)
-      w.festOffen = true
-      return
-    end
-    w.festBudget = w.festBudget - 1
-    k = fest(w, L, Z, q, ST, eh, name)
-  end
-  local C = k.C                                    -- Farbtabelle des Platzes (eigener dunkler Hintergrund: dunkle)
+-- Veränderliches eines Platzes (Wert, Stufe, Farben, Wert- und Zusatztext, Anteil) im wakeup rechnen (A.werte),
+-- dazu alle Texte als fertige Zeichenschritte (Z.textG/Z.wertG, k.o) und die Flächen der Balken. Der paint zeichnet
+-- nur (Befehlsgrenze: bis 16 Plätze mit runden Kacheln nach der Linie, 0.7.0 wie Electric 0.14.0). Die Texte werden
+-- nur neu gerechnet, wenn sich etwas Sichtbares geändert hat; Rückgabe true = neu gerechnet (A.werte zählt mit).
+local function werte(w, L, Z, q, ST, k)
+  local C = k.C
+  local x, eh, dez = ST.wert(w, q.w, q.art, q.s, w.sp)
+  if eh ~= k.eh0 then k.dz = false return end        -- Einheit gewechselt: Festes zuerst neu (A.vorbereiten)
   local zeit = k.zeit
   local st = w.studio.st[q.w]
-  if k.u then st = w.v[k.uA] and 2 or (w.v[k.uW] and 1 or 0) end   -- überwacht: wie Seite FLUG
+  local ueber = st ~= nil                          -- überwacht: Grenzen aus der Studio-Datei oder aus dem Menü
+  if k.u then
+    st = w.v[k.uA] and 2 or (w.v[k.uW] and 1 or 0)   -- wie Seite FLUG
+    ueber = (w.g[k.uW] or w.g[k.uA]) and true or false
+  end
   local fg = farbeVon(q, k, st, x)
-  kachel(q, k, st)
-  local titel, th, pad, d = k.titel, k.th, k.pad, q.darst
   if k.ohneEh then eh = "" end
-  local tx = pad                                        -- Titel links: Abstand vom Rand des Platzes
-  local tb = max(8, b - tx - pad)                       -- Titel links: verfügbare Breite (nie negativ)
-  local tcx = x0 + b / 2
   local fehlt = k.fehltArt and w.studio.quellen[q.w] == false
   local vz = (q.s == "vario" and x and x > 0.05) and "+" or ""
+  local tf = schrift(C, fg, k)
+  k.x, k.st, k.ueber, k.fg, k.tf, k.e2 = x, st, ueber, fg, tf, eh
   local wert = fehlt and "---" or (x ~= nil and vz .. zahlText(Z, x, dez, eh, zeit) or nil)
   local zt = q.zusatz ~= "keine" and zusatzText(w, q, Z, dez, eh, zeit) or nil
-  local lo, hi = k.lo, k.hi
-  local anteil = x and max(0, min(1, (x - lo) / (hi - lo))) or nil
-
+  local an = x and max(0, min(1, (x - k.lo) / (k.hi - k.lo))) or nil
+  k.an = an
+  local d = k.d
+  local t, f = nil, C.grau                         -- Status: Text und Farbe der Flugphase
+  if d == "status" and q.s == "flight_phase" then t, f = phaseTF(w, Z) end
+  if k.o and k.oQ == q and k.oW == wert and k.oZ == zt and k.oSt == st and k.oTf == tf and k.oT == t and k.oF == f
+    and k.oAn == an then
+    k.dz = true
+    return false
+  end
+  k.oQ, k.oW, k.oZ, k.oSt, k.oTf, k.oT, k.oF, k.oAn = q, wert, zt, st, tf, t, f, an
+  local x0, y0, b, h = q.x, q.y, q.b, q.h
+  local titel, th, pad, tx, s = k.titel, k.th, k.pad, k.tx, L.s
+  local o = {}
   if d == "status" then
-    Z.textS(x0 + tx, y0 + pad + th / 2, titel, k.tI, C.dim, LEFT)
-    local t, f = nil, C.grau
-    if q.s == "flight_phase" then t, f = phaseTF(w, Z) end
-    Z.wert(L, x0 + b / 2, y0 + (h + th) / 2 + pad / 2, t, gr(L, min(h * 0.4, 34)), f, CENTERED, b - 2 * pad)
+    Z.textSG(o, x0 + tx, y0 + pad + th / 2, titel, k.tI, C.titel, LEFT)
+    Z.wertG(o, L, x0 + b / 2, y0 + (h + th) / 2 + pad / 2, t, gr(L, min(h * 0.4, 34)), f, CENTERED, b - 2 * pad)
 
   elseif d == "ring" then
-    Z.textS(tcx, y0 + pad + th / 2, titel, k.tI, st == 2 and fg or C.dim, CENTERED)
-    local zh = zt and th or 0
-    local r = min(b * 0.42, (h - th - zh - 3 * pad) * 0.5)
-    local cx, cy = x0 + b / 2, y0 + pad + th + pad + r
-    local ri = max(2, r - max(4, r * 0.22))
-    Z.bogen(cx, cy, ri, r, 225, 495, C.leer)
-    if anteil and anteil > 0 then Z.bogen(cx, cy, ri, r, 225, 225 + anteil * 270, fg) end
+    -- Linie: feste Ringgrösse (66/12 oder 48/9), Titel mittig oben, Zahl 42/34 (kleiner Ring 24/20), Einheit 9
+    -- darunter, Zusatz mittig unten, Streifen oben nach Entscheid 2
+    local ra, sw, ob, un = k.ra, k.sw, k.rob, k.run
+    local gross = ra > 60 * s
+    Z.textG(o, L, x0 + b / 2, y0 + (gross and 19 or 14) * s, titel, gross and 14 or 12, st == 2 and C.titelAlarm or C.titel,
+      CENTERED, b - 16 * s)
+    local cx = x0 + b / 2
+    local cy = y0 + ob + ra + (h - ob - un - ra * 1.71) / 2
+    k.cx, k.cy = cx, cy
     local zahl = fehlt and "---" or (x ~= nil and (zeit and Z.zeit(x) or (vz .. Z.zahl(x, dez))) or nil)
-    Z.wert(L, cx, cy - r * 0.08, zahl, gr(L, r * 0.62), st and st > 0 and fg or C.mark, CENTERED, 2 * ri - 4)
-    if eh ~= "" then Z.text(L, cx, cy + r * 0.38, eh, gr(L, max(8, r * 0.2)), C.dim, CENTERED, 2 * ri - 4) end
-    if zt then Z.text(L, cx, y0 + h - pad - th / 2, zt, gr(L, th), C.dim, CENTERED, b - 2 * pad) end
+    local lang = zahl and #zahl > 3
+    local zg = gross and (lang and 34 or 42) or (lang and 20 or 24)
+    local vy = cy - 4 * s
+    local _, hw = Z.wertG(o, L, cx, vy, zahl, zg, st and st > 0 and tf or C.weiss, CENTERED, 2 * (ra - sw) - 6 * s, true)
+    if eh ~= "" then
+      Z.textG(o, L, cx, vy + max(hw or 0, 16 * s) / 2 + (gross and 9 or 7) * s, eh, 9, C.titel, CENTERED, 2 * (ra - sw) - 10 * s)
+    end
+    if zt then Z.textG(o, L, cx, y0 + h - (gross and 16 or 12) * s, zt, gross and 12 or 10, C.titel, CENTERED, b - 16 * s) end
 
   elseif d == "balken_w" then
-    Z.textS(x0 + tx, y0 + pad + th / 2, titel, k.tI, C.dim, LEFT)
+    Z.textSG(o, x0 + tx, y0 + pad + th / 2, titel, k.tI, C.titel, LEFT)
     local bh = max(6, floor(h * 0.22))
     local by = y0 + h - pad - bh - (zt and th or 0)
     local vh = by - (y0 + pad + th) - pad
-    Z.wert(L, x0 + b - pad, y0 + pad + th / 2 + max(0, vh - th) / 2, wert, gr(L, max(th, min(vh + th, 44))), fg, RIGHT, b * 0.55)
-    Z.rechteck(x0 + pad, by, b - 2 * pad, bh, C.leer)
-    if anteil and anteil > 0 then Z.rechteck(x0 + pad, by, max(2, (b - 2 * pad) * anteil), bh, fg) end
-    if zt then Z.text(L, x0 + b - pad, y0 + h - pad - th / 2, zt, gr(L, th), C.dim, RIGHT, b - 2 * pad) end
+    Z.wertG(o, L, x0 + b - pad, y0 + pad + th / 2 + max(0, vh - th) / 2, wert, gr(L, max(th, min(vh + th, 44))), tf, RIGHT,
+      b * 0.55, true)
+    local bx, bb = x0 + tx, b - tx - pad              -- Balken wie Z.balken der Linie, als fertige Flächen
+    k.gBs = Z.rundG(bx, by, bb, bh, 3 * s)
+    local f = max(0, min(1, an or 0))
+    k.gBf = f > 0 and Z.rundG(bx + 2, by + 2, max(2, (bb - 4) * f), bh - 4, 2 * s) or nil
+    if zt then Z.textG(o, L, x0 + b - pad, y0 + h - pad - th / 2, zt, gr(L, th), C.titel, RIGHT, b - 2 * pad) end
 
   elseif d == "balken_s" then
-    Z.textS(tcx, y0 + pad + th / 2, titel, k.tI, C.dim, CENTERED)
+    Z.textSG(o, x0 + b / 2, y0 + pad + th / 2, titel, k.tI, C.titel, CENTERED)
     local vh = min(30, max(12, h * 0.16))
     local zh = zt and th or 0
     local bt = y0 + 2 * pad + th
     local bhoch = y0 + h - pad - vh - zh - pad - bt
     local bb = min(b * 0.4, 40)
     local bx = x0 + (b - bb) / 2
-    if bhoch > 4 then
-      Z.rechteck(bx, bt, bb, bhoch, C.leer)
-      if anteil and anteil > 0 then local f = max(2, bhoch * anteil) Z.rechteck(bx, bt + bhoch - f, bb, f, fg) end
+    k.gSs, k.gSf = nil, nil
+    if bhoch > 4 then                                 -- senkrechter Balken wie Z.rund und Z.rechteck der Linie
+      k.gSs = Z.rundG(bx, bt, bb, bhoch, 3 * s)
+      if an and an > 0 then
+        local f = max(2, (bhoch - 4) * an)
+        k.gSf = { floor(bx + 2), floor(bt + bhoch - 2 - f), floor(bb - 4 + 0.5), floor(f + 0.5) }
+      end
     end
-    Z.wert(L, x0 + b / 2, y0 + h - pad - zh - vh / 2, wert, gr(L, vh), fg, CENTERED, b - 2 * pad)
-    if zt then Z.text(L, x0 + b / 2, y0 + h - pad - th / 2, zt, gr(L, th), C.dim, CENTERED, b - 2 * pad) end
+    Z.wertG(o, L, x0 + b / 2, y0 + h - pad - zh - vh / 2, wert, gr(L, vh), tf, CENTERED, b - 2 * pad, true)
+    if zt then Z.textG(o, L, x0 + b / 2, y0 + h - pad - th / 2, zt, gr(L, th), C.titel, CENTERED, b - 2 * pad) end
 
   elseif d == "kurve" then
-    Z.textS(x0 + tx, y0 + pad + th / 2, titel, k.tI, C.dim, LEFT)
-    Z.wert(L, x0 + b - pad, y0 + pad + th / 2, wert, gr(L, th * 1.3), fg, RIGHT, b * 0.48)
-    local px, py, pb, ph = x0 + pad, y0 + 2 * pad + th, b - 2 * pad, h - 3 * pad - th - (zt and th or 0)
+    Z.textSG(o, x0 + tx, y0 + pad + th / 2, titel, k.tI, C.titel, LEFT)
+    Z.wertG(o, L, x0 + b - pad, y0 + pad + th / 2, wert, gr(L, th * 1.3), tf, RIGHT, b * 0.48, true)
+    if zt then Z.textG(o, L, x0 + b - pad, y0 + h - pad - th / 2, zt, gr(L, th), C.titel, RIGHT, b - 2 * pad) end
+
+  else                                                   -- "zahl"
+    Z.textSG(o, x0 + tx, y0 + pad + th / 2, titel, k.tI, st == 2 and C.titelAlarm or C.titel, LEFT)
+    local vy = y0 + pad + th + (h - 2 * pad - th - (zt and th or 0)) / 2
+    Z.wertG(o, L, x0 + b - pad, vy, wert, gr(L, min(h * 0.42, 52)), tf, RIGHT, b - tx - pad, true)
+    if zt then Z.textG(o, L, x0 + b - pad, y0 + h - pad - th / 2, zt, gr(L, th), C.titel, RIGHT, b - 2 * pad) end
+  end
+  k.o, k.zt = o, zt
+  k.dz = true
+  return true
+end
+
+local function zeichnePlatz(w, L, Z, q, ST, i, unten)
+  q = gekuerzt(q, unten)
+  if q == nil then return end
+  local x0, y0, b, h = q.x, q.y, q.b, q.h
+  if q.art == "leer" then lcd.color(rgb(q.hintergrund, Z.C.bg)) lcd.drawFilledRectangle(x0, y0, b, h) return end
+  local k = q.fest
+  if k == nil or k.sp ~= w.sp or k.s ~= L.s or k.dz == false then
+    -- Festes und Werte rechnet das wakeup (A.vorbereiten, A.werte); bis dahin bleibt der Platz ein Bild lang leer
+    w.festOffen = true
+    return
+  end
+  if not k.dz then return end                      -- Werte noch nicht gerechnet (A.werte im nächsten wakeup)
+  local C = k.C                                    -- Farbtabelle des Platzes (eigener dunkler Hintergrund: dunkle)
+  local st, ueber, fg, d = k.st, k.ueber, k.fg, k.d
+  kachel(Z, k, st)
+  if d ~= "ring" and d ~= "balken_s" then balkenLinks(Z, k, st, ueber) end
+
+  if d == "ring" then
+    local s = L.s
+    local ra, sw = k.ra, k.sw
+    Z.rechteck(x0 + 10 * s, y0 + 3 * s, b - 20 * s, max(2, floor((ra > 60 * s and 4 or 3) * s + 0.5)),
+      ueber and Z.stufenFarbe(st or 0, C.gruen) or C.akzent)
+    local cx, cy, anteil = k.cx, k.cy, k.an
+    Z.bogen(cx, cy, ra - sw, ra, 225, 495, C.spur)
+    if anteil and anteil > 0 then Z.bogen(cx, cy, ra - sw, ra, 225, 225 + anteil * 270, fg) end
+
+  elseif d == "balken_w" then
+    if k.gBs then                                   -- Balken wie Z.balken, Flächen aus werte() (wakeup)
+      Z.rundZ(k.gBs, C.spur)
+      if k.gBf then Z.rundZ(k.gBf, fg) end
+    end
+
+  elseif d == "balken_s" then
+    if k.gSs then
+      Z.rundZ(k.gSs, C.spur)
+      local g = k.gSf
+      if g then
+        lcd.color(fg)
+        lcd.drawFilledRectangle(g[1], g[2], g[3], g[4])
+      end
+    end
+
+  elseif d == "kurve" then
+    local th, pad, tx = k.th, k.pad, k.tx
+    local px, py, pb, ph = x0 + tx, y0 + 2 * pad + th, b - tx - pad, h - 3 * pad - th - (k.zt and th or 0)
     if ph > 4 then
       Z.rechteck(px, py + ph, pb, 1, C.rand)
       local K = w.studio.kurven[i]
       if K then
         -- Punkte rechnet das wakeup (studio.lua M.kurvePunkte) für diese Lage; hier nur die Linien (Befehlsgrenze, 0.6.0)
         local g = K.g
+        local lo, hi = k.lo, k.hi
         if g == nil or g[1] ~= px or g[2] ~= py or g[3] ~= pb or g[4] ~= ph or g[5] ~= lo or g[6] ~= hi then
           K.g = { px, py, pb, ph, lo, hi }
           if lcd.invalidate then lcd.invalidate() end
@@ -229,18 +347,12 @@ local function zeichnePlatz(w, L, Z, q, ST, i, unten)
         end
       end
     end
-    if zt then Z.text(L, x0 + b - pad, y0 + h - pad - th / 2, zt, gr(L, th), C.dim, RIGHT, b - 2 * pad) end
-
-  else                                                   -- "zahl"
-    Z.textS(x0 + tx, y0 + pad + th / 2, titel, k.tI, st == 2 and fg or C.dim, LEFT)
-    local vy = y0 + pad + th + (h - 2 * pad - th - (zt and th or 0)) / 2
-    Z.wert(L, x0 + b - pad, vy, wert, gr(L, min(h * 0.42, 52)), fg, RIGHT, b - 2 * pad)
-    if zt then Z.text(L, x0 + b - pad, y0 + h - pad - th / 2, zt, gr(L, th), C.dim, RIGHT, b - 2 * pad) end
   end
+  Z.listeZ(k.o)                                    -- Titel, Wert, Einheit, Zusatz (Zeichenschritte aus werte())
 
-  -- antippbar: Starts öffnet die Seite STARTS, die Arbeitszeit die Seite F3K
+  -- antippbar: Starts öffnet die Seite STARTS (3), die Arbeitszeit die Seite F3K (4)
   if q.w == "lua:launches" then Z.ziel(w, "s3", x0, y0, b, h)
-  elseif q.w == "lua:f3k_working_time" then Z.ziel(w, "s2", x0, y0, b, h) end
+  elseif q.w == "lua:f3k_working_time" then Z.ziel(w, "s4", x0, y0, b, h) end
 end
 
 -- Schmuck (Format 2 §3.4, ohne Symbole): nach dem Hintergrund, vor den Plätzen; Farbe fest
@@ -248,7 +360,7 @@ local function deko(L, Z, liste)
   local C = Z.C
   for _, e in ipairs(liste) do
     local f = e.fc
-    if f == nil then f = rgb(e.farbe, C.dim) e.fc = f end
+    if f == nil then f = rgb(e.farbe, C.titel) e.fc = f end
     if e.art == "text" then
       if e.sS == L.s then Z.textS(e.x, e.y + e.h / 2, e.text, e.si, f, LEFT)   -- Stufe im wakeup gewählt
       else Z.text(L, e.x, e.y + e.h / 2, e.text, gr(L, e.h * 0.8), f, LEFT, e.b) end
@@ -262,20 +374,47 @@ local function deko(L, Z, liste)
   end
 end
 
+-- Unterkante der Plätze: über den Tasten (wie Z.tasten, ohne zu zeichnen)
+local function untenVon(Z, L)
+  return Z.tastenOben(L) - L.gp
+end
+
+-- Aus wakeup: Werte der vorbereiteten Plätze rechnen (A.werte), im Bild-Takt nach A.vorbereiten. Höchstens 6 Plätze
+-- mit neuen Texten je Aufruf (Befehlsgrenze mit 16 Plätzen); der nächste Aufruf macht beim nächsten Platz weiter.
+local NEU_JE_AUFRUF = 6
+function A.werte(w, L, Z, ans, ST)
+  local unten = untenVon(Z, L)
+  local P = ans.plaetze
+  local N = #P
+  local i0, n = ans.wI or 0, 0
+  for j = 1, N do
+    local i = (i0 + j - 1) % N + 1
+    local q = gekuerzt(P[i], unten)
+    local k = q and q.fest
+    if k and q.art ~= "leer" and k.sp == w.sp and k.s == L.s and werte(w, L, Z, q, ST, k) then
+      n = n + 1
+      if n >= NEU_JE_AUFRUF then ans.wI = i % N return end
+    end
+  end
+  ans.wI = 0
+end
+
 -- Aus wakeup: Festes von höchstens n Plätzen vorbereiten (damit das erste Bild nicht über die Befehlsgrenze kommt)
 function A.vorbereiten(w, L, Z, ans, ST, n)
   if ans.deko and ans.dekoS ~= L.s then           -- Schmuck: Farbe und Schriftstufe einmal je Grösse
     for _, e in ipairs(ans.deko) do
-      if e.fc == nil then e.fc = rgb(e.farbe, Z.C.dim) end
+      if e.fc == nil then e.fc = rgb(e.farbe, Z.C.titel) end
       if e.art == "text" then e.si, e.sS = Z.stufeText(L, e.text, gr(L, e.h * 0.8), e.b), L.s end
     end
     ans.dekoS = L.s
     return false
   end
-  for _, q in ipairs(ans.plaetze) do
+  local unten = untenVon(Z, L)
+  for _, q0 in ipairs(ans.plaetze) do
     if n <= 0 then return false end
-    local k = q.fest
-    if q.art ~= "leer" then
+    local q = gekuerzt(q0, unten)
+    local k = q and q.fest
+    if q and q.art ~= "leer" then
       local _, eh, _, name = ST.wert(w, q.w, q.art, q.s, w.sp)
       if k == nil or k.sp ~= w.sp or k.eh0 ~= eh or k.s ~= L.s then fest(w, L, Z, q, ST, eh, name) n = n - 1 end
     end
@@ -284,7 +423,7 @@ function A.vorbereiten(w, L, Z, ans, ST, n)
 end
 
 function A.zeichne(w, L, Z, ans, ST)
-  local unten = Z.tasten(w, L) - L.gp              -- Seitentasten FLUG / F3K / STARTS bleiben unten (reserviert)
+  local unten = Z.tasten(w, L) - L.gp              -- Tasten FLUG | ELEKTRIK | STARTS | F3K bleiben unten (reserviert)
   if ans.deko then
     local ok, e = pcall(deko, L, Z, ans.deko)
     if not ok and not w.dekoFehler then
@@ -294,7 +433,7 @@ function A.zeichne(w, L, Z, ans, ST)
   end
   local P = ans.plaetze
   local i = 1
-  w.festBudget, w.festOffen = 3, false
+  w.festOffen = false
   while i <= #P do                                 -- ein pcall für alle Plätze; nach einem Fehler weiter mit dem nächsten
     local ok, e = pcall(function()
       while i <= #P do
@@ -310,7 +449,7 @@ function A.zeichne(w, L, Z, ans, ST)
       i = i + 1
     end
   end
-  if w.festOffen and lcd.invalidate then lcd.invalidate() end   -- fehlende Plätze im nächsten Bild
+  if w.festOffen then ans.bereit = nil end          -- fehlende Plätze: wakeup bereitet sie vor (A.vorbereiten)
 end
 
 return A

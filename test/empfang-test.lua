@@ -70,25 +70,21 @@ w.cfg.lq = rssi w.tE = -10 lauf(w, 4)
 pruef("1. RSSI: Art rssi, Einheit dB (ist " .. tostring(w.eh.lq) .. ")", w.lqArt == "rssi" and w.eh.lq == "dB" and w.un.lq == UNIT_DB)
 w.cfg.lq = lq w.tE = -10 lauf(w, 4)
 pruef("1. LQ: Art lq", w.lqArt == "lq")
--- 2. Kachel Empfang: Überschrift bleibt, Wert «VFR 97 %» bzw. «RSSI 80 dB»
+-- 2. Kachel Empfang (Linie 0.7.0): Überschrift bleibt, Wert «97 %» bzw. «80 dB», die Art (VFR, RSSI) in der Zusatzzeile
 local function kachel(art, wert, einh)
   local S = assert(loadfile("seite1.lua"))()
   local Zl = assert(loadfile("zeichnen.lua"))()
   local ww = K.neu()
   ww.lqArt, ww.eh.lq, ww.v.lq, ww.v.tele = art, einh, wert, true
-  local rec = {}
-  local Z = setmetatable({ C = setmetatable({}, { __index = function() return 1 end }),
-    zahl = function(x, n) return string.format("%." .. (n or 0) .. "f", x) end, zeit = function() return "0:00" end,
-    wert = function(L, x, y, t) rec[#rec + 1] = t end, kasten = function(L, x, y, b, h, titel) rec[#rec + 1] = "T:" .. tostring(titel) end,
-  }, { __index = function() return function() return 0 end end })
   ww.cfg.hoehe = nil
-  S.zeichne(ww, Zl.layout(800, 480), Z)
-  return rec
+  S.vorbereiten(ww, Zl, Zl.layout(800, 480))
+  local k = ww.p1[6]
+  return { "T:" .. tostring(k.titel), tostring(k.wert), "Z:" .. tostring(k.zusatz) }
 end
 local r = kachel("vfr", 97, "%")
-pruef("2. Kachel VFR: «VFR 97 %» (" .. table.concat(r, "|") .. ")", hat(r, "VFR 97 %") and hat(r, "T:EMPFANG"))
+pruef("2. Kachel VFR: «97 %», Zusatz «VFR» (" .. table.concat(r, "|") .. ")", hat(r, "97 %") and hat(r, "T:EMPFANG") and hat(r, "Z:VFR"))
 r = kachel("rssi", 80, "dB")
-pruef("2. Kachel RSSI: «RSSI 80 dB»", hat(r, "RSSI 80 dB"))
+pruef("2. Kachel RSSI: «80 dB», Zusatz «RSSI» (" .. table.concat(r, "|") .. ")", hat(r, "80 dB") and hat(r, "Z:RSSI"))
 -- 3. Kopfleiste: VFR-Feld ohne VFR zeigt RSSI in dB; Feld LQ nur bei LQ-Quelle
 local KOPF = assert(loadfile("kopf.lua"))()
 local function kopf(v, kf)

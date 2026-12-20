@@ -1,6 +1,6 @@
 # Lua-Studio
 
-Mit [Lua-Studio](https://github.com/Raffi1202/lua-studio) stellst du die Seite FLUG am PC zusammen (Werte, Anordnung, Grenzen) und überträgst sie auf den Sender. Ohne Studio-Datei zeigt DLG seine eigene Seite FLUG. Die Seiten F3K und STARTS ändert das Studio nicht.
+Mit [Lua-Studio](https://github.com/Raffi1202/lua-studio) stellst du die Seite FLUG am PC zusammen (Werte, Anordnung, Grenzen) und überträgst sie auf den Sender. Ohne Studio-Datei zeigt DLG seine eigene Seite FLUG. Die Seiten ELEKTRIK, STARTS und F3K ändert das Studio nicht; die Tasten unten und die Kopfleiste bleiben immer.
 
 ## Ein Layout für alle Modelle
 

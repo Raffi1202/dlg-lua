@@ -15,8 +15,8 @@
   ],
   [
    "scripts/dlg/kern.lua",
-   "  v.vfr = v.tele and w.qVfr and zahl(w.qVfr) or nil",
-   "  v.vfr = v.tele and (w.qVfr and zahl(w.qVfr) or (TEST and TEST.v and TEST.v.vfr)) or nil"
+   "  v.vfr = v.tele and w.qVfr and messwert(w.qVfr) or nil",
+   "  v.vfr = v.tele and (w.qVfr and messwert(w.qVfr) or (TEST and TEST.v and TEST.v.vfr)) or nil"
   ],
   [
    "scripts/dlg/kern.lua",
@@ -75,7 +75,7 @@
   },
   {
    "tipp": [
-    664,
+    499,
     454
    ]
   },
@@ -89,8 +89,8 @@
   },
   {
    "tipp": [
-    760,
-    153
+    761,
+    174
    ]
   },
   {
@@ -117,8 +117,8 @@
   },
   {
    "tipp": [
-    760,
-    153
+    761,
+    174
    ]
   },
   {
@@ -148,8 +148,8 @@
   },
   {
    "tipp": [
-    726,
-    112
+    716,
+    108
    ]
   },
   {

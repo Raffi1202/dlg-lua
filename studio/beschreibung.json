@@ -1,13 +1,13 @@
 {
  "lua": "dlg",
- "luaVersion": "0.6.0",
+ "luaVersion": "0.7.0",
  "formate": [
   1,
   2
  ],
  "hinweis": {
-  "de": "DLG zeichnet oben die Statusleiste mit der Meldezeile und unten die Seitentasten FLUG / F3K / STARTS selbst. Die Ansicht ersetzt nur die Seite FLUG; F3K und STARTS bleiben fest. Grenzwerte gelten je Wert, auch wenn er auf keinem Platz steht. Symbole gibt es nicht.",
-  "en": "DLG draws the status bar with the message line at the top and the page buttons FLIGHT / F3K / LAUNCHES at the bottom itself. The view replaces the FLIGHT page only; F3K and LAUNCHES stay fixed. Limits apply per value, even if it is on no field. There are no symbols."
+  "de": "DLG zeichnet oben die Statusleiste (im Vollbild mit der Meldezeile) und unten die Tasten FLUG / ELEKTRIK / STARTS / F3K selbst. Die Ansicht ersetzt nur die Seite FLUG; ELEKTRIK, STARTS und F3K bleiben fest. Grenzwerte gelten je Wert, auch wenn er auf keinem Platz steht. Symbole gibt es nicht.",
+  "en": "DLG draws the status bar (in full screen with the message line) at the top and the buttons FLIGHT / ELECTRICS / LAUNCHES / F3K at the bottom itself. The view replaces the FLIGHT page only; ELECTRICS, LAUNCHES and F3K stay fixed. Limits apply per value, even if it is on no field. There are no symbols."
  },
  "reserviert": [
   {
@@ -40,7 +40,7 @@
    "x": 0,
    "y": 0,
    "b": 784,
-   "h": 51,
+   "h": 41,
    "name": {
     "de": "Statusleiste und Meldezeile",
     "en": "Status bar and message line"
@@ -1876,60 +1876,60 @@
     "hoehe": 316,
     "plaetze": [
      {
-      "x": 3,
-      "y": 51,
-      "b": 778,
-      "h": 32,
+      "x": 5,
+      "y": 41,
+      "b": 774,
+      "h": 33,
       "w": "lua:flight_phase",
       "darstellung": "status"
      },
      {
-      "x": 3,
-      "y": 86,
-      "b": 257,
-      "h": 94,
+      "x": 5,
+      "y": 79,
+      "b": 189,
+      "h": 95,
       "w": "lua:flight_time",
       "darstellung": "zahl"
      },
      {
-      "x": 263,
-      "y": 86,
-      "b": 257,
-      "h": 94,
+      "x": 200,
+      "y": 79,
+      "b": 189,
+      "h": 95,
       "w": "lua:launch_height",
       "darstellung": "zahl"
      },
      {
-      "x": 523,
-      "y": 86,
-      "b": 258,
-      "h": 94,
+      "x": 394,
+      "y": 79,
+      "b": 190,
+      "h": 95,
       "w": "lua:vario",
       "darstellung": "balken_w"
      },
      {
-      "x": 3,
-      "y": 183,
-      "b": 257,
-      "h": 94,
+      "x": 589,
+      "y": 79,
+      "b": 190,
+      "h": 95,
       "w": "lua:altitude",
       "darstellung": "zahl",
       "zusatz": "max"
      },
      {
-      "x": 263,
-      "y": 183,
-      "b": 257,
-      "h": 94,
+      "x": 5,
+      "y": 179,
+      "b": 189,
+      "h": 95,
       "w": "lua:rx_battery",
       "darstellung": "zahl",
       "zusatz": "min"
      },
      {
-      "x": 523,
-      "y": 183,
-      "b": 258,
-      "h": 94,
+      "x": 200,
+      "y": 179,
+      "b": 189,
+      "h": 95,
       "w": "lua:signal",
       "darstellung": "zahl",
       "zusatz": "min"
@@ -2030,60 +2030,60 @@
      "hoehe": 316,
      "plaetze": [
       {
-       "x": 3,
-       "y": 51,
-       "b": 778,
-       "h": 39,
+       "x": 5,
+       "y": 41,
+       "b": 774,
+       "h": 33,
        "w": "lua:flight_phase",
        "darstellung": "status"
       },
       {
-       "x": 3,
-       "y": 93,
-       "b": 257,
-       "h": 87,
+       "x": 5,
+       "y": 79,
+       "b": 189,
+       "h": 95,
        "w": "lua:flight_time",
        "darstellung": "zahl"
       },
       {
-       "x": 263,
-       "y": 93,
-       "b": 257,
-       "h": 87,
+       "x": 200,
+       "y": 79,
+       "b": 189,
+       "h": 95,
        "w": "lua:launch_height",
        "darstellung": "zahl"
       },
       {
-       "x": 523,
-       "y": 93,
-       "b": 258,
-       "h": 87,
+       "x": 394,
+       "y": 79,
+       "b": 190,
+       "h": 95,
        "w": "lua:vario",
        "darstellung": "balken_w"
       },
       {
-       "x": 3,
-       "y": 183,
-       "b": 257,
-       "h": 94,
+       "x": 589,
+       "y": 79,
+       "b": 190,
+       "h": 95,
        "w": "lua:altitude",
        "darstellung": "zahl",
        "zusatz": "max"
       },
       {
-       "x": 263,
-       "y": 183,
-       "b": 257,
-       "h": 94,
+       "x": 5,
+       "y": 179,
+       "b": 189,
+       "h": 95,
        "w": "lua:rx_battery",
        "darstellung": "zahl",
        "zusatz": "min"
       },
       {
-       "x": 523,
-       "y": 183,
-       "b": 258,
-       "h": 94,
+       "x": 200,
+       "y": 179,
+       "b": 189,
+       "h": 95,
        "w": "lua:signal",
        "darstellung": "zahl",
        "zusatz": "min"
@@ -2161,53 +2161,53 @@
      "hoehe": 316,
      "plaetze": [
       {
-       "x": 3,
-       "y": 51,
-       "b": 257,
-       "h": 227,
+       "x": 5,
+       "y": 41,
+       "b": 252,
+       "h": 233,
        "w": "lua:f3k_working_time",
        "darstellung": "ring",
        "min": 0,
        "max": 600
       },
       {
-       "x": 263,
-       "y": 51,
-       "b": 257,
-       "h": 70,
+       "x": 262,
+       "y": 41,
+       "b": 256,
+       "h": 75,
        "w": "lua:flight_time",
        "darstellung": "zahl"
       },
       {
        "x": 523,
-       "y": 51,
-       "b": 258,
-       "h": 70,
+       "y": 41,
+       "b": 256,
+       "h": 75,
        "w": "lua:launch_height",
        "darstellung": "zahl"
       },
       {
-       "x": 263,
-       "y": 124,
-       "b": 518,
+       "x": 262,
+       "y": 121,
+       "b": 517,
        "h": 90,
        "w": "lua:altitude",
        "darstellung": "kurve",
        "kurveS": 300
       },
       {
-       "x": 263,
-       "y": 217,
-       "b": 257,
-       "h": 61,
+       "x": 262,
+       "y": 216,
+       "b": 256,
+       "h": 58,
        "w": "lua:launches",
        "darstellung": "zahl"
       },
       {
        "x": 523,
-       "y": 217,
-       "b": 258,
-       "h": 61,
+       "y": 216,
+       "b": 256,
+       "h": 58,
        "w": "lua:flight_phase",
        "darstellung": "status"
       }
