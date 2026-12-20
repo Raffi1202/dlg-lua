@@ -155,6 +155,7 @@ do
 end
 -- read/write/configure ohne Studio-Datei (volle Liste, laufende F3K-Runde)
 for _ = 1, 3 do uhr = uhr + 2.5 zaehle("wecke", w) end
+w.dateiOffen = true                                -- write mit offener Datei: schreibt erst die ganze Datei
 zaehle("schreibe", w)
 do                                                 -- getSource für Kanäle/Schalter: Quelle mit Namen (gefunden)
   local gs = system.getSource
@@ -201,6 +202,7 @@ end
 w.funkeOffen = true                                -- Änderung im Menü: .funke.lua schreiben
 for _ = 1, 10 do uhr = uhr + 0.5 zaehle("wecke", w) end
 -- read/write/configure mit Studio-Datei, dann event: jedes Ziel auf jeder Seite antippen und wischen
+w.dateiOffen = true                                -- write mit offener Datei: schreibt erst die ganze Datei
 zaehle("schreibe", w)
 zaehle("lies", w)
 assert(w.listeRoh and #w.listeRoh == 50, "Startliste nicht als Rohtext gemerkt")

@@ -1,11 +1,12 @@
--- DLG: Update des Speichers über den echten Weg von Ethos (K.lies = read, K.wecke = wakeup, K.schreibe = write).
+-- DLG: Speichern über den echten Weg von Ethos (K.lies = read, K.wecke = wakeup, K.schreibe = write, K.menue).
 -- Vorversion (älteres FORMAT im Widget-Speicher, Schalter SF↑ member 15, Kanal 4, Telemetrie-Sensor im Schalterfeld):
---   1. Ethos speichert, bevor ein wakeup lief: write bleibt beim älteren FORMAT, nach Neustart sind alle Schalter da.
+--   1. Ethos speichert, bevor ein wakeup lief: write schreibt zuerst die Datei, nach Neustart sind alle Schalter da.
 --   2. Die Datei lässt sich nicht schreiben: write bleibt beim älteren FORMAT, nach Neustart sind alle Schalter da.
 --   3. Normal: Datei geschrieben, danach write im neuen FORMAT (nur Sensoren), Schalter kommen aus der Datei.
 --   4. Vorrang: Datei mit Schalter A (q_-Zeile), älterer Widget-Speicher mit Schalter B: es gilt B.
--- Gegenprobe: derselbe Ablauf mit abgeschalteter Absicherung (felder.lua schreibt immer das neue FORMAT) muss bei 1
--- und 2 Schalter verlieren, sonst prüft der Test nichts.
+--   5. Schalter im Menü ändern, Ethos speichert (write), Neustart ohne wakeup: der neue Schalter gilt.
+-- Gegenproben (sonst prüft der Test nichts): 1 = Absicherung in felder.lua aus (immer neues FORMAT): Fall 2 verliert
+-- Schalter. 2 = alte Reihenfolge in K.schreibe (nur Widget-Speicher, Datei erst im wakeup): Fall 5 verliert den Schalter.
 -- Aufruf aus dem Projektordner: lua test/speicher-update-test.lua [Git-Stand der Vorversion, Standard main]
 local L = arg[-1] or "lua"
 local function q(s) return "'" .. tostring(s):gsub("'", "'\\''") .. "'" end
@@ -21,24 +22,33 @@ if arg[1] ~= "--innen" then
     return d
   end
   print("Vorversion: " .. stand)
-  local d1 = kopie("normal")
-  local ok1 = os.execute("cd " .. q(d1) .. " && " .. q(L) .. " " .. q(os.getenv("PWD") .. "/" .. skript) .. " --innen normal")
-  -- Gegenprobe: Absicherung in der Kopie abschalten
-  local d2 = kopie("gegenprobe")
-  local f = assert(io.open(d2 .. "/felder.lua")) local t = f:read("a") f:close()
-  local alt = "if w.speicherAlt and QUELLEN_JE_FORMAT[w.speicherAlt] then"
-  assert(t:find(alt, 1, true), "Gegenprobe: Stelle in felder.lua nicht gefunden")
-  t = t:gsub(alt:gsub("%p", "%%%0"), "if false then")
-  f = assert(io.open(d2 .. "/felder.lua", "w")) f:write(t) f:close()
-  local ok2 = os.execute("cd " .. q(d2) .. " && " .. q(L) .. " " .. q(os.getenv("PWD") .. "/" .. skript) .. " --innen gegenprobe")
-  print((ok2 and "ok    " or "FEHLER ") .. "Gegenprobe: ohne Absicherung gehen Schalter verloren (Test schlägt an)")
-  local gut = ok1 and ok2
+  local function lauf(d, art) return os.execute("cd " .. q(d) .. " && " .. q(L) .. " " .. q(os.getenv("PWD") .. "/" .. skript) .. " --innen " .. art) end
+  local function ersetze(d, datei, alt, neu)
+    local f = assert(io.open(d .. "/" .. datei)) local t = f:read("a") f:close()
+    assert(t:find(alt, 1, true), "Gegenprobe: Stelle in " .. datei .. " nicht gefunden")
+    t = t:gsub(alt:gsub("%p", "%%%0"), (neu:gsub("%%", "%%%%")))
+    f = assert(io.open(d .. "/" .. datei, "w")) f:write(t) f:close()
+  end
+  local ok1 = lauf(kopie("normal"), "normal")
+  -- Gegenprobe 1: Absicherung in felder.lua abschalten
+  local d2 = kopie("gegenprobe1")
+  ersetze(d2, "felder.lua", "if w.speicherAlt and QUELLEN_JE_FORMAT[w.speicherAlt] then", "if false then")
+  local ok2 = lauf(d2, "gegenprobe1")
+  print((ok2 and "ok    " or "FEHLER ") .. "Gegenprobe 1: ohne Absicherung gehen bei gesperrter Datei Schalter verloren")
+  -- Gegenprobe 2: K.schreibe in alter Reihenfolge (nur Widget-Speicher)
+  local d3 = kopie("gegenprobe2")
+  ersetze(d3, "kern.lua", "  if w.dateiOffen or w.dateiTeil or w.speicherAlt then\n    w.dateiTeil, w.dateiF = nil, nil",
+    "  if false then\n    w.dateiTeil, w.dateiF = nil, nil")
+  local ok3 = lauf(d3, "gegenprobe2")
+  print((ok3 and "ok    " or "FEHLER ") .. "Gegenprobe 2: mit alter Reihenfolge in write geht der neue Schalter verloren")
+  local gut = ok1 and ok2 and ok3
   print(gut and "ERGEBNIS: kein Fehler" or "ERGEBNIS: FEHLER")
   os.exit(gut and 0 or 1)
 end
 
 -- ===== innen: läuft in einer Kopie von src/dlg =====
-local GEGENPROBE = arg[2] == "gegenprobe"
+local ART = arg[2]
+local GEGENPROBE = ART ~= "normal"
 local function nichts() end
 lcd = setmetatable({ RGB = function(r, g, b) return r * 65536 + g * 256 + b end,
   getTextSize = function(t) return #tostring(t) * 9, 18 end, getWindowSize = function() return 800, 480 end,
@@ -48,7 +58,8 @@ CENTERED, LEFT, RIGHT = 1, 0, 2
 local uhr = 0
 os.clock = function() return uhr end
 os.mkdir = os.mkdir or function() return true end
-model = { name = function() return "Test" end, path = function() return "TEST/test.bin" end, dirty = nichts }
+local nDirty = 0
+model = { name = function() return "Test" end, path = function() return "TEST/test.bin" end, dirty = function() nDirty = nDirty + 1 end }
 CATEGORY_NONE, CATEGORY_SWITCH_POSITION, CATEGORY_CHANNEL, CATEGORY_TELEMETRY_SENSOR = 0, 10, 16, 22
 local REG = {}
 local function Q(kat, m, name)
@@ -67,6 +78,11 @@ system = { getVersion = function() return {} end, getLocale = function() return 
     end
     return nil
   end }
+-- Menü (configure): Quellenfelder merken, damit Fall 5 einen Schalter wie im Menü setzen kann
+local QF = {}
+local ding = setmetatable({}, { __index = function() return function() return nil end end })
+form = setmetatable({ addSourceField = function(_, _, get, set) QF[#QF + 1] = { get, set } return ding end },
+  { __index = function() return function() return ding end end })
 -- Widget-Speicher wie Ethos: nach Reihenfolge, der Schlüssel zählt nicht
 local band, pos = {}, 0
 storage = { read = function() pos = pos + 1 return band[pos] end, write = function(_, v) band[#band + 1] = v end }
@@ -105,7 +121,7 @@ local function gleich(w, sw)
   for _, name in ipairs(KANAL) do if w.cfg[name] ~= sw[name] then weg[#weg + 1] = name end end
   return #weg == 0, table.concat(weg, ", ")
 end
-local verlust = 0                                 -- für die Gegenprobe: Fälle mit verlorenen Schaltern
+local verlust = {}                                -- für die Gegenproben: Fälle mit verlorenen Schaltern
 
 -- 1. write ohne vorherigen wakeup
 local nAlt = vorversion(SW)
@@ -113,10 +129,15 @@ local w = lies()
 local ok, weg = gleich(w, SW)
 pruef("1. Update gelesen: Schalter aus dem älteren Widget-Speicher", ok)
 speichern(w)
-if not GEGENPROBE then pruef("1. write ohne wakeup: Widget-Speicher bleibt im älteren FORMAT (" .. #band .. " Werte)", #band == nAlt and band[1] ~= N.FORMAT) end
+if not GEGENPROBE then
+  local f = echtOpen(N.datei(), "r") local t = f and f:read("a") or "" if f then f:close() end
+  pruef("1. write ohne wakeup: zuerst die Datei (q_swStart=10,15,0), dann Widget-Speicher im neuen FORMAT ("
+    .. #band .. " Werte)", t:find("\nq_swStart=10,15,0\n", 1, true) ~= nil and band[1] == N.FORMAT and #band == 8)
+end
+if nAlt == 0 then pruef("Vorversion schreibt Widget-Speicher", false) end
 w = lies()
 ok, weg = gleich(w, SW)
-if not ok then verlust = verlust + 1 end
+if not ok then verlust[1] = true end
 if not GEGENPROBE then pruef("1. nach Neustart alle Schalter da" .. (ok and "" or (" (verloren: " .. weg .. ")")), ok) end
 
 -- 2. Datei nicht schreibbar
@@ -130,14 +151,16 @@ sperre = false
 if not GEGENPROBE then pruef("2. write: Widget-Speicher bleibt im älteren FORMAT", band[1] ~= N.FORMAT) end
 w = lies()
 ok, weg = gleich(w, SW)
-if not ok then verlust = verlust + 1 end
+if not ok then verlust[2] = true end
 if not GEGENPROBE then pruef("2. nach Neustart alle Schalter da" .. (ok and "" or (" (verloren: " .. weg .. ")")), ok) end
 
 -- 3. normaler Weg: Datei geschrieben, danach neues FORMAT
 if not GEGENPROBE then
   vorversion(SW)
   w = lies()
+  local d0 = nDirty
   wecke(w, 40)
+  pruef("3. erste Datei im neuen Aufbau: model.dirty (Ethos speichert bald im neuen FORMAT)", nDirty > d0 and w.speicherAlt == nil)
   local f = echtOpen(N.datei(), "r")
   local t = f and f:read("a") or "" if f then f:close() end
   pruef("3. Datei mit q_swStart=10,15,0, q_swLand=16,3,0, q_swAz=n:AzSensor, q_swWurf=",
@@ -164,9 +187,34 @@ if not GEGENPROBE then
   pruef("4. älterer Widget-Speicher gilt vor q_-Zeilen der Datei" .. (ok and "" or (" (" .. weg .. ")")), ok)
 end
 
+-- 5. Schalter im Menü ändern, Ethos speichert (write), Neustart ohne wakeup
+do
+  vorversion(SW)
+  w = lies()
+  wecke(w, 40)                                    -- Datei im neuen Aufbau steht
+  speichern(w)
+  local neu = Q(CATEGORY_SWITCH_POSITION, 17, "SF↓")
+  QF = {}
+  K.menue(w)
+  local gesetzt = false
+  for _, f in ipairs(QF) do                       -- Feld «Schalter Start» (hat SF↑) wie im Menü umstellen
+    if f[1]() == SW.swStart then f[2](neu) gesetzt = true end
+  end
+  if not GEGENPROBE then pruef("5. Menü: Schalter Start auf SF↓ gestellt", gesetzt and w.cfg.swStart == neu) end
+  speichern(w)                                    -- Ethos speichert beim Schliessen des Menüs, danach kein wakeup mehr
+  w = lies()
+  if w.cfg.swStart ~= neu then verlust[5] = true end
+  if not GEGENPROBE then
+    pruef("5. nach Neustart ohne wakeup gilt der neue Schalter (SF↓)", w.cfg.swStart == neu)
+    pruef("5. Widget-Speicher im neuen FORMAT", band[1] == N.FORMAT)
+  end
+end
+
 if GEGENPROBE then
-  print(string.format("Gegenprobe: in %d von 2 Fällen Schalter verloren", verlust))
-  os.exit(verlust == 2 and 0 or 1)
+  local soll = ART == "gegenprobe1" and 2 or 5
+  local n = 0 for _ in pairs(verlust) do n = n + 1 end
+  print(string.format("%s: Verlust in Fall %d: %s (Fälle mit Verlust: %d)", ART, soll, tostring(verlust[soll] == true), n))
+  os.exit(verlust[soll] and 0 or 1)
 end
 print(fehler == 0 and "innen: kein Fehler" or ("innen: " .. fehler .. " Fehler"))
 os.exit(fehler == 0 and 0 or 1)

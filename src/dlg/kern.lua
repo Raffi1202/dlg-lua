@@ -1093,7 +1093,10 @@ function K.wecke(w)
       local ok, erfolg = pcall(function() return w.dateiF.schreibeText(w.dateiTeil .. w.dateiF.textListe(w)) end)
       w.dateiTeil, w.dateiF = nil, nil
       if ok and erfolg then                          -- gelungen: frühere Fehlerzeile «Datei schreiben» löschen
-        w.speicherAlt = nil                          -- Datei im neuen Aufbau steht: Widget-Speicher ab jetzt im neuen FORMAT
+        if w.speicherAlt then                        -- erste Datei im neuen Aufbau: Widget-Speicher ab jetzt im neuen
+          w.speicherAlt = nil                        -- FORMAT, Ethos soll das Modell bald so speichern
+          if model and model.dirty then pcall(model.dirty) end
+        end
         if w.dateiFehler then w.dateiFehler = nil if w.fehler == "Datei schreiben" then w.fehler = nil end end
       else
         if not w.dateiFehler then print(tostring(w.name) .. ": Fehler: Datei konnte nicht geschrieben werden") end
@@ -1491,6 +1494,20 @@ end
 
 function K.schreibe(w)
   local F = lade("felder.lua")
+  -- Ethos speichert das Modell (Menü zu, Modellwechsel, Ausschalten): offenes oder angefangenes Schreiben der Datei
+  -- jetzt ganz abschliessen, zuerst die Datei (Kanäle, Schalter, Zahlen), dann der Widget-Speicher. Sonst gälte nach
+  -- einem Ausschalten vor dem nächsten wakeup wieder der alte Schalter. Nach einem Update (w.speicherAlt) bleibt der
+  -- Widget-Speicher im alten Format mit allem, bis die Datei sicher geschrieben ist (M.schreibeDatei setzt es zurück).
+  if w.dateiOffen or w.dateiTeil or w.speicherAlt then
+    w.dateiTeil, w.dateiF = nil, nil
+    w.dateiOffen, w.dateiJetzt = false, false
+    local ok, gut = pcall(F.schreibeDatei, w)
+    if ok and gut then
+      if w.dateiFehler then w.dateiFehler = nil if w.fehler == "Datei schreiben" then w.fehler = nil end end
+    else
+      w.dateiOffen = true                            -- im wakeup nochmals versuchen (meldet dort den Fehler)
+    end
+  end
   F.schreibe(w)
 end
 

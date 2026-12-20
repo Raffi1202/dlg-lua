@@ -30,7 +30,9 @@ Paket für die Suite und hier. Der oberste Abschnitt erscheint in der FrSky Suit
   alle Zahlen und Auswahlen in der Datei des Modells (`scripts/dlg/daten/<Modell>.txt`). Beim Update aus 0.6.0 oder älter
   werden Sensoren und Schalter übernommen und gleich in die Datei geschrieben; bis das gelungen ist, speichert DLG den
   Widget-Speicher weiter im bisherigen Format mit allen Quellen (kein Verlust, wenn Ethos vorher speichert oder die Datei
-  nicht geschrieben werden kann). Wer zurück auf 0.6.0
+  nicht geschrieben werden kann). Speichert Ethos das Modell (Menü zu, Modellwechsel, Ausschalten), schreibt DLG eine
+  offene Datei zuerst ganz und erst dann den Widget-Speicher: Ein im Menü geänderter Schalter gilt so auch nach sofortigem
+  Ausschalten. Wer zurück auf 0.6.0
   geht, muss dort Sensoren und Schalter neu zuweisen (0.6.0 kennt das neue Format nicht; Sensoren auch über «Suchen»);
   Zahlen, Auswahlen und die Startliste bleiben, nichts stürzt ab. Bekannter Nachteil: Wird ein Modell in Ethos kopiert,
   kommen die Sensoren mit, Zahlen, Kanäle und Schalter nicht (die Modelldatei gehört zum Original).
@@ -38,7 +40,7 @@ Paket für die Suite und hier. Der oberste Abschnitt erscheint in der FrSky Suit
   Zahl); die Arbeitszeit öffnet die Seite F3K (jetzt Seite 4). Reservierte Fläche im Kompaktfenster oben jetzt 0–41
   (vorher 0–51); bestehende Studio-Dateien bleiben gültig.
 - Befehlsgrenze: Werte, Texte und Flächen der Studio-Plätze und der Seite STARTS werden im wakeup vorbereitet, der paint
-  zeichnet nur (grösste Studio-Datei: paint höchstens 7 783, wakeup höchstens 8 149 Befehle, read höchstens 9 360, Ziel unter 10 000). Bei vielen
+  zeichnet nur (grösste Studio-Datei: paint höchstens 7 869, wakeup höchstens 8 149 Befehle, read höchstens 9 330, write mit offener Datei höchstens 7 501, Ziel unter 10 000). Bei vielen
   Plätzen werden je Aufruf höchstens 6 Plätze neu beschriftet, der Rest im nächsten Bild (0,2 s).
 - Gelöschter Sensor gilt sofort als «kein Wert»: Meldet eine Quelle den Wert 0 und den Namen «---» (in Ethos gelöscht), rechnet DLG nicht mehr mit 0, bis die gedrosselte Löschprüfung das Feld leert. Keine Falschansage («Akku 0 V»), kein Alarm, kein Tiefstwert 0; gilt auch für die VFR-Quelle der Kopfleiste. Beim Löschen des Empfänger-Akkus wird auch sein Tiefstwert gelöscht. Ein echter Wert 0 bei vorhandenem Sensor zählt weiter (Test `test/korrektur-test.lua`).
 - Alarm-Nachlauf: Ist die Ursache weg, bleibt die Meldung noch 3 s sichtbar, es kommt aber keine Ansage, kein Ton und keine Vibration mehr (vorher konnte eine Wiederholung im Nachlauf «Empfang schwach, 100 %» sagen).
