@@ -36,8 +36,8 @@ der Bilder und Prüfungen zu lesen, sie laufen mit `sim.cjs` nicht. `22-suche-se
 `test/suche-makro.lua` (Sensorsuche auf echter Firmware mit per Lua angelegten Sensoren); `6-speicher.json` misst den
 Lua-Speicher auf allen vier Seiten (Zeilen «SPEICHER» im Log). Neu in 0.7.0: `25-elektrik.json` und `25b-elektrik-englisch.json`
 (Seite ELEKTRIK), `26-kompakt-784x316.json` und `27-kompakt-472x210.json` (alle Seiten im Kompaktfenster),
-`28-drehrad-seitenzaehler.json` (Drehrad und Seitenzähler; im Simulator kommt die erste Drehung nach dem Start nicht beim
-Widget an, der Ablauf dreht darum zuerst einmal ohne Erwartung).
+`28-drehrad-seitenzaehler.json` (Drehrad und Seitenzähler; im Simulator kam die erste Drehung nach dem Start nicht beim
+Widget an, Ursache offen, am Sender prüfen; der Ablauf dreht darum zuerst einmal und erwartet danach noch Seite 1).
 Der Testhaken im Widget (`local TEST = nil` in `kern.lua`, `testzustand.lua`) wird von diesen Abläufen ersetzt; auf dem Sender ist er aus.
 
 ## Test-Baukasten `test/simulator/`

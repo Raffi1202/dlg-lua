@@ -60,7 +60,9 @@ function S.vorbereiten(w, Z, L)
   k.st = st(v.lqAlarm, v.lqWarn)
   local art = w.lqArt and (w.lqArt == "vfr" and "VFR" or (w.lqArt == "lq" and "LQ" or "RSSI")) or nil
   local mn = d.lqMin and (T.tiefst .. " " .. Z.zahl(d.lqMin, 0)) or nil
-  k.zusatz = (art and mn) and (art .. " · " .. mn) or art or mn
+  -- Kleine Kompaktfenster (unter 600 breit): nur der Tiefstwert, sonst überdeckt die Zeile unten links den Wert
+  if art and mn and L.kompakt and L.W < 600 then art = nil end
+  k.zusatz = (art and mn) and (art .. " - " .. mn) or art or mn
   k.akzent = (g.lqWarn or g.lqAlarm) and C.gruen or nil
 end
 

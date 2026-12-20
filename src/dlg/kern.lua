@@ -455,6 +455,7 @@ local function liesEinheiten(w)
   dz.h, dz.vs, dz.rx, dz.lq = 0, stellen(c.vario, 1), stellen(c.rx, 1), 0
   w.un.h, w.un.rx, w.un.lq = einheitNr(c.hoehe, UNIT_METER), einheitNr(c.rx, UNIT_VOLT), einheitNr(c.lq, UNIT_PERCENT)
   local art = empfangsArt(c.lq)
+  if art == nil and TEST and TEST.v and TEST.v.vfr then art = "vfr" end   -- Testhaken: Bilder mit VFR-Empfang
   w.lqArt = art
   -- Empfang 900 MHz (Linie, Seite 2): Art und Einheit wie beim Empfang (VFR in %, RSSI ohne eigene Einheit in dB)
   local a9 = empfangsArt(c.lq900)

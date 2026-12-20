@@ -31,7 +31,7 @@ Paket für die Suite und hier. Der oberste Abschnitt erscheint in der FrSky Suit
   Zahl); die Arbeitszeit öffnet die Seite F3K (jetzt Seite 4). Reservierte Fläche im Kompaktfenster oben jetzt 0–41
   (vorher 0–51); bestehende Studio-Dateien bleiben gültig.
 - Befehlsgrenze: Werte, Texte und Flächen der Studio-Plätze und der Seite STARTS werden im wakeup vorbereitet, der paint
-  zeichnet nur (grösste Studio-Datei: paint höchstens 7 783, wakeup höchstens 7 902 Befehle, Ziel unter 10 000). Bei vielen
+  zeichnet nur (grösste Studio-Datei: paint höchstens 7 783, wakeup höchstens 7 903 Befehle, Ziel unter 10 000). Bei vielen
   Plätzen werden je Aufruf höchstens 6 Plätze neu beschriftet, der Rest im nächsten Bild (0,2 s).
 - Gelöschter Sensor gilt sofort als «kein Wert»: Meldet eine Quelle den Wert 0 und den Namen «---» (in Ethos gelöscht), rechnet DLG nicht mehr mit 0, bis die gedrosselte Löschprüfung das Feld leert. Keine Falschansage («Akku 0 V»), kein Alarm, kein Tiefstwert 0; gilt auch für die VFR-Quelle der Kopfleiste. Beim Löschen des Empfänger-Akkus wird auch sein Tiefstwert gelöscht. Ein echter Wert 0 bei vorhandenem Sensor zählt weiter (Test `test/korrektur-test.lua`).
 - Alarm-Nachlauf: Ist die Ursache weg, bleibt die Meldung noch 3 s sichtbar, es kommt aber keine Ansage, kein Ton und keine Vibration mehr (vorher konnte eine Wiederholung im Nachlauf «Empfang schwach, 100 %» sagen).
