@@ -76,6 +76,12 @@ w.cfg.hoehe, w.cfg.vario, w.cfg.rx, w.cfg.lq = Q(40), Q(5), Q(6.0), Q(20)
 w.cfg.rxZellen = { value = function(_, o) if o == OPTION_CELL_COUNT then return 14 end return o and (3.6 + (o - 1000) * 0.02) or 50 end,
   stringValue = function() return "" end }
 w.cfg.lq900 = Q(76)
+-- Kanäle und Schalter (ab FORMAT 3 als Zeilen «q_<feld>=» in der Datei): alle vier belegt, damit read sie liest und
+-- über system.getSource sucht (Schalter aus: kein Start, keine Landung)
+local function S(kat, m) return { value = function() return -1024 end, stringValue = function() return "" end,
+  category = function() return kat end, member = function() return m end, options = function() return 0 end,
+  name = function() return "SF" end } end
+w.cfg.swStart, w.cfg.swLand, w.cfg.swWurf, w.cfg.swAz = S(3, 15), S(8, 3), S(5, 2), S(3, 17)
 -- Kopfleiste (0.6.0): vier Einstellungen (Werk, Zeichen, Texte, Empfang), jede über alle Grössen und Seiten; Flugphase, VFR und
 -- Senderakku haben Werte, damit jede Pille und jedes Feld gezeichnet wird
 w.qPhase, w.qVfr, w.qSender = Q(4), Q(87), Q(7.6)
@@ -150,8 +156,13 @@ end
 -- read/write/configure ohne Studio-Datei (volle Liste, laufende F3K-Runde)
 for _ = 1, 3 do uhr = uhr + 2.5 zaehle("wecke", w) end
 zaehle("schreibe", w)
+do                                                 -- getSource für Kanäle/Schalter: Quelle mit Namen (gefunden)
+  local gs = system.getSource
+  system.getSource = function(s) local q = gs(s) q.name = function() return "SF" end return q end
+end
 zaehle("lies", w)
 assert(w.listeRoh and #w.listeRoh == 50, "Startliste nicht als Rohtext gemerkt")
+assert(w.cfg.swStart and w.cfg.swAz, "Kanäle/Schalter nach read nicht aus der Datei gelesen")
 while w.listeRoh do uhr = uhr + 0.05 zaehle("wecke", w) end   -- Startliste in Häppchen
 assert(#w.liste == 50, "Startliste nach den Häppchen nicht vollständig: " .. #w.liste)
 zaehle("menue", w)
