@@ -49,10 +49,9 @@ return function(w, F, fertig, suche, zurueck, extra)
     local okL, ST = pcall(extra.studioModul)
     if okL and ST then ST.textStandard = T.mLayoutStd end
     local dateien = okL and ST and ST.liste() or {}
-    -- «automatisch» zeigt in Klammern, was gerade gilt: Modelldatei (Kennung) oder Standard
+    -- «automatisch», mit «(Standard)», wenn Standard.dlg.lua gilt; ohne Modellname wie in allen Luas
     local auto = T.mLayoutAuto
-    if w.studio and w.studioWahlArt == "standard" then auto = auto .. " (" .. T.mLayoutStdKurz .. ")"
-    elseif w.studio and w.studioWahlArt == "auto" and w.studioKennung then auto = auto .. " (" .. w.studioKennung .. ")" end
+    if w.studio and w.studioWahlArt == "standard" then auto = auto .. " (" .. T.mLayoutStdKurz .. ")" end
     local wahlen, akt = { { auto, 0 } }, 0
     for i, d in ipairs(dateien) do
       wahlen[#wahlen + 1] = { d[2], i }

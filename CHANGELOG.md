@@ -5,6 +5,7 @@ Paket für die Suite und hier. Der oberste Abschnitt erscheint in der FrSky Suit
 
 ## 0.7.0 (20.12.2026)
 
+- Widget-Menü «Studio-Layout»: Der erste Eintrag heisst nur noch «automatisch» (bzw. «automatisch (Standard)», wenn `Standard.dlg.lua` gilt), ohne den Modellnamen in Klammern. In Lua-Studio bekommt ein Layout einen frei wählbaren Namen und wird hier einmal pro Modell gewählt.
 - Einheitliche Linie aller Ethos-Luas: Farben, Schriften, Kacheln (Radius 8, Rand 1 px, bei Alarm 3 px), Knöpfe,
   Pillen, Balken und Rückfragen kommen aus dem gemeinsamen Baukasten `linie.lua` (wörtlich gleich in allen Luas).
   Werte mit genau einem Leerzeichen vor der Einheit (vorher zwei), feste Texte in Grossbuchstaben (START, BEST, MAX, MIN).
