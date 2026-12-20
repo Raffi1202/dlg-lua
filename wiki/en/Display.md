@@ -34,7 +34,7 @@ Menu › Display › **Header pill 1–3** and **Header field 1–3**:
 ![Header bar menu (German display)](../../docs/bilder-simulator/DLG%20-%20Sim%20800x480%2003%20Menue%20Anzeige%20Kopfleiste.png)
 
 ## ELECTRICS
-On top the receiver battery with its voltage; with a cell sensor (menu › Sensors › «Cell sensor RX batt.») one bar per cell (empty 3.3 V, full 4.2 V), Δ between the highest and the lowest cell and the min value, otherwise one bar for the whole battery (full at 8.4 V). Below the link with its kind and min value and, if chosen, the 900 MHz link (menu › Sensors › «Link 900 MHz», display only).
+On top the receiver battery with its voltage; with a cell sensor (menu › Sensors › «Cell sensor RX batt.») one bar per cell (empty 3.3 V, full 4.2 V), Δ between the highest and the lowest cell and the min value, otherwise one bar for the whole battery (full at 8.4 V). Below the link with its kind and min value and, if chosen, the 900 MHz link with its min value (menu › Sensors › «Link 900 MHz», display only).
 
 ![ELECTRICS](../../docs/bilder-simulator/DLG%20-%20Sim%20800x480%2034%20Englisch%20Seite%20ELEKTRIK.png)
 

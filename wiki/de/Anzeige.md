@@ -34,7 +34,7 @@ Menü › Anzeige › **Kopfleiste Pille 1–3** und **Kopfleiste Feld 1–3**:
 ![Menü Kopfleiste](../../docs/bilder-simulator/DLG%20-%20Sim%20800x480%2003%20Menue%20Anzeige%20Kopfleiste.png)
 
 ## ELEKTRIK
-Oben der Empfänger-Akku mit Spannung; mit Zellensensor (Menü › Sensoren › «Zellensensor RX-Akku») ein Balken je Zelle (leer 3,3 V, voll 4,2 V), Δ zwischen höchster und tiefster Zelle und Min-Wert, sonst ein Balken für den ganzen Akku (voll bei 8,4 V). Darunter der Empfang mit Art und Min-Wert und, wenn gewählt, der 900-MHz-Empfang (Menü › Sensoren › «Empfang 900 MHz», nur Anzeige).
+Oben der Empfänger-Akku mit Spannung; mit Zellensensor (Menü › Sensoren › «Zellensensor RX-Akku») ein Balken je Zelle (leer 3,3 V, voll 4,2 V), Δ zwischen höchster und tiefster Zelle und Min-Wert, sonst ein Balken für den ganzen Akku (voll bei 8,4 V). Darunter der Empfang mit Art und Min-Wert und, wenn gewählt, der 900-MHz-Empfang mit Min-Wert (Menü › Sensoren › «Empfang 900 MHz», nur Anzeige).
 
 ![ELEKTRIK](../../docs/bilder-simulator/DLG%20-%20Sim%20800x480%2033%20Seite%20ELEKTRIK.png)
 

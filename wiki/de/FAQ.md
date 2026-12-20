@@ -10,4 +10,4 @@
 
 **Warum kein Vario-Ton?** Absichtlich: DLG zeigt das Vario nur an. Wer einen Vario-Ton will, stellt ihn in Ethos selbst ein.
 
-**Im kleinen Feld steht «nur im Vollbild».** DLG braucht einen Vollbild-Bildschirm.
+**Im kleinen Feld stehen nur Name und Flugzeit.** Das Widget-Fenster ist kleiner als 300 × 150 Pixel. Ab dieser Grösse zeichnet DLG die Kompaktansicht mit allen vier Seiten, am besten passt der Vollbild-Bildschirm.

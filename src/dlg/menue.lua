@@ -118,6 +118,7 @@ return function(w, F, fertig, suche, zurueck, extra)
         if feld == "lq" and w.dauer then          -- Handwahl: Merker «automatisch» und Tiefstwert (alte Einheit) weg
           w.dauer.lqAuto, w.dauer.lqMin = nil, nil
         end
+        if feld == "lq900" and w.dauer then w.dauer.lq900Min = nil end   -- Handwahl 900 MHz: Tiefstwert der alten Quelle weg
         fertig()
       end
       if art == "q" then

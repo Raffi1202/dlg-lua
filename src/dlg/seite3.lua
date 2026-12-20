@@ -11,7 +11,7 @@ local function knopfG(L, Z, x, y, b, h, t, gr, tf)
   local r = 8 * s
   local d = max(2, floor(2 * s + 0.5))
   local o = {}
-  if t and t ~= "" then Z.textG(o, L, x + b / 2, y + h / 2, t, gr, tf, CENTERED, b - 10 * s, true) end
+  if t and t ~= "" then Z.textG(o, L, x + b / 2, y + h / 2, t, gr, tf, CENTERED, b - 1 - 2 * 12 * s, true) end
   return { Z.rundG(x, y, b, h, r), Z.rundG(x + d, y + d, b - 2 * d, h - 2 * d, r - d), o, x, y, b, h }
 end
 
@@ -39,11 +39,13 @@ local function lage(w, L, Z)
   -- Kopf: Bestwert links, rechts hoch, runter, ALLE LÖSCHEN (Löschen: oranger Rand)
   local kh = max(floor((komp and 30 or 36) * s), L.tipp)
   local ky = y + (komp and 5 or 8) * s
-  local ab = max(floor((komp and 120 or 140) * s), 96)
+  local ag = komp and 12 or 14
+  local tb = Z.textG({}, L, 0, 0, T.alleLoeschen, ag, C.weiss, LEFT)     -- Textbreite in der Sollschrift (nur messen)
+  local ab = max(floor((komp and 120 or 140) * s), 96, floor(tb + 1 + 2 * 14 * s + 0.5))   -- Text plus Rand je Seite
   local pb = max(floor((komp and 40 or 46) * s), L.tipp)
   local xa = g + fb - 8 * s - ab
-  G.alleAn = knopfG(L, Z, xa, ky, ab, kh, T.alleLoeschen, komp and 12 or 14, C.weiss)
-  G.alleAus = knopfG(L, Z, xa, ky, ab, kh, T.alleLoeschen, komp and 12 or 14, C.grau)
+  G.alleAn = knopfG(L, Z, xa, ky, ab, kh, T.alleLoeschen, ag, C.weiss)
+  G.alleAus = knopfG(L, Z, xa, ky, ab, kh, T.alleLoeschen, ag, C.grau)
   local xr, xh = xa - pb - 6 * s, xa - 2 * pb - 12 * s
   G.runter, G.hoch = knopfG(L, Z, xr, ky, pb, kh), knopfG(L, Z, xh, ky, pb, kh)
   G.pR = { xr + pb * 0.32, ky + kh * 0.36, pb * 0.36, kh * 0.28 }

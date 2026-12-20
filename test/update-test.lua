@@ -44,7 +44,7 @@ local isQ = function(v) return type(v) == "table" and v.n ~= nil end
 local w2 = { name = "DLG" }
 local gefunden = N.lies(w2)
 if N.startHappen then while not N.startHappen(w2, 10) do end end   -- ab 0.5.1: Startliste in Häppchen
-pruef("Widget-Speicher gelesen (FORMAT gleich)", gefunden == true)
+pruef("Widget-Speicher gelesen", gefunden == true)
 local gleich, abw = 0, {}
 for k, v in pairs(vorher) do
   local x = w2.cfg[k]
@@ -98,7 +98,7 @@ for k, v in pairs(vorher) do
     if neuesFormat and isQ(v) and x == nil then qWeg = qWeg + 1 else zAbw[#zAbw + 1] = k end
   end
 end
-pruef("Rückweg: Vorversion liest Speicher (FORMAT gleich)", g4 == true)
+pruef("Rückweg: Vorversion liest Speicher", g4 == true)
 if neuesFormat then
   print(string.format("info   Rückweg: Speicherformat %s -> %s, die Vorversion verliert %d Quellen (neu zuweisen)",
     tostring(A.FORMAT), tostring(N.FORMAT), qWeg))

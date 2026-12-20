@@ -10,4 +10,4 @@
 
 **Why no vario tone?** On purpose: DLG only shows the vario. If you want a vario tone, set it up in Ethos itself.
 
-**Small field says «full screen only».** DLG needs a full screen display.
+**The small field shows only the name and the flight time.** The widget window is smaller than 300 × 150 pixels. From that size on DLG draws the compact view with all four pages; a full screen display fits best.

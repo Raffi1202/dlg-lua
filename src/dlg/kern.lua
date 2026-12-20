@@ -432,6 +432,7 @@ local function lesen(w, now)
   if v.tele then
     local neu = tiefer(d, "rxMin", (v.rx and v.rx > 0.5) and v.rx or nil)
     neu = tiefer(d, "lqMin", v.lq) or neu           -- auch 0 % ist ein gültiger Wert (0.6.1)
+    neu = tiefer(d, "lq900Min", v.lq900) or neu     -- 900 MHz (Seite ELEKTRIK, nur Anzeige)
     if neu then w.dauerNeu = true end
   end
 end
@@ -996,6 +997,7 @@ local function pruefeGeloescht(w, now)
   w.cfg[f] = nil
   if f == "lq" and w.dauer then w.dauer.lqAuto, w.dauer.lqMin = nil, nil end
   if f == "rx" and w.dauer then w.dauer.rxMin = nil end
+  if f == "lq900" and w.dauer then w.dauer.lq900Min = nil end
   w.dateiOffen, w.dateiJetzt = true, true
   w.nAuto, w.tAuto = 0, nil                        -- die Suche darf das leere Feld gleich wieder füllen
   if model and model.dirty then pcall(model.dirty) end
@@ -1447,6 +1449,7 @@ function K.lies(w)
   w.rohF = w.listeRoh and F or nil                -- für die Häppchen im wakeup (nicht neu laden)
   local d = w.dauer                              -- gespeicherte Werte: nur glaubhafte übernehmen
   d.rxMin, d.lqMin = imBereich("rx", d.rxMin), imBereich("lq", d.lqMin)
+  d.lq900Min = imBereich("lq", d.lq900Min)
   -- Update von 0.6.0 (Nachprüfung 11.12.): alte Dateien kennen den Merker «Empfang automatisch» nicht (kein d_lqKenn).
   -- Ein dort eingetragenes RSSI/LQ (kein VFR) gilt dann als von der Suche gesetzt, damit «Suchen» VFR eintragen kann.
   if d.lqKenn == nil then

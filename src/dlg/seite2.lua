@@ -74,7 +74,11 @@ function S.vorbereiten(w, Z, L)
     r[2] = v.lq900 and (string.format("%.0f", v.lq900) .. " " .. ((e9 and e9 ~= "") and e9 or "%"))
     r[3] = v.lq900 and max(0, min(1, v.lq900 / 100))
     r[4], r[6] = C.gruen, 0
-    r[5] = artText(w.lq900Art) or false
+    -- Art und Tiefstwert grau rechts; im kleinen Kompaktfenster (unter 600 breit) nur der Tiefstwert (wie Seite FLUG)
+    local a9 = artText(w.lq900Art)
+    local m9 = d.lq900Min and (T.tiefst .. " " .. string.format("%.0f", d.lq900Min)) or nil
+    if a9 and m9 and L.kompakt and L.W < 600 then a9 = nil end
+    r[5] = (a9 and m9) and (a9 .. " - " .. m9) or a9 or m9 or false
     z[nz] = r
   end
   for i = nz + 1, #z do z[i] = nil end
